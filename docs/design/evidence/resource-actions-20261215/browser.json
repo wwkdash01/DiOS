@@ -1,0 +1,58 @@
+{
+  "browser": "158.0.8127.91",
+  "checks": [
+    "mobile-token-logout",
+    "restricted-import-denied-401",
+    "same-page-a-reload-logout-clears-credential-login-b",
+    "model-create-edit-reload",
+    "local-registry-empty-search-register-edit-reload",
+    "curated-skill-search-empty-then-match",
+    "local-git-import-edit-duplicate-409-one-registration",
+    "revoked-a-rejected-operator-logout-no-sso-call",
+    "simulated-anonymous-no-logout",
+    "simulated-browser-sso-existing-post-with-csrf"
+  ],
+  "writes": [
+    [
+      "POST",
+      "/dios/api/os/models",
+      201
+    ],
+    [
+      "PUT",
+      "/dios/api/os/models/{id}",
+      200
+    ],
+    [
+      "POST",
+      "/dios/api/os/mcp-servers",
+      201
+    ],
+    [
+      "PUT",
+      "/dios/api/os/mcp-servers/{id}",
+      200
+    ],
+    [
+      "POST",
+      "/dios/api/os/skills/import-git",
+      201
+    ],
+    [
+      "PUT",
+      "/dios/api/os/skills/{id}",
+      200
+    ],
+    [
+      "POST",
+      "/dios/api/os/skills/import-git",
+      409
+    ],
+    [
+      "POST",
+      "/oauth2/sign_out",
+      204
+    ]
+  ],
+  "errors": []
+}

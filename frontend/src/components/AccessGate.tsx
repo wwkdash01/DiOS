@@ -9,6 +9,7 @@ import PreferencesControls from "./PreferencesControls";
 export default function AccessGate({ children }: { children: ReactNode }) {
   const [checked, setChecked] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
   const [browser, setBrowser] = useState(false);
@@ -78,15 +79,16 @@ export default function AccessGate({ children }: { children: ReactNode }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (browser) return;
+    if (browser || submitting) return;
     const value = input.trim();
     if (!value) {
       setError("请输入 Access Token");
       return;
     }
     setError("");
-    setAccessToken(value);
+    setSubmitting(true);
     try {
+      setAccessToken(value);
       let res = await fetch(`${apiPrefix()}/os/runtime/identity`, {
         headers: { "X-DiOS-Access-Token": value },
       });
@@ -113,10 +115,13 @@ export default function AccessGate({ children }: { children: ReactNode }) {
         setError(translateUI("验证失败 ({0})", [res.status]));
         return;
       }
+      setInput("");
       setUnlocked(true);
     } catch {
       clearAccessToken();
       setError("无法连接服务，请稍后重试");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -131,14 +136,17 @@ export default function AccessGate({ children }: { children: ReactNode }) {
   if (unlocked) {
     const signOut = async () => {
       try {
-        const result = await fetch("/oauth2/sign_out", { method: "POST", headers: { "X-CSRF-Token": "1" }, redirect: "manual" });
-        if (result.type !== "opaqueredirect" && !result.ok) throw new Error("Logout failed");
+        if (browser) {
+          const result = await fetch("/oauth2/sign_out", { method: "POST", headers: { "X-CSRF-Token": "1" }, redirect: "manual" });
+          if (result.type !== "opaqueredirect" && !result.ok) throw new Error("Logout failed");
+        }
         clearAccessToken();
+        setInput("");
         setPrincipal(false); setLabel(""); setError(""); setUnlocked(false);
         window.location.hash = "console/tasks";
       } catch { setError("退出失败，请重试。"); }
     };
-    return <AuthSessionContext.Provider value={{ browser, principal, label, signOut: browser ? signOut : undefined }}>
+    return <AuthSessionContext.Provider value={{ browser, principal, label, signOut: browser || getAccessToken() ? signOut : undefined }}>
       {error && <div role="alert">{translateUI(error)}</div>}
       {children}
     </AuthSessionContext.Provider>;
@@ -196,6 +204,7 @@ export default function AccessGate({ children }: { children: ReactNode }) {
           {error && <button type="button" onClick={() => void checkBrowserIdentity()}>{translateUI("重试")}</button>}
         </> : <button
           type="submit"
+          disabled={submitting}
           style={{
             width: "100%",
             padding: "10px 0",
