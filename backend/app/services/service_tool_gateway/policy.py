@@ -102,6 +102,8 @@ class Target:
 
 
 def authorize(policy, grant, name, token):
+    if name not in grant.tools:
+        raise RuntimeErrorCode("SERVICE_TOOL_NOT_ENABLED")
     resource = policy.resources.get(name)
     row = policy.bindings.get(grant.grant_ref)
     if (

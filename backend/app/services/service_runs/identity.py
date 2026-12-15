@@ -1,5 +1,6 @@
 """Application authentication, signed per-turn delegation and opaque tool grants."""
 
+import asyncio
 import hashlib
 import hmac
 import json
@@ -20,7 +21,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.config import settings
 from app.db import database
 from app.runtime.database import RuntimeErrorCode
-from app.services import managed_admission, managed_runtime
+from app.services import managed_admission, managed_runtime, service_profiles
 
 Identifier = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_:@.-]{1,128}$")]
 
@@ -110,6 +111,7 @@ class Grant:
     audience: str
     grant_ref: str
     exp: int
+    tools: tuple[str, ...] = ()
 
 
 def digest(value: str) -> str:
@@ -173,11 +175,19 @@ def authenticate(
     return config, app, claims
 
 
-def fingerprint(app: Application, target: Claims | Turn) -> str:
+def profile_for(agent_id):
+    profile = service_profiles.read_profile(agent_id)
+    if profile is None:
+        raise RuntimeErrorCode("SERVICE_PROFILE_REQUIRED")
+    return profile
+
+
+def fingerprint(app: Application, target: Claims | Turn, profile=None) -> str:
     # Revocation of one subject must not interrupt other users.
     return digest(
         json.dumps(
             [
+                (profile or profile_for(target.agent_id)).digest,
                 app.model_dump(exclude={"agents"}),
                 app.agents.get(target.agent_id, {}).get(target.sub),
             ],
@@ -186,13 +196,13 @@ def fingerprint(app: Application, target: Claims | Turn) -> str:
     )
 
 
-def authorized(turn: Turn) -> bool:
+def authorized(turn: Turn, profile=None) -> bool:
     app = policy().applications.get(turn.app_id)
     return bool(
         app
         and turn.exp > time.time()
         and not turn.stop_requested
-        and turn.policy_hash == fingerprint(app, turn)
+        and turn.policy_hash == fingerprint(app, turn, profile)
         and app.agents.get(turn.agent_id, {}).get(turn.sub) == turn.grants
     )
 
@@ -222,7 +232,7 @@ async def resolve_grant(token: str, audience: str | None = None) -> Grant:
             )
             if (
                 not call.dispatched
-                or not authorized(turn)
+                or not await asyncio.to_thread(authorized, turn)
                 or turn.instance != await instance(turn.agent_id)
             ):
                 raise invalid
@@ -237,7 +247,11 @@ async def resolve_grant(token: str, audience: str | None = None) -> Grant:
                 raise invalid from None
         await db.refresh(turn)
         await db.refresh(call)
-        if call.state != "active" or not authorized(turn):
+        try:
+            profile = await asyncio.to_thread(profile_for, turn.agent_id)
+        except RuntimeErrorCode:
+            raise invalid from None
+        if call.state != "active" or not authorized(turn, profile):
             raise invalid
         if audience is not None and audience not in turn.grants:
             raise HTTPException(403, "SERVICE_GRANT_DENIED")
@@ -252,4 +266,5 @@ async def resolve_grant(token: str, audience: str | None = None) -> Grant:
             audience or "",
             turn.grants.get(audience, ""),
             turn.exp,
+            tuple(profile.config.tools),
         )

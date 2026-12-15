@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.models.tables import Agent, AgentRuntime, LLMModel, McpServer
 from app.runtime.database import RuntimeErrorCode
-from app.services import managed_runtime
+from app.services import managed_runtime, service_profiles
 from app.services.http_internal import internal_client
 
 logger = logging.getLogger(__name__)
@@ -73,22 +73,22 @@ async def _health_check(url: str, retries: int = 20, interval: float = 1.0) -> b
             async with internal_client(timeout=2) as client:
                 if (await client.get(f"{url}/health")).status_code == 200:
                     return True
-        except Exception:  # noqa: BLE001 - transient health observation
+        except Exception:  # noqa: BLE001, S110 - transient health observation
             pass
         await asyncio.sleep(interval)
     return False
 
 
-async def ensure_running(agent_id: str, db: AsyncSession, *, call_id=None) -> str:
+async def ensure_running(agent_id: str, db: AsyncSession, *, call_id=None, service_digest=None) -> str:
     from app.services.managed_admission import gate, validate_call
     if call_id:
         await validate_call(db, call_id, agent_id)
-        return await _ensure_running(agent_id, db)
+        return await _ensure_running(agent_id, db, service_digest=service_digest)
     async with gate(db):
-        return await _ensure_running(agent_id, db)
+        return await _ensure_running(agent_id, db, service_digest=service_digest)
 
 
-async def _ensure_running(agent_id: str, db: AsyncSession) -> str:
+async def _ensure_running(agent_id: str, db: AsyncSession, *, service_digest=None) -> str:
     runtime_handle = managed_runtime.handle("service", agent_id)
     async with managed_runtime.exclusive(runtime_handle):
         runtime = await db.get(AgentRuntime, agent_id)
@@ -97,11 +97,18 @@ async def _ensure_running(agent_id: str, db: AsyncSession) -> str:
         agent = await db.get(Agent, agent_id)
         if not agent or not agent.workspace_path:
             raise ValueError("Agent workspace is required")
+        spec = await service_profiles.launch(agent, expected_digest=service_digest)
         adapter = managed_runtime.managed_adapter()
         current = await adapter.observe(runtime_handle)
+        shared = spec is not None and current.alive
         if current.alive:
             if current.state != "running":
                 raise RuntimeErrorCode("RUNTIME_NOT_READY")
+            if spec:
+                # Existing Docker objects are matched by image ID + LaunchSpec fingerprint.
+                verified = await adapter.start(runtime_handle, spec)
+                if not verified.alive or verified.process_instance != current.process_instance:
+                    raise RuntimeErrorCode("SERVICE_INSTANCE_CHANGED")
             url = await adapter.endpoint(runtime_handle, 8000)
         else:
             if current.state not in {"absent", "exited", "dead"}:
@@ -109,7 +116,9 @@ async def _ensure_running(agent_id: str, db: AsyncSession) -> str:
             if current.state != "absent":
                 await managed_runtime.retain_logs(runtime_handle, Path(agent.workspace_path), current.process_instance)
                 await adapter.remove(runtime_handle)
-            env = await _sync_agent_workspace(agent, db)
+            if not spec:
+                env = await _sync_agent_workspace(agent, db)
+                spec = managed_runtime.launch_spec("service", Path(agent.workspace_path), env)
             # Persist intent before starting; an uncertain start remains inspectable.
             if runtime is None:
                 runtime = AgentRuntime(agent_id=agent_id, container_id=runtime_handle, url="", status="starting")
@@ -117,7 +126,7 @@ async def _ensure_running(agent_id: str, db: AsyncSession) -> str:
             else:
                 runtime.status = "starting"
             await db.commit()
-            current = await adapter.start(runtime_handle, managed_runtime.launch_spec("service", Path(agent.workspace_path), env))
+            current = await adapter.start(runtime_handle, spec)
             url = await adapter.endpoint(runtime_handle, 8000)
         if runtime is None:
             runtime = AgentRuntime(agent_id=agent_id, container_id=runtime_handle, url=url, status="starting")
@@ -126,6 +135,9 @@ async def _ensure_running(agent_id: str, db: AsyncSession) -> str:
         runtime.url, runtime.status = url, "running" if healthy else "error"
         await db.commit()
         if not healthy:
+            # A failed probe on one turn cannot evict other active conversations.
+            if shared:
+                raise RuntimeErrorCode("RUNTIME_HEALTH_FAILED")
             observed = await adapter.stop(runtime_handle)
             if observed.alive or observed.state not in {"exited", "dead"}:
                 raise RuntimeErrorCode("RUNTIME_STOP_UNCONFIRMED")

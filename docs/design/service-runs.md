@@ -38,7 +38,7 @@ sequenceDiagram
 
 ## 服务端部署和撤权
 
-启动时由 [main](../../backend/main.py) 注册[路由](../../backend/app/api/service_runs.py)。`DIOS_SERVICE_POLICY_FILE` 指向部署受信的只读 JSON，更新使用原子替换。缺配置拒绝。以下只说明结构，需替换摘要与公钥占位。真实应用令牌和签名私钥仅由应用后端通过 Secret 管理。
+当前部署须同时配置[受控资源装配](service-profiles.md)和以下身份映射。初版接口记录使用预置实例。启动时由 [main](../../backend/main.py) 注册[路由](../../backend/app/api/service_runs.py)。`DIOS_SERVICE_POLICY_FILE` 指向部署受信的只读 JSON，更新使用原子替换。缺配置拒绝。以下只说明结构，需替换摘要与公钥占位。真实应用令牌和签名私钥仅由应用后端通过 Secret 管理。
 
 ```json
 {

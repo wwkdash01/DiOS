@@ -9,6 +9,7 @@ import time
 import unittest
 from contextlib import ExitStack
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
@@ -66,12 +67,27 @@ class ServiceRuns(unittest.IsolatedAsyncioTestCase):
         self.db = async_sessionmaker(engine, expire_on_commit=False)
         self.stack.enter_context(patch.object(database, "async_session", self.db))
         async with self.db() as db:
-            db.add(Agent(id="front", name="Demo", workspace_path=str(root)))
+            db.add(
+                Agent(id="front", name="Demo", model="demo", workspace_path=str(root))
+            )
             await db.commit()
+        self.profile = SimpleNamespace(
+            digest="fixed",
+            config=SimpleNamespace(model="demo", skills=[], tools=["lookup"]),
+        )
+        self.profile_reader = self.stack.enter_context(
+            patch(
+                "app.services.service_profiles.read_profile", return_value=self.profile
+            )
+        )
+        self.stack.enter_context(
+            patch("app.services.service_profiles._launch", return_value=object())
+        )
         self.adapter = AsyncMock()
         self.adapter.observe.return_value = Observation(
             "demo", "running", True, 1, "instance", None, "ok", "test"
         )
+        self.adapter.start.side_effect = lambda *args: self.adapter.observe.return_value
         self.adapter.endpoint.return_value = "http://image:8000"
         self.stack.enter_context(
             patch.object(managed_runtime, "managed_adapter", return_value=self.adapter)
@@ -444,3 +460,27 @@ class ServiceRuns(unittest.IsolatedAsyncioTestCase):
         self.assertIn("SERVICE_DEADLINE", response.text)
         self.assertTrue(self.received[run][1].closed)
         self.assertEqual((await self.state(run))[1].state, "unknown")
+
+    async def test_profile_is_required_and_drift_stops_grants(self):
+        self.profile_reader.return_value = None
+        self.assertEqual((await self.post()).status_code, 503)
+        self.adapter.start.assert_not_awaited()
+        self.profile_reader.return_value = self.profile
+        task, token = await self.held("scoped")
+        self.assertEqual(
+            (await identity.resolve_grant(token, "catalog")).tools, ("lookup",)
+        )
+        self.profile.digest = "replaced"
+        with self.assertRaises(HTTPException):
+            await identity.resolve_grant(token, "catalog")
+        self.assertIn("SERVICE_ACCESS_REVOKED", (await asyncio.wait_for(task, 3)).text)
+
+    async def test_transient_health_failure_does_not_stop_existing_shared_service(self):
+        task, token = await self.held("busy")
+        with patch("app.services.agent_runtime._health_check", return_value=False):
+            response = await self.post("probe", "b")
+        self.assertIn("RUN_ERROR", response.text)
+        self.adapter.stop.assert_not_awaited()
+        self.assertEqual((await identity.resolve_grant(token, "catalog")).sub, "a")
+        self.waiting["busy"].set()
+        self.assertIn("RUN_FINISHED", (await task).text)

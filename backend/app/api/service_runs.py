@@ -15,7 +15,12 @@ from app.config import settings
 from app.db import database
 from app.models.tables import Agent, ManagedServiceCall
 from app.runtime.database import RuntimeErrorCode
-from app.services import agent_runtime, managed_admission, managed_runtime
+from app.services import (
+    agent_runtime,
+    managed_admission,
+    managed_runtime,
+    service_profiles,
+)
 from app.services.http_internal import internal_client
 from app.services.managed_service_recovery import CallOwner
 from app.services.service_runs import identity, protocol
@@ -58,6 +63,9 @@ async def admit(owner, app, claims, token):
             or agent.mcp_config_path
         ):
             raise HTTPException(403, "SERVICE_NOT_ENABLED")
+        profile = await asyncio.to_thread(
+            service_profiles.checked_profile, agent, required=True
+        )
         key = {
             "scope": scope,
             "app_id": claims.app_id,
@@ -77,7 +85,7 @@ async def admit(owner, app, claims, token):
             call_id=owner.id,
             token_hash=identity.digest(token),
             exp=claims.exp,
-            policy_hash=identity.fingerprint(app, claims),
+            policy_hash=identity.fingerprint(app, claims, profile),
             grants=app.agents[claims.agent_id][claims.sub],
         )
         db.add_all([nonce(claims, owner.id), turn])
@@ -159,15 +167,18 @@ async def cancel(agentId: str, runId: str, request: Request):
         raise HTTPException(503, "SERVICE_STOP_UNCONFIRMED") from None
 
 
-async def monitor(call_id):
-    while True:
+async def monitor(call_id, closing):
+    while not closing.is_set():
         async with database.async_session() as db:
             turn = await db.get(Turn, call_id)
             if turn.stop_requested:
                 return "SERVICE_STOP_REQUESTED"
-            if not identity.authorized(turn):
+            if not await asyncio.to_thread(identity.authorized, turn):
                 return "SERVICE_ACCESS_REVOKED"
-        await asyncio.sleep(0.2)
+        try:
+            await asyncio.wait_for(closing.wait(), timeout=0.2)
+        except TimeoutError:
+            continue
 
 
 async def upstream(turn, token, data, idle):
@@ -179,12 +190,15 @@ async def upstream(turn, token, data, idle):
             timeout=60,
         ),
     ):
+        profile = await asyncio.to_thread(identity.profile_for, turn.agent_id)
+        if not identity.authorized(turn, profile):
+            raise HTTPException(403, "SERVICE_ACCESS_REVOKED")
         url = await agent_runtime.ensure_running(
-            turn.agent_id, db, call_id=turn.call_id
+            turn.agent_id, db, call_id=turn.call_id, service_digest=profile.digest
         )
         current = await identity.instance(turn.agent_id)
         active = await db.get(Turn, turn.call_id)
-        if not identity.authorized(active):
+        if not await asyncio.to_thread(identity.authorized, active):
             raise HTTPException(403, "SERVICE_ACCESS_REVOKED")
         active.instance = current
         await db.commit()
@@ -227,7 +241,8 @@ async def stream(turn, token, data, deadline, idle, owner):
     receipt = hashlib.sha256()
     sequence = protocol.Sequence(turn)
     source = upstream(turn, token, data, idle)
-    watch = asyncio.create_task(monitor(turn.call_id))
+    closing = asyncio.Event()
+    watch = asyncio.create_task(monitor(turn.call_id, closing))
     frame = b""
     pending = None
     error = "SERVICE_STREAM_INVALID"
@@ -269,8 +284,10 @@ async def stream(turn, token, data, deadline, idle, owner):
     finally:
         with anyio.CancelScope(shield=True):
             tasks = [task for task in (watch, pending) if task]
-            for task in tasks:
-                task.cancel()
+            # Let the monitor release its SQLite read transaction normally.
+            closing.set()
+            if pending:
+                pending.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
             await source.aclose()
     await owner.close(error)

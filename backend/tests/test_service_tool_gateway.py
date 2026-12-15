@@ -9,6 +9,7 @@ import time
 import unittest
 from contextlib import asynccontextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import httpx
@@ -57,6 +58,14 @@ class Upstream:
 
 class GatewayTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        self.profile = SimpleNamespace(
+            digest="test", config=SimpleNamespace(tools=["lookup", "submit"])
+        )
+        self.enterContext(
+            patch(
+                "app.services.service_profiles.read_profile", return_value=self.profile
+            )
+        )
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
@@ -373,4 +382,14 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
             self.save()
             self.assertFalse((await client.list_tools()).tools)
             self.assertTrue((await client.call_tool("submit", {})).isError)
+            self.assertFalse(self.upstream.calls)
+
+    async def test_profile_empty_denies_discovery_and_dispatch(self):
+        self.profile.config.tools = []
+        async with (
+            self.app.router.lifespan_context(self.app),
+            self.client("a") as client,
+        ):
+            self.assertFalse((await client.list_tools()).tools)
+            self.assertTrue((await client.call_tool("lookup", {})).isError)
             self.assertFalse(self.upstream.calls)

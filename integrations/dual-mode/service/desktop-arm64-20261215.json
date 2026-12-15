@@ -1,0 +1,30 @@
+{
+  "image": "sha256:99cac22eb195211970b984b833d1dfa510bd85ba094d1f372f9a4c8ba41176b6",
+  "internal_network": true,
+  "desktop_relay": true,
+  "events": [
+    [
+      "RUN_STARTED",
+      "TEXT_MESSAGE_START",
+      "TEXT_MESSAGE_CONTENT",
+      "TEXT_MESSAGE_END",
+      "RUN_FINISHED"
+    ],
+    [
+      "RUN_STARTED",
+      "TEXT_MESSAGE_START",
+      "TEXT_MESSAGE_CONTENT",
+      "TEXT_MESSAGE_END",
+      "RUN_FINISHED"
+    ]
+  ],
+  "instances": 1,
+  "mount_rw": {
+    "/opt/dios/agent.json": false,
+    "/run/secrets/model_key": false,
+    "/opt/dios/skills/check/SKILL.md": false
+  },
+  "readonly_root": true,
+  "legacy_workspace_written": false,
+  "tool_gateway": false
+}

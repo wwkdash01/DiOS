@@ -1,0 +1,1207 @@
+{
+  "records": [
+    {
+      "call": "ba90668d350b4027942ffa9d91aaf52e",
+      "outcome": "succeeded",
+      "tool": "tools/list",
+      "target": "",
+      "run": "turn-a1",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "ba90668d350b4027942ffa9d91aaf52e",
+          "stage": "discovery",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304761.9852428,
+            "event": "25c453950e6b4a7d98a7db469d25a35b",
+            "tool": "tools/list",
+            "audience": "",
+            "request_digest": "359a38fc9d0f76830f9571c1fd4f585361222444dcb07dd3db2bed1344cbfcf9",
+            "reason": "TOOLS_FILTERED",
+            "names": [
+              "non1_list_catalog",
+              "non1_create_work",
+              "dios_list_resources",
+              "dios_get_run",
+              "dios_list_receipts"
+            ]
+          },
+          "previous_hash": "",
+          "entry_hash": "0cb1a6e05a00466e89d45caf4539dec0ca662a23583054c58caf7adf6a320f2d"
+        }
+      ]
+    },
+    {
+      "call": "8b8e3bcb71234a33abe045ddf4ba54fb",
+      "outcome": "succeeded",
+      "tool": "tools/list",
+      "target": "",
+      "run": "turn-b1",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "8b8e3bcb71234a33abe045ddf4ba54fb",
+          "stage": "discovery",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304761.98585,
+            "event": "400da27f5df14422af25521197109c85",
+            "tool": "tools/list",
+            "audience": "",
+            "request_digest": "359a38fc9d0f76830f9571c1fd4f585361222444dcb07dd3db2bed1344cbfcf9",
+            "reason": "TOOLS_FILTERED",
+            "names": [
+              "non1_list_catalog",
+              "non1_create_work",
+              "dios_list_resources",
+              "dios_get_run",
+              "dios_list_receipts"
+            ]
+          },
+          "previous_hash": "",
+          "entry_hash": "7c502bdec141cb031cb2fed33c4c32715636bafd5c286f6a23a9881bce184ab1"
+        }
+      ]
+    },
+    {
+      "call": "8b8e3bcb71234a33abe045ddf4ba54fb",
+      "outcome": "succeeded",
+      "tool": "dios_list_resources",
+      "target": "dios-platform",
+      "run": "turn-b1",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "8b8e3bcb71234a33abe045ddf4ba54fb",
+          "stage": "dispatch",
+          "outcome": "result_unknown",
+          "evidence": {
+            "at": 1797304762.046897,
+            "event": "f4526f4a9f9e42cbb7e5afbbdc277246",
+            "tool": "dios_list_resources",
+            "audience": "dios-platform",
+            "request_digest": "d308eb445515d60f8f78cddaca8eccbaca152943c4bc663a34bf760871340b2e",
+            "reason": "DISPATCH_RESERVED",
+            "registration": "113dff5186e9524dc5eb4e4bb89590e070777ffe3ff6af055445dd16153c5ff2"
+          },
+          "previous_hash": "",
+          "entry_hash": "8d73a43ea262bde34953c540de337e54945ec643301269a69cc65cefdb1b61c8"
+        },
+        {
+          "sequence": 1,
+          "trace_id": "8b8e3bcb71234a33abe045ddf4ba54fb",
+          "stage": "receipt",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304762.120864,
+            "event": "f4526f4a9f9e42cbb7e5afbbdc277246",
+            "tool": "dios_list_resources",
+            "audience": "dios-platform",
+            "request_digest": "d308eb445515d60f8f78cddaca8eccbaca152943c4bc663a34bf760871340b2e",
+            "reason": "TOOL_RECEIPT_VALIDATED",
+            "receipt": "7e756fe06d894873555ad0f41209369aed627fcd8f98f7e929baeba3c3f61880"
+          },
+          "previous_hash": "8d73a43ea262bde34953c540de337e54945ec643301269a69cc65cefdb1b61c8",
+          "entry_hash": "54d562e74fba8ddd7b282a4670683138a35d3596be3af5b6aac992551d1744b4"
+        }
+      ]
+    },
+    {
+      "call": "ba90668d350b4027942ffa9d91aaf52e",
+      "outcome": "succeeded",
+      "tool": "non1_list_catalog",
+      "target": "non1-workforce",
+      "run": "turn-a1",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "ba90668d350b4027942ffa9d91aaf52e",
+          "stage": "dispatch",
+          "outcome": "result_unknown",
+          "evidence": {
+            "at": 1797304762.0485702,
+            "event": "00b9746dd63b48d9ab93c038a27cf03e",
+            "tool": "non1_list_catalog",
+            "audience": "non1-workforce",
+            "request_digest": "05dade5b3c9892599f831658a904da1bf59d45fdd730c5fae7d1c5b3b2099c73",
+            "reason": "DISPATCH_RESERVED",
+            "registration": "8b1f0b9faa40f84fbf60e59465c1a64bff1e863e02c9b2728e2e8c0ea963065b"
+          },
+          "previous_hash": "",
+          "entry_hash": "bc17ea4bbc04ef8ac89894dfcc23300b57104f150aabd50727c294f91300eb00"
+        },
+        {
+          "sequence": 1,
+          "trace_id": "ba90668d350b4027942ffa9d91aaf52e",
+          "stage": "receipt",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304762.096617,
+            "event": "00b9746dd63b48d9ab93c038a27cf03e",
+            "tool": "non1_list_catalog",
+            "audience": "non1-workforce",
+            "request_digest": "05dade5b3c9892599f831658a904da1bf59d45fdd730c5fae7d1c5b3b2099c73",
+            "reason": "TOOL_RECEIPT_VALIDATED",
+            "receipt": "57b4788b525c83a2968c0572ca0f766027b0c1b3279b6d866343a88fa936186f"
+          },
+          "previous_hash": "bc17ea4bbc04ef8ac89894dfcc23300b57104f150aabd50727c294f91300eb00",
+          "entry_hash": "3ce759779934e8c0506ee1f29bad7adb68528a7d393969902e5a5c2450af7790"
+        }
+      ]
+    },
+    {
+      "call": "83a23a97f36c4791882157e2f162ab52",
+      "outcome": "succeeded",
+      "tool": "tools/list",
+      "target": "",
+      "run": "turn-a2",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "83a23a97f36c4791882157e2f162ab52",
+          "stage": "discovery",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304762.206346,
+            "event": "e0c9e7cfca0f4ed2816e997c369fd5b6",
+            "tool": "tools/list",
+            "audience": "",
+            "request_digest": "359a38fc9d0f76830f9571c1fd4f585361222444dcb07dd3db2bed1344cbfcf9",
+            "reason": "TOOLS_FILTERED",
+            "names": [
+              "non1_list_catalog",
+              "non1_create_work",
+              "dios_list_resources",
+              "dios_get_run",
+              "dios_list_receipts"
+            ]
+          },
+          "previous_hash": "",
+          "entry_hash": "056151a8a1e39f036061049aa9ec68cf91855fa201f1e08dfde3ed44c4dec1c0"
+        }
+      ]
+    },
+    {
+      "call": "83a23a97f36c4791882157e2f162ab52",
+      "outcome": "succeeded",
+      "tool": "dios_get_run",
+      "target": "dios-platform",
+      "run": "turn-a2",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "83a23a97f36c4791882157e2f162ab52",
+          "stage": "dispatch",
+          "outcome": "result_unknown",
+          "evidence": {
+            "at": 1797304762.252994,
+            "event": "ecccd1725464498fbd4aacb11d4562d8",
+            "tool": "dios_get_run",
+            "audience": "dios-platform",
+            "request_digest": "5238b5ef88e2c7cc5c00cbe660289294c58ed413eb1fa98878f9ce61483a9868",
+            "reason": "DISPATCH_RESERVED",
+            "registration": "ae0abcd36268d04518a265df7c797997635108a1b89e6c1662370f75dd197490"
+          },
+          "previous_hash": "",
+          "entry_hash": "5312e151ec2151c4661948b97c0a9f0cfae91e4a83dba8306330b0ed6d181eb2"
+        },
+        {
+          "sequence": 1,
+          "trace_id": "83a23a97f36c4791882157e2f162ab52",
+          "stage": "receipt",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304762.449829,
+            "event": "ecccd1725464498fbd4aacb11d4562d8",
+            "tool": "dios_get_run",
+            "audience": "dios-platform",
+            "request_digest": "5238b5ef88e2c7cc5c00cbe660289294c58ed413eb1fa98878f9ce61483a9868",
+            "reason": "TOOL_RECEIPT_VALIDATED",
+            "receipt": "dc9ad4f625458b86d2f5788974fc4cc292d625a8b1969586b101fbe837f29448"
+          },
+          "previous_hash": "5312e151ec2151c4661948b97c0a9f0cfae91e4a83dba8306330b0ed6d181eb2",
+          "entry_hash": "39b163bc5b7c5bae7aaed0541f690538bb29e00edf8adf201179eafbb4e9f449"
+        }
+      ]
+    },
+    {
+      "call": "2642df061ba24069b2379fa3e1963d84",
+      "outcome": "succeeded",
+      "tool": "tools/list",
+      "target": "",
+      "run": "turn-b2",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "2642df061ba24069b2379fa3e1963d84",
+          "stage": "discovery",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304762.3012218,
+            "event": "e5bb7f838b6d4ac59b069cef8b97b37e",
+            "tool": "tools/list",
+            "audience": "",
+            "request_digest": "359a38fc9d0f76830f9571c1fd4f585361222444dcb07dd3db2bed1344cbfcf9",
+            "reason": "TOOLS_FILTERED",
+            "names": [
+              "non1_list_catalog",
+              "non1_create_work",
+              "dios_list_resources",
+              "dios_get_run",
+              "dios_list_receipts"
+            ]
+          },
+          "previous_hash": "",
+          "entry_hash": "8e667529d2c04bfa9449c3d78c927cae7887a96681004bfdbf42e082029e905c"
+        }
+      ]
+    },
+    {
+      "call": "2642df061ba24069b2379fa3e1963d84",
+      "outcome": "failed",
+      "tool": "dios_get_run",
+      "target": "dios-platform",
+      "run": "turn-b2",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "2642df061ba24069b2379fa3e1963d84",
+          "stage": "dispatch",
+          "outcome": "result_unknown",
+          "evidence": {
+            "at": 1797304762.341568,
+            "event": "8d04ae1104df418daa19538de31df5d7",
+            "tool": "dios_get_run",
+            "audience": "dios-platform",
+            "request_digest": "5238b5ef88e2c7cc5c00cbe660289294c58ed413eb1fa98878f9ce61483a9868",
+            "reason": "DISPATCH_RESERVED",
+            "registration": "ae0abcd36268d04518a265df7c797997635108a1b89e6c1662370f75dd197490"
+          },
+          "previous_hash": "",
+          "entry_hash": "fe13bb4702e201478e3b24d7e0abd6360f44d90bc32401c8c36a4f96d986544c"
+        },
+        {
+          "sequence": 1,
+          "trace_id": "2642df061ba24069b2379fa3e1963d84",
+          "stage": "receipt",
+          "outcome": "failed",
+          "evidence": {
+            "at": 1797304762.3945332,
+            "event": "8d04ae1104df418daa19538de31df5d7",
+            "tool": "dios_get_run",
+            "audience": "dios-platform",
+            "request_digest": "5238b5ef88e2c7cc5c00cbe660289294c58ed413eb1fa98878f9ce61483a9868",
+            "reason": "TOOL_RECEIPT_VALIDATED",
+            "receipt": "593364bc694d547f71deb451e08fb0bf4853ad082095237639a800eea0d06699"
+          },
+          "previous_hash": "fe13bb4702e201478e3b24d7e0abd6360f44d90bc32401c8c36a4f96d986544c",
+          "entry_hash": "c5e9370998a164567575e887f7780fe5b18a9e189ba9b6aad9959f393da15b03"
+        }
+      ]
+    },
+    {
+      "call": "8094d194bac6472ba713b6aea7e14199",
+      "outcome": "succeeded",
+      "tool": "tools/list",
+      "target": "",
+      "run": "turn-a3",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "8094d194bac6472ba713b6aea7e14199",
+          "stage": "discovery",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304762.552866,
+            "event": "ef8b6c9145904dee92c8778c8b27f9df",
+            "tool": "tools/list",
+            "audience": "",
+            "request_digest": "359a38fc9d0f76830f9571c1fd4f585361222444dcb07dd3db2bed1344cbfcf9",
+            "reason": "TOOLS_FILTERED",
+            "names": [
+              "non1_list_catalog",
+              "non1_create_work",
+              "dios_list_resources",
+              "dios_get_run",
+              "dios_list_receipts"
+            ]
+          },
+          "previous_hash": "",
+          "entry_hash": "42077c5bef31ced44e34fa0d963da4b2e5efaa668ddd13c32c0e121d0c5a2eb9"
+        }
+      ]
+    },
+    {
+      "call": "8094d194bac6472ba713b6aea7e14199",
+      "outcome": "succeeded",
+      "tool": "non1_create_work",
+      "target": "non1-workforce",
+      "run": "turn-a3",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "8094d194bac6472ba713b6aea7e14199",
+          "stage": "dispatch",
+          "outcome": "result_unknown",
+          "evidence": {
+            "at": 1797304762.607108,
+            "event": "3dd2dc3e8b5a4329bcefb94ba6854b05",
+            "tool": "non1_create_work",
+            "audience": "non1-workforce",
+            "request_digest": "50e979cb538a307ce90783f8cda18d3fd441adc580a4745004c1c95755d8688a",
+            "reason": "DISPATCH_RESERVED",
+            "registration": "a129cdebbb21859a089b01ba0ca44027c27ed0507f0685d1b61a26c5a8311ce5"
+          },
+          "previous_hash": "",
+          "entry_hash": "18b15c52ef5254fb75fafb3f39293c3df5e703f196184362e69db1d54fbff7e5"
+        },
+        {
+          "sequence": 1,
+          "trace_id": "8094d194bac6472ba713b6aea7e14199",
+          "stage": "receipt",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304762.651327,
+            "event": "3dd2dc3e8b5a4329bcefb94ba6854b05",
+            "tool": "non1_create_work",
+            "audience": "non1-workforce",
+            "request_digest": "50e979cb538a307ce90783f8cda18d3fd441adc580a4745004c1c95755d8688a",
+            "reason": "TOOL_RECEIPT_VALIDATED",
+            "receipt": "47d67592f10d2b19739974b372f1b59b16df63198618cb86643f3465e8edcd18"
+          },
+          "previous_hash": "18b15c52ef5254fb75fafb3f39293c3df5e703f196184362e69db1d54fbff7e5",
+          "entry_hash": "67023b39d610fbd68605d3c91502fb881f4e312c3b04f2ab437205e2d2753a66"
+        }
+      ]
+    },
+    {
+      "call": "5b94c0a312e04248b8bbe764ddcb39ae",
+      "outcome": "succeeded",
+      "tool": "tools/list",
+      "target": "",
+      "run": "turn-b3",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "5b94c0a312e04248b8bbe764ddcb39ae",
+          "stage": "discovery",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304762.6553652,
+            "event": "234285cbf0e8412baebfadcf4ce30611",
+            "tool": "tools/list",
+            "audience": "",
+            "request_digest": "359a38fc9d0f76830f9571c1fd4f585361222444dcb07dd3db2bed1344cbfcf9",
+            "reason": "TOOLS_FILTERED",
+            "names": [
+              "non1_list_catalog",
+              "non1_create_work",
+              "dios_list_resources",
+              "dios_get_run",
+              "dios_list_receipts"
+            ]
+          },
+          "previous_hash": "",
+          "entry_hash": "09d5e986d71f2fd28bbf16d060c8893daebe75d5cdf4db62bb7317dff400c328"
+        }
+      ]
+    },
+    {
+      "call": "5b94c0a312e04248b8bbe764ddcb39ae",
+      "outcome": "failed",
+      "tool": "non1_create_work",
+      "target": "non1-workforce",
+      "run": "turn-b3",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "5b94c0a312e04248b8bbe764ddcb39ae",
+          "stage": "dispatch",
+          "outcome": "result_unknown",
+          "evidence": {
+            "at": 1797304762.697803,
+            "event": "42572279a24547d1b15959c1a1956721",
+            "tool": "non1_create_work",
+            "audience": "non1-workforce",
+            "request_digest": "50e979cb538a307ce90783f8cda18d3fd441adc580a4745004c1c95755d8688a",
+            "reason": "DISPATCH_RESERVED",
+            "registration": "a129cdebbb21859a089b01ba0ca44027c27ed0507f0685d1b61a26c5a8311ce5"
+          },
+          "previous_hash": "",
+          "entry_hash": "059706f7c7f59696063eb16824bc6e29b527e9dd295b49703c1834ce531bc898"
+        },
+        {
+          "sequence": 1,
+          "trace_id": "5b94c0a312e04248b8bbe764ddcb39ae",
+          "stage": "receipt",
+          "outcome": "failed",
+          "evidence": {
+            "at": 1797304762.720881,
+            "event": "42572279a24547d1b15959c1a1956721",
+            "tool": "non1_create_work",
+            "audience": "non1-workforce",
+            "request_digest": "50e979cb538a307ce90783f8cda18d3fd441adc580a4745004c1c95755d8688a",
+            "reason": "TOOL_RECEIPT_VALIDATED",
+            "receipt": "8a072ca234389af55819212da5f9c7f8c4a00e51a1a79baec2b35069d5737e80"
+          },
+          "previous_hash": "059706f7c7f59696063eb16824bc6e29b527e9dd295b49703c1834ce531bc898",
+          "entry_hash": "ca9bbe9d7c1a5d481e9722376be46282891a956d4dcb430d747a4955252d6056"
+        }
+      ]
+    },
+    {
+      "call": "4a50a1a9e9a3427b868f4c85d7522cd8",
+      "outcome": "succeeded",
+      "tool": "tools/list",
+      "target": "",
+      "run": "turn-a4",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "4a50a1a9e9a3427b868f4c85d7522cd8",
+          "stage": "discovery",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304764.468655,
+            "event": "c3975b79b68141349a92730db15fff01",
+            "tool": "tools/list",
+            "audience": "",
+            "request_digest": "359a38fc9d0f76830f9571c1fd4f585361222444dcb07dd3db2bed1344cbfcf9",
+            "reason": "TOOLS_FILTERED",
+            "names": [
+              "non1_list_catalog",
+              "non1_create_work",
+              "dios_list_resources",
+              "dios_get_run",
+              "dios_list_receipts"
+            ]
+          },
+          "previous_hash": "",
+          "entry_hash": "a9718b4f0318d3b4fabb295df9ac75027c4b9b507a9ed4fb490d999be41f289b"
+        }
+      ]
+    },
+    {
+      "call": "4a50a1a9e9a3427b868f4c85d7522cd8",
+      "outcome": "succeeded",
+      "tool": "non1_list_catalog",
+      "target": "non1-workforce",
+      "run": "turn-a4",
+      "chain": [
+        {
+          "sequence": 0,
+          "trace_id": "4a50a1a9e9a3427b868f4c85d7522cd8",
+          "stage": "dispatch",
+          "outcome": "result_unknown",
+          "evidence": {
+            "at": 1797304764.5052302,
+            "event": "c7c1f8d7875f4e6897bc79467efba3d0",
+            "tool": "non1_list_catalog",
+            "audience": "non1-workforce",
+            "request_digest": "05dade5b3c9892599f831658a904da1bf59d45fdd730c5fae7d1c5b3b2099c73",
+            "reason": "DISPATCH_RESERVED",
+            "registration": "8b1f0b9faa40f84fbf60e59465c1a64bff1e863e02c9b2728e2e8c0ea963065b"
+          },
+          "previous_hash": "",
+          "entry_hash": "f6330a4d79dde47c21ee74c62d123c7a99f71befa4da6c5ba1a2311339754607"
+        },
+        {
+          "sequence": 1,
+          "trace_id": "4a50a1a9e9a3427b868f4c85d7522cd8",
+          "stage": "receipt",
+          "outcome": "succeeded",
+          "evidence": {
+            "at": 1797304764.525974,
+            "event": "c7c1f8d7875f4e6897bc79467efba3d0",
+            "tool": "non1_list_catalog",
+            "audience": "non1-workforce",
+            "request_digest": "05dade5b3c9892599f831658a904da1bf59d45fdd730c5fae7d1c5b3b2099c73",
+            "reason": "TOOL_RECEIPT_VALIDATED",
+            "receipt": "57b4788b525c83a2968c0572ca0f766027b0c1b3279b6d866343a88fa936186f"
+          },
+          "previous_hash": "f6330a4d79dde47c21ee74c62d123c7a99f71befa4da6c5ba1a2311339754607",
+          "entry_hash": "be8dc4deddfab73b165dfbbb33c7398af669078d6701ba447883f4eecd7594b8"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "subject": "a",
+      "thread": "a",
+      "turn": 1,
+      "question": "non1_list_catalog",
+      "frames": [
+        {
+          "type": "RUN_STARTED",
+          "timestamp": 1797304761842,
+          "threadId": "a",
+          "runId": "turn-a1",
+          "protocolVersion": "1.0"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304761996,
+          "messageId": "d7888bae-c7ad-45de-a38e-d3e12588d585",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304761996,
+          "messageId": "d7888bae-c7ad-45de-a38e-d3e12588d585"
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "timestamp": 1797304761996,
+          "toolCallId": "call-non1_list_catalog",
+          "toolCallName": "non1_list_catalog",
+          "parentMessageId": "d7888bae-c7ad-45de-a38e-d3e12588d585"
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "timestamp": 1797304761996,
+          "toolCallId": "call-non1_list_catalog",
+          "delta": "{}"
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "timestamp": 1797304761997,
+          "toolCallId": "call-non1_list_catalog"
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "timestamp": 1797304762099,
+          "messageId": "68a211e6-97e4-4bb6-8dd0-7c992df643a0",
+          "toolCallId": "call-non1_list_catalog",
+          "content": "{\"departments\":[{\"id\":\"dept-10abbb69826b43d6b1410b5183adca3d\",\"name\":\"研发\",\"can_manage\":true},{\"id\":\"dept-f8aa9e90c7c441b9825470b71effb305\",\"name\":\"销售\",\"can_manage\":true}],\"members\":[],\"jobs\":[],\"accounts\":[\"trial\"],\"templates\":[{\"id\":\"assistant\",\"name\":\"技术助手\",\"version\":\"27f4a46f9b39d6ac77cc114e30e46105edee586aea359d01fd50e5b7c492b151\",\"revision\":0,\"job_id\":null,\"work_types\":[\"review\"]}],\"employees\":[{\"id\":\"employee\",\"state\":\"active\",\"version\":2,\"draft\":1,\"active\":1}]}",
+          "role": "tool"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304762102,
+          "messageId": "d96fc92e-45eb-416d-abff-dc9075fddc78",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "timestamp": 1797304762102,
+          "messageId": "d96fc92e-45eb-416d-abff-dc9075fddc78",
+          "delta": "Checked "
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "timestamp": 1797304762103,
+          "messageId": "d96fc92e-45eb-416d-abff-dc9075fddc78",
+          "delta": "sample-1."
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304762103,
+          "messageId": "d96fc92e-45eb-416d-abff-dc9075fddc78"
+        },
+        {
+          "type": "RUN_FINISHED",
+          "timestamp": 1797304762104,
+          "threadId": "a",
+          "runId": "turn-a1",
+          "outcome": {
+            "type": "success"
+          }
+        }
+      ]
+    },
+    {
+      "subject": "b",
+      "thread": "b",
+      "turn": 1,
+      "question": "dios_list_resources",
+      "frames": [
+        {
+          "type": "RUN_STARTED",
+          "timestamp": 1797304761844,
+          "threadId": "b",
+          "runId": "turn-b1",
+          "protocolVersion": "1.0"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304761997,
+          "messageId": "ffac4f8a-cb75-42e8-9f2c-adf796aac0f7",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304761997,
+          "messageId": "ffac4f8a-cb75-42e8-9f2c-adf796aac0f7"
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "timestamp": 1797304761997,
+          "toolCallId": "call-dios_list_resources",
+          "toolCallName": "dios_list_resources",
+          "parentMessageId": "ffac4f8a-cb75-42e8-9f2c-adf796aac0f7"
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "timestamp": 1797304761997,
+          "toolCallId": "call-dios_list_resources",
+          "delta": "{}"
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "timestamp": 1797304761997,
+          "toolCallId": "call-dios_list_resources"
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "timestamp": 1797304762121,
+          "messageId": "4a943c08-1f37-458a-95e5-f9f5167b6b3c",
+          "toolCallId": "call-dios_list_resources",
+          "content": "{\"items\":[{\"id\":\"review\",\"profile_digest\":\"0b616b75526d76182585c8f866bce7efc3e9a6cf698a3f6e261ed187917c6c13\",\"deployment_id\":null,\"deployment_state\":null,\"revision_ref\":null,\"name\":\"Test Agent\",\"execution_kind\":\"managed-process\",\"governance\":\"e2ag\",\"policy_configured\":true,\"dynamic_inputs\":false,\"input_ids\":[\"first-item\",\"average\"]}]}",
+          "role": "tool"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304762124,
+          "messageId": "a4d00f3c-65ed-48ef-9a99-056c4776f447",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "timestamp": 1797304762124,
+          "messageId": "a4d00f3c-65ed-48ef-9a99-056c4776f447",
+          "delta": "Checked "
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "timestamp": 1797304762124,
+          "messageId": "a4d00f3c-65ed-48ef-9a99-056c4776f447",
+          "delta": "sample-1."
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304762125,
+          "messageId": "a4d00f3c-65ed-48ef-9a99-056c4776f447"
+        },
+        {
+          "type": "RUN_FINISHED",
+          "timestamp": 1797304762126,
+          "threadId": "b",
+          "runId": "turn-b1",
+          "outcome": {
+            "type": "success"
+          }
+        }
+      ]
+    },
+    {
+      "subject": "b",
+      "thread": "b",
+      "turn": 2,
+      "question": "dios_get_run",
+      "frames": [
+        {
+          "type": "RUN_STARTED",
+          "timestamp": 1797304762219,
+          "threadId": "b",
+          "runId": "turn-b2",
+          "protocolVersion": "1.0"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304762305,
+          "messageId": "a34528e7-0f74-47f1-a6d8-fce4d065b9b8",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304762305,
+          "messageId": "a34528e7-0f74-47f1-a6d8-fce4d065b9b8"
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "timestamp": 1797304762305,
+          "toolCallId": "call-dios_get_run",
+          "toolCallName": "dios_get_run",
+          "parentMessageId": "a34528e7-0f74-47f1-a6d8-fce4d065b9b8"
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "timestamp": 1797304762305,
+          "toolCallId": "call-dios_get_run",
+          "delta": "{\"run_id\": \"d033d797-368f-4652-be77-6c51ed37ad63\"}"
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "timestamp": 1797304762305,
+          "toolCallId": "call-dios_get_run"
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "messageId": "444a38c9-797f-4e64-a6ea-75f47795fd74",
+          "toolCallId": "call-dios_get_run",
+          "content": "Tool execution was interrupted by an error.",
+          "role": "tool"
+        },
+        {
+          "type": "RUN_ERROR",
+          "message": "execution_failed"
+        }
+      ]
+    },
+    {
+      "subject": "a",
+      "thread": "a",
+      "turn": 2,
+      "question": "dios_get_run",
+      "frames": [
+        {
+          "type": "RUN_STARTED",
+          "timestamp": 1797304762153,
+          "threadId": "a",
+          "runId": "turn-a2",
+          "protocolVersion": "1.0"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304762211,
+          "messageId": "dfe66f00-ca50-444f-8d64-c22432fd43fc",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304762211,
+          "messageId": "dfe66f00-ca50-444f-8d64-c22432fd43fc"
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "timestamp": 1797304762211,
+          "toolCallId": "call-dios_get_run",
+          "toolCallName": "dios_get_run",
+          "parentMessageId": "dfe66f00-ca50-444f-8d64-c22432fd43fc"
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "timestamp": 1797304762211,
+          "toolCallId": "call-dios_get_run",
+          "delta": "{\"run_id\": \"d033d797-368f-4652-be77-6c51ed37ad63\"}"
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "timestamp": 1797304762211,
+          "toolCallId": "call-dios_get_run"
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "timestamp": 1797304762452,
+          "messageId": "f85ee1a2-201d-4c90-b1cc-e598ad45a8be",
+          "toolCallId": "call-dios_get_run",
+          "content": "{\"id\":\"d033d797-368f-4652-be77-6c51ed37ad63\",\"state\":\"succeeded\",\"version\":12,\"attempt_id\":\"89844d46-0b59-4edb-9649-ac9b7aa1a8e2\",\"created_at\":1797304760.0940094,\"updated_at\":1797304760.4899838,\"cancel_requested\":false,\"sample_id\":\"first-item\",\"task_kind\":\"inline-static-review\",\"profile_id\":\"review\",\"revision_ref\":null,\"deployment_id\":null,\"observed_at\":1797304762.2989864}",
+          "role": "tool"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304762460,
+          "messageId": "a4233418-f9ee-4da8-bd21-d03891a07e0e",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "timestamp": 1797304762460,
+          "messageId": "a4233418-f9ee-4da8-bd21-d03891a07e0e",
+          "delta": "Checked "
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "timestamp": 1797304762461,
+          "messageId": "a4233418-f9ee-4da8-bd21-d03891a07e0e",
+          "delta": "sample-1."
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304762462,
+          "messageId": "a4233418-f9ee-4da8-bd21-d03891a07e0e"
+        },
+        {
+          "type": "RUN_FINISHED",
+          "timestamp": 1797304762465,
+          "threadId": "a",
+          "runId": "turn-a2",
+          "outcome": {
+            "type": "success"
+          }
+        }
+      ]
+    },
+    {
+      "subject": "a",
+      "thread": "a",
+      "turn": 3,
+      "question": "non1_create_work",
+      "frames": [
+        {
+          "type": "RUN_STARTED",
+          "timestamp": 1797304762491,
+          "threadId": "a",
+          "runId": "turn-a3",
+          "protocolVersion": "1.0"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304762560,
+          "messageId": "c6442498-33dd-4c14-8b7e-ed5e0d0ade0d",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304762560,
+          "messageId": "c6442498-33dd-4c14-8b7e-ed5e0d0ade0d"
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "timestamp": 1797304762560,
+          "toolCallId": "call-non1_create_work",
+          "toolCallName": "non1_create_work",
+          "parentMessageId": "c6442498-33dd-4c14-8b7e-ed5e0d0ade0d"
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "timestamp": 1797304762560,
+          "toolCallId": "call-non1_create_work",
+          "delta": "{\"key\": \"joint-one\", \"title\": \"Test\", \"goal\": \"Review\", \"department_id\": \"dept-10abbb69826b43d6b1410b5183adca3d\", \"work_type\": \"review\", \"sample\": \"first-item\"}"
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "timestamp": 1797304762561,
+          "toolCallId": "call-non1_create_work"
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "timestamp": 1797304762654,
+          "messageId": "2c004727-8667-4037-a624-b9fce95faae8",
+          "toolCallId": "call-non1_create_work",
+          "content": "{\"work_item\":{\"id\":\"work-20a5fde9482f6a5c4428ccacefb840c3\",\"version\":1,\"employee\":null,\"employee_revision\":null,\"round_number\":1,\"run_id\":null,\"state\":\"created\",\"status\":\"draft\",\"read_only\":false,\"round_goal\":null,\"specification\":{\"title\":\"Test\",\"kind\":\"review\",\"goal\":\"Review\",\"sample\":\"first-item\"},\"decision\":null,\"artifacts\":[]},\"rounds\":[{\"id\":\"work-20a5fde9482f6a5c4428ccacefb840c3\",\"version\":1,\"employee\":null,\"employee_revision\":null,\"round_number\":1,\"run_id\":null,\"state\":\"created\",\"status\":\"draft\",\"round_goal\":null,\"specification\":{\"title\":\"Test\",\"kind\":\"review\",\"goal\":\"Review\",\"sample\":\"first-item\"},\"decision\":null,\"artifacts\":[]}]}",
+          "role": "tool"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304762664,
+          "messageId": "b8bcf66f-b67f-44f3-8998-c5de8ea65ccb",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "timestamp": 1797304762664,
+          "messageId": "b8bcf66f-b67f-44f3-8998-c5de8ea65ccb",
+          "delta": "Checked "
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "timestamp": 1797304762666,
+          "messageId": "b8bcf66f-b67f-44f3-8998-c5de8ea65ccb",
+          "delta": "sample-1."
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304762667,
+          "messageId": "b8bcf66f-b67f-44f3-8998-c5de8ea65ccb"
+        },
+        {
+          "type": "RUN_FINISHED",
+          "timestamp": 1797304762669,
+          "threadId": "a",
+          "runId": "turn-a3",
+          "outcome": {
+            "type": "success"
+          }
+        }
+      ]
+    },
+    {
+      "subject": "b",
+      "thread": "b",
+      "turn": 3,
+      "question": "non1_create_work",
+      "frames": [
+        {
+          "type": "RUN_STARTED",
+          "timestamp": 1797304762559,
+          "threadId": "b",
+          "runId": "turn-b3",
+          "protocolVersion": "1.0"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304762665,
+          "messageId": "12d9c69b-2db9-4e5e-8272-ff90586f7afa",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304762665,
+          "messageId": "12d9c69b-2db9-4e5e-8272-ff90586f7afa"
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "timestamp": 1797304762665,
+          "toolCallId": "call-non1_create_work",
+          "toolCallName": "non1_create_work",
+          "parentMessageId": "12d9c69b-2db9-4e5e-8272-ff90586f7afa"
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "timestamp": 1797304762665,
+          "toolCallId": "call-non1_create_work",
+          "delta": "{\"key\": \"joint-one\", \"title\": \"Test\", \"goal\": \"Review\", \"department_id\": \"dept-10abbb69826b43d6b1410b5183adca3d\", \"work_type\": \"review\", \"sample\": \"first-item\"}"
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "timestamp": 1797304762666,
+          "toolCallId": "call-non1_create_work"
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "messageId": "3317025e-f73d-42f7-8ec5-3c17b1a3bf3e",
+          "toolCallId": "call-non1_create_work",
+          "content": "Tool execution was interrupted by an error.",
+          "role": "tool"
+        },
+        {
+          "type": "RUN_ERROR",
+          "message": "execution_failed"
+        }
+      ]
+    },
+    {
+      "subject": "a",
+      "thread": "a",
+      "turn": 4,
+      "question": "non1_list_catalog",
+      "frames": [
+        {
+          "type": "RUN_STARTED",
+          "timestamp": 1797304764396,
+          "threadId": "a",
+          "runId": "turn-a4",
+          "protocolVersion": "1.0"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304764476,
+          "messageId": "8cc0c282-24b1-4961-a475-21a9b1ed9a14",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304764477,
+          "messageId": "8cc0c282-24b1-4961-a475-21a9b1ed9a14"
+        },
+        {
+          "type": "TOOL_CALL_START",
+          "timestamp": 1797304764477,
+          "toolCallId": "call-non1_list_catalog",
+          "toolCallName": "non1_list_catalog",
+          "parentMessageId": "8cc0c282-24b1-4961-a475-21a9b1ed9a14"
+        },
+        {
+          "type": "TOOL_CALL_ARGS",
+          "timestamp": 1797304764477,
+          "toolCallId": "call-non1_list_catalog",
+          "delta": "{}"
+        },
+        {
+          "type": "TOOL_CALL_END",
+          "timestamp": 1797304764477,
+          "toolCallId": "call-non1_list_catalog"
+        },
+        {
+          "type": "TOOL_CALL_RESULT",
+          "timestamp": 1797304764527,
+          "messageId": "d24d4aff-eaa9-403d-a7af-2f590c0b842e",
+          "toolCallId": "call-non1_list_catalog",
+          "content": "{\"departments\":[{\"id\":\"dept-10abbb69826b43d6b1410b5183adca3d\",\"name\":\"研发\",\"can_manage\":true},{\"id\":\"dept-f8aa9e90c7c441b9825470b71effb305\",\"name\":\"销售\",\"can_manage\":true}],\"members\":[],\"jobs\":[],\"accounts\":[\"trial\"],\"templates\":[{\"id\":\"assistant\",\"name\":\"技术助手\",\"version\":\"27f4a46f9b39d6ac77cc114e30e46105edee586aea359d01fd50e5b7c492b151\",\"revision\":0,\"job_id\":null,\"work_types\":[\"review\"]}],\"employees\":[{\"id\":\"employee\",\"state\":\"active\",\"version\":2,\"draft\":1,\"active\":1}]}",
+          "role": "tool"
+        },
+        {
+          "type": "TEXT_MESSAGE_START",
+          "timestamp": 1797304764531,
+          "messageId": "59999d8e-c2ea-4539-9e28-52111f8c6696",
+          "role": "assistant"
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "timestamp": 1797304764531,
+          "messageId": "59999d8e-c2ea-4539-9e28-52111f8c6696",
+          "delta": "Checked "
+        },
+        {
+          "type": "TEXT_MESSAGE_CONTENT",
+          "timestamp": 1797304764531,
+          "messageId": "59999d8e-c2ea-4539-9e28-52111f8c6696",
+          "delta": "sample-1."
+        },
+        {
+          "type": "TEXT_MESSAGE_END",
+          "timestamp": 1797304764531,
+          "messageId": "59999d8e-c2ea-4539-9e28-52111f8c6696"
+        },
+        {
+          "type": "RUN_FINISHED",
+          "timestamp": 1797304764532,
+          "threadId": "a",
+          "runId": "turn-a4",
+          "outcome": {
+            "type": "success"
+          }
+        }
+      ]
+    }
+  ],
+  "model": [
+    {
+      "requested": "non1_list_catalog",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": false,
+      "history": 2
+    },
+    {
+      "requested": "dios_list_resources",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": false,
+      "history": 2
+    },
+    {
+      "requested": "non1_list_catalog",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": true,
+      "history": 4
+    },
+    {
+      "requested": "dios_list_resources",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": true,
+      "history": 4
+    },
+    {
+      "requested": "dios_get_run",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": false,
+      "history": 2
+    },
+    {
+      "requested": "dios_get_run",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": false,
+      "history": 2
+    },
+    {
+      "requested": "dios_get_run",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": true,
+      "history": 4
+    },
+    {
+      "requested": "non1_create_work",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": false,
+      "history": 2
+    },
+    {
+      "requested": "non1_create_work",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": true,
+      "history": 4
+    },
+    {
+      "requested": "non1_create_work",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": false,
+      "history": 2
+    },
+    {
+      "requested": "non1_list_catalog",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": false,
+      "history": 4
+    },
+    {
+      "requested": "non1_list_catalog",
+      "grant": [
+        "non1_list_catalog",
+        "non1_create_work",
+        "dios_list_resources",
+        "dios_get_run",
+        "dios_list_receipts"
+      ],
+      "after_tool": true,
+      "history": 6
+    }
+  ]
+}
