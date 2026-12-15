@@ -103,6 +103,7 @@ async def run(agentId: str, request: Request):
     config, app, claims = identity.authenticate(
         request, agentId, data["threadId"], data["runId"], "run"
     )
+    protocol.check_image(data, settings.diagent_service_image)
     token = secrets.token_urlsafe(32)
     owner = CallOwner()
     try:

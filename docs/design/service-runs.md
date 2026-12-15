@@ -31,7 +31,7 @@ sequenceDiagram
 
 ## 接口与权限
 
-- `POST /v1/agents/{agentId}/runs` 接收 JSON，固定 `protocolVersion="1.0"`，使用 [RunAgentInput](https://docs.ag-ui.com/concepts/agents) 的 threadId、runId、messages。允许 user、assistant、tool 历史，末条为 user。tools 和 context 仅允许空数组，state 和 forwardedProps 仅允许空对象，这四项均可省略。禁止从输入设置工具、模型、身份和端点。请求与单帧分别限 1 MiB。返回 `text/event-stream`，响应头 `X-Call-Id` 关联调用。完整事件由应用保存，无分页和服务端重放。
+- `POST /v1/agents/{agentId}/runs` 接收 JSON，固定 `protocolVersion="1.0"`，使用 [RunAgentInput](https://docs.ag-ui.com/concepts/agents) 的 threadId、runId、messages。允许 user、assistant、tool 历史，末条为 user。tools 仅允许空数组，context 接受当轮引用数组，state 和 forwardedProps 仅允许空对象，这四项均可省略。禁止从输入设置工具、模型、身份和端点。请求与单帧分别限 1 MiB。返回 `text/event-stream`，响应头 `X-Call-Id` 关联调用。完整事件由应用保存，无分页和服务端重放。
 - `POST /v1/agents/{agentId}/runs/{runId}/cancel` 仅接收 JSON 对象 `{"threadId":"thread-one"}`，相同主体、Agent、应用和轮次，独立签名，action 必须为 cancel，新 jti。已请求时返回 202，示例 `{"requested":true,"state":"active","outcome":null}`。已结算时返回 200 与记录的事实。重复停止使用新签名，不会再次派发。跨人、错线程和不存在返回 404。
 - 两者都只接受一个 Authorization Bearer 和一个 X-User-Assertion。应用令牌按 SHA-256 比对。使用部署端固定的 PEM P-256 公钥和 ES256 校验 JWT。必需 iss、aud、sub、app_id、agent_id、thread_id、run_id、iat、exp、jti，action 缺省 run。整数秒满足 iat ≤ 当前时刻 < exp，若给 nbf 也必须已生效。有效窗口不超过整轮配置。除 iss 外的标识遵循 [Claims 和 Policy](../../backend/app/services/service_runs/identity.py) 中的字符串约束。应用签发方必须根据已登录会话确定 sub，不接受模型声明的用户。签名不覆盖历史正文，应用负责防止串入他人内容。
 - 未开流时非法输入 400、身份无效 401、无权 403、重复 409、过大 413、媒体类型错误 415、策略不可用或排空 503。错误体为 detail 代码。过期、错签、跨 Agent 和错动作均不得触发实例调度。
@@ -77,3 +77,29 @@ sequenceDiagram
 ## 依赖、验收和风险
 
 后端维护者负责 [依赖版本](../../backend/requirements.txt)。使用 joserfc 1.8.0（BSD-3-Clause）、ag-ui-protocol 1.0.0（MIT）和 mcp 1.30.0（MIT），许可证来自安装包元数据。首次部署需重新构建后端并检查解析依赖。逐轮策略重读、原生锁和实例检查有并发成本。容量、真实代理背压、密钥轮换、旧备份恢复、受信镜像及人工签核见[评审记录](review-service-runs.md)。
+
+
+## 当轮引用和镜像放行
+
+客户端可省略 `context` 或传 `[]`。非空示例为 `[{"description":"当前对象","value":"OBJ-7Q4"}]`。每项只含上述两个字符串，重复描述、顺序、中文和转义内容均保留。显式 null、非数组、字段缺失或类型错误开流前返回 400 INVALID_SERVICE_REQUEST。资料仅作为用户级参考，不能代替签名和工具授权。应用每轮冻结经授权的引用并单独保存用户原话，下轮换选须重发，取消后发送空数组。历史回答可保留先前提过的编号。
+
+部署者在独立 Docker 验证机从仓库根目录运行下列可选探针。使用后端依赖和两个不同的本机不可变镜像 ID。可信夹具镜像需有 Python、Starlette 和 Uvicorn。Docker Desktop 追加 `--desktop-relay`。此检查独立于原 Task 和签名准入套件。
+
+```bash
+python integrations/image-admission/turn_context.py --image "$candidate" --fixture-image "$trusted"
+```
+
+探针通过后，将 `DIOS_SERVICE_CONTEXT_IMAGE` 设为已验证的 `DIOS_DIAGENT_SERVICE_IMAGE` 完整 sha256 镜像 ID，再重启网关。未配置或换镜像后 ID 不匹配时，非空引用返回 409 SERVICE_CONTEXT_UNSUPPORTED。此开关是部署者的验证声明，不会自动消费签名报告。外层仍限 1 MiB，启用该模板后所有请求再按 HTTPX 实际转发的整包 UTF-8 JSON 限 262144 字节，超限开流前返回 413 REQUEST_TOO_LARGE。应用应保留输入并提示调整，禁止丢弃引用重试。回退先停止发送，再撤销配置并回退镜像。
+
+### 本地验证记录
+
+DiAgent 模板 `4cad4e4`、回归 `f6fae8c`，DiOS 网关 `bdee6f5`、探针 `4744016`。候选 linux/amd64 为 `sha256:aa33f0a9c65877beed1e6b8fcecb2cd2d28d6da182b1d21887003197ede0cd4d`。OpenAI 和 Anthropic 格式均使用合成端点，每种格式启动三个候选实例。ES256 网关走 ASGI 和临时 SQLite，容器地址由测试替换，镜像、适配器及 HTTP 传输实际运行。工具检查另用隔离 MCP，未对生产业务执行写入。
+
+| 编号 | 通过的检查 |
+|---|---|
+| C01–C03 | 缺省、空、随机单项和多项、带历史换选及清空。模型从最后用户输入提取内容，核对 RUN_STARTED、文本开始、增量、结束和唯一 RUN_FINISHED，核对线程与轮次。 |
+| C04 | 两个签名用户并发、换实例后再问，引用不串轮。 |
+| C05 | 非法引用在镜像前 400，零外发。另测镜像不匹配和 262144、262145 字节边界。 |
+| C06 | 自称管理员不能改变 guest 的实际授权，未选工具调用零下发。独立工具网关测试验证只读主体调用 submit 被拒。 |
+| C07 | 合成只读工具一次调用，按 toolCallId 闭合，追问不重放。模板烟测核对工具前后资料各一次。 |
+| C08 | 签名取消慢请求后无引用轮次正常。模板烟测与内存追踪另验不回显资料、日志与追踪脱敏。 |

@@ -1,6 +1,10 @@
 """The text and tool subset of AG-UI 1.0 accepted by managed services."""
 
 import json
+import os
+import re
+
+import httpx
 
 from ag_ui.core import Event, RunAgentInput
 from fastapi import HTTPException, Request
@@ -15,6 +19,27 @@ def unique_fields(pairs):
     if len(result) != len(pairs):
         raise ValueError("duplicate field")
     return result
+
+
+def valid_context(items):
+    return isinstance(items, list) and all(
+        isinstance(item, dict)
+        and set(item) == {"description", "value"}
+        and all(isinstance(value, str) for value in item.values())
+        for item in items
+    )
+
+
+def check_image(data, image):
+    # The opt-in is a deployment attestation tied to one immutable image.
+    verified = os.environ.get("DIOS_SERVICE_CONTEXT_IMAGE", "")
+    if image != verified or not re.fullmatch(r"sha256:[0-9a-f]{64}", verified):
+        if data.get("context"):
+            raise HTTPException(409, "SERVICE_CONTEXT_UNSUPPORTED")
+        return
+    # Match the exact httpx json= encoder used by upstream, including UTF-8.
+    if len(httpx.Request("POST", "/", json=data).content) > 262144:
+        raise HTTPException(413, "REQUEST_TOO_LARGE")
 
 
 async def body(request: Request, *, cancel=False) -> dict:
@@ -54,7 +79,7 @@ async def body(request: Request, *, cancel=False) -> dict:
                 or data.get("tools", []) != []
                 or data.get("forwardedProps", {}) != {}
                 or data.get("state", {}) != {}
-                or data.get("context", []) != []
+                or not valid_context(data.get("context", []))
                 or not data["messages"]
                 or data["messages"][-1]["role"] != "user"
                 or any(
