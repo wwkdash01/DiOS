@@ -1,0 +1,234 @@
+{
+  "browser": "158.0.8127.91",
+  "checks": [
+    "subject with explicit run.read and tool.read can inspect this shared task",
+    "MCP and approval spans with exact tool drill-down under the invocation fixture"
+  ],
+  "writes": [],
+  "denials": [],
+  "traceResults": [
+    {
+      "name": "invocation",
+      "mode": "task",
+      "state": "executing",
+      "duration_ms": null,
+      "missing": {
+        "model": "PHASE_ONLY",
+        "model_queue": "NOT_INSTRUMENTED",
+        "model_first_token": "NOT_INSTRUMENTED"
+      },
+      "spans": [
+        {
+          "phase": "run",
+          "start_ms": 0,
+          "duration_ms": null,
+          "state": "executing",
+          "source": "control"
+        },
+        {
+          "phase": "queue",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "observed",
+          "source": "runtime_ledger"
+        },
+        {
+          "phase": "attempt",
+          "start_ms": 0,
+          "duration_ms": null,
+          "state": "waiting_model",
+          "source": "runtime_ledger"
+        },
+        {
+          "phase": "claimed",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "preparing",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "creating_session",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "waiting_model",
+          "start_ms": 0,
+          "duration_ms": null,
+          "state": "open",
+          "source": "phase_report"
+        },
+        {
+          "phase": "tool_approval",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "consumed",
+          "source": "tool_ledger"
+        },
+        {
+          "phase": "mcp",
+          "start_ms": 0,
+          "duration_ms": 61000,
+          "state": "succeeded",
+          "source": "tool_ledger"
+        },
+        {
+          "phase": "tool_approval",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "denied",
+          "source": "tool_ledger"
+        },
+        {
+          "phase": "tool_approval",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "consumed",
+          "source": "tool_ledger"
+        },
+        {
+          "phase": "mcp",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "succeeded",
+          "source": "tool_ledger"
+        },
+        {
+          "phase": "authorization",
+          "start_ms": null,
+          "duration_ms": 5.815,
+          "state": "allow",
+          "source": "monotonic"
+        },
+        {
+          "phase": "authorization",
+          "start_ms": null,
+          "duration_ms": 5.079,
+          "state": "allow",
+          "source": "monotonic"
+        }
+      ]
+    },
+    {
+      "name": "reader",
+      "mode": "task",
+      "state": "executing",
+      "duration_ms": null,
+      "missing": {
+        "model": "PHASE_ONLY",
+        "model_queue": "NOT_INSTRUMENTED",
+        "model_first_token": "NOT_INSTRUMENTED"
+      },
+      "spans": [
+        {
+          "phase": "run",
+          "start_ms": 0,
+          "duration_ms": null,
+          "state": "executing",
+          "source": "control"
+        },
+        {
+          "phase": "queue",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "observed",
+          "source": "runtime_ledger"
+        },
+        {
+          "phase": "attempt",
+          "start_ms": 0,
+          "duration_ms": null,
+          "state": "waiting_model",
+          "source": "runtime_ledger"
+        },
+        {
+          "phase": "claimed",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "preparing",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "creating_session",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "waiting_model",
+          "start_ms": 0,
+          "duration_ms": null,
+          "state": "open",
+          "source": "phase_report"
+        },
+        {
+          "phase": "tool_approval",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "consumed",
+          "source": "tool_ledger"
+        },
+        {
+          "phase": "mcp",
+          "start_ms": 0,
+          "duration_ms": 61000,
+          "state": "succeeded",
+          "source": "tool_ledger"
+        },
+        {
+          "phase": "tool_approval",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "denied",
+          "source": "tool_ledger"
+        },
+        {
+          "phase": "tool_approval",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "consumed",
+          "source": "tool_ledger"
+        },
+        {
+          "phase": "mcp",
+          "start_ms": 0,
+          "duration_ms": 0,
+          "state": "succeeded",
+          "source": "tool_ledger"
+        },
+        {
+          "phase": "authorization",
+          "start_ms": null,
+          "duration_ms": 5.815,
+          "state": "allow",
+          "source": "monotonic"
+        },
+        {
+          "phase": "authorization",
+          "start_ms": null,
+          "duration_ms": 5.079,
+          "state": "allow",
+          "source": "monotonic"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

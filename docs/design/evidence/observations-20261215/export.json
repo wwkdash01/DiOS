@@ -1,0 +1,26 @@
+{
+  "redaction": "allowlist-v1",
+  "verified_files": {
+    "README.md": {
+      "sha256": "163eee32c54ff3a92bf90272723390ec0b7794ce4c6c9188e071d0a40fbf7b77",
+      "size": 764
+    },
+    "diagnostic.json": {
+      "sha256": "5b8b9de619957fbde0a8f8aa74f4afe296b9184b41633f05698c6c39f9a3d26b",
+      "size": 4436
+    }
+  },
+  "counts": {
+    "artifacts": 2,
+    "attempts": 1,
+    "events": 10,
+    "grants": 1,
+    "recovery": 0,
+    "schedulers": 0,
+    "sync": 0,
+    "tool_decisions": 0,
+    "tools": 0,
+    "work": 1,
+    "work_decisions": 4
+  }
+}

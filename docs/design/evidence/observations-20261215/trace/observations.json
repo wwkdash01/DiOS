@@ -1,0 +1,390 @@
+{
+  "browser": "158.0.8127.91",
+  "checks": [
+    "missing optional timing record returns unknown duration with no fabricated bars",
+    "real Service call identified via recent list and X-Call-Id, first text and gateway stages present, absent call clears prior timing",
+    "operator capacity created and edited, scheduler observation opened, regular subject denied administrative reads",
+    "queued task duration unknown, real Docker Worker stages and budget observed after completion, unrelated subject denied, diagnostic ZIP downloaded",
+    "web-published evidence digest mismatch blocked, verified operator settlement consumed 7 of 40 and cleared reservation"
+  ],
+  "writes": [
+    [
+      "PUT",
+      "capacity",
+      200
+    ],
+    [
+      "PUT",
+      "capacity",
+      200
+    ],
+    [
+      "PUT",
+      "consumption/accounts",
+      200
+    ],
+    [
+      "PUT",
+      "consumption/accounts",
+      200
+    ],
+    [
+      "POST",
+      "objects/files",
+      200
+    ],
+    [
+      "POST",
+      "runs",
+      202
+    ],
+    [
+      "POST",
+      "consumption/settlements",
+      409
+    ],
+    [
+      "POST",
+      "consumption/settlements",
+      200
+    ]
+  ],
+  "denials": [
+    [
+      "b",
+      "workers",
+      403
+    ],
+    [
+      "b",
+      "capacity",
+      403
+    ],
+    [
+      "b",
+      "consumption",
+      403
+    ],
+    [
+      "b",
+      "service-traces",
+      403
+    ],
+    [
+      "b",
+      "service-traces/367ada193f07499abcdbde513afa9d0b",
+      403
+    ],
+    [
+      "b",
+      "runs/c3c0741f-962e-44af-a655-18f3393249e4/trace",
+      404
+    ],
+    [
+      "b",
+      "runs/c3c0741f-962e-44af-a655-18f3393249e4/diagnostic-export",
+      404
+    ]
+  ],
+  "traceResults": [
+    {
+      "name": "service",
+      "mode": "service",
+      "state": "success",
+      "duration_ms": 1600.488,
+      "missing": {
+        "model": "NOT_INSTRUMENTED",
+        "model_queue": "NOT_INSTRUMENTED",
+        "model_first_token": "NOT_INSTRUMENTED"
+      },
+      "spans": [
+        {
+          "phase": "run",
+          "start_ms": 0,
+          "duration_ms": 1600.488,
+          "state": "success",
+          "source": "control"
+        },
+        {
+          "phase": "gateway",
+          "start_ms": 0,
+          "duration_ms": 9.208,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "instance_wait",
+          "start_ms": 9.943,
+          "duration_ms": 0.279,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "instance_ready",
+          "start_ms": 10.222,
+          "duration_ms": 1413.519,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "dispatch",
+          "start_ms": 1423.741,
+          "duration_ms": 1.139,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "upstream",
+          "start_ms": 1424.88,
+          "duration_ms": 169.525,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "first_event",
+          "start_ms": 1424.88,
+          "duration_ms": 13.852,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "first_text",
+          "start_ms": 1424.88,
+          "duration_ms": 100.837,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "user_first_text",
+          "start_ms": 0,
+          "duration_ms": 1525.717,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        }
+      ]
+    },
+    {
+      "name": "legacy",
+      "mode": "service",
+      "state": "success",
+      "duration_ms": null,
+      "missing": {
+        "model": "NOT_INSTRUMENTED",
+        "model_queue": "NOT_INSTRUMENTED",
+        "model_first_token": "NOT_INSTRUMENTED",
+        "run": "NOT_RECORDED",
+        "gateway": "NOT_OBSERVED",
+        "instance_wait": "NOT_OBSERVED",
+        "instance_ready": "NOT_OBSERVED",
+        "dispatch": "NOT_OBSERVED",
+        "upstream": "NOT_OBSERVED",
+        "first_event": "NOT_OBSERVED",
+        "first_text": "NOT_OBSERVED",
+        "user_first_text": "NOT_OBSERVED"
+      },
+      "spans": [
+        {
+          "phase": "run",
+          "start_ms": 0,
+          "duration_ms": null,
+          "state": "success",
+          "source": "control"
+        }
+      ]
+    },
+    {
+      "name": "lookup",
+      "mode": "service",
+      "state": "success",
+      "duration_ms": 1600.488,
+      "missing": {
+        "model": "NOT_INSTRUMENTED",
+        "model_queue": "NOT_INSTRUMENTED",
+        "model_first_token": "NOT_INSTRUMENTED"
+      },
+      "spans": [
+        {
+          "phase": "run",
+          "start_ms": 0,
+          "duration_ms": 1600.488,
+          "state": "success",
+          "source": "control"
+        },
+        {
+          "phase": "gateway",
+          "start_ms": 0,
+          "duration_ms": 9.208,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "instance_wait",
+          "start_ms": 9.943,
+          "duration_ms": 0.279,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "instance_ready",
+          "start_ms": 10.222,
+          "duration_ms": 1413.519,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "dispatch",
+          "start_ms": 1423.741,
+          "duration_ms": 1.139,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "upstream",
+          "start_ms": 1424.88,
+          "duration_ms": 169.525,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "first_event",
+          "start_ms": 1424.88,
+          "duration_ms": 13.852,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "first_text",
+          "start_ms": 1424.88,
+          "duration_ms": 100.837,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        },
+        {
+          "phase": "user_first_text",
+          "start_ms": 0,
+          "duration_ms": 1525.717,
+          "state": "observed",
+          "source": "gateway_monotonic"
+        }
+      ]
+    },
+    {
+      "name": "queued",
+      "mode": "task",
+      "state": "queued",
+      "duration_ms": null,
+      "missing": {
+        "model": "NOT_INSTRUMENTED",
+        "model_queue": "NOT_INSTRUMENTED",
+        "model_first_token": "NOT_INSTRUMENTED"
+      },
+      "spans": [
+        {
+          "phase": "run",
+          "start_ms": 0,
+          "duration_ms": null,
+          "state": "queued",
+          "source": "control"
+        },
+        {
+          "phase": "queue",
+          "start_ms": 0,
+          "duration_ms": null,
+          "state": "queued",
+          "source": "runtime_ledger"
+        }
+      ]
+    },
+    {
+      "name": "task",
+      "mode": "task",
+      "state": "succeeded",
+      "duration_ms": 764.993,
+      "missing": {
+        "model": "PHASE_ONLY",
+        "model_queue": "NOT_INSTRUMENTED",
+        "model_first_token": "NOT_INSTRUMENTED"
+      },
+      "spans": [
+        {
+          "phase": "run",
+          "start_ms": 0,
+          "duration_ms": 764.993,
+          "state": "succeeded",
+          "source": "control"
+        },
+        {
+          "phase": "queue",
+          "start_ms": 0,
+          "duration_ms": 352,
+          "state": "observed",
+          "source": "runtime_ledger"
+        },
+        {
+          "phase": "attempt",
+          "start_ms": 352,
+          "duration_ms": 412.993,
+          "state": "completed",
+          "source": "runtime_ledger"
+        },
+        {
+          "phase": "claimed",
+          "start_ms": 352,
+          "duration_ms": 47.998,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "preparing",
+          "start_ms": 399.998,
+          "duration_ms": 7.001,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "creating_session",
+          "start_ms": 406.998,
+          "duration_ms": 231.984,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "waiting_model",
+          "start_ms": 638.983,
+          "duration_ms": 99.014,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "validating",
+          "start_ms": 737.996,
+          "duration_ms": 26.996,
+          "state": "observed",
+          "source": "phase_report"
+        },
+        {
+          "phase": "authorization",
+          "start_ms": null,
+          "duration_ms": 5.862,
+          "state": "allow",
+          "source": "monotonic"
+        },
+        {
+          "phase": "authorization",
+          "start_ms": null,
+          "duration_ms": 13.751,
+          "state": "allow",
+          "source": "monotonic"
+        },
+        {
+          "phase": "authorization",
+          "start_ms": null,
+          "duration_ms": 10.601,
+          "state": "allow",
+          "source": "monotonic"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -13,6 +13,8 @@ import ServiceTargets from "./ServiceTargets";
 import AuthorityPanel from "./AuthorityPanel";
 import WorkerStatusPanel from "./WorkerStatusPanel";
 import SchedulerHealthPanel from "./SchedulerHealthPanel";
+import RunTrace from "./RunTrace";
+import ConsumptionPanel from "./ConsumptionPanel";
 import CapacityPanel from "./CapacityPanel";
 import DeploymentsPanel from "./DeploymentsPanel";
 import RunRevision from "./RunRevision";
@@ -302,6 +304,7 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
       {operatorMode && <WorkerStatusPanel />}
       {operatorMode && <SchedulerHealthPanel />}
       {operatorMode && <CapacityPanel />}
+      {operatorMode && !selectedId && <><ConsumptionPanel/><RunTrace/></>}
       {identity && !selectedId && <ObjectPanel key={JSON.stringify([identity.principal,refresh])} operator={operatorMode}/>}
       {operatorMode && !selectedId && <UpgradePanel />}
       {operatorMode && !selectedId && <DeploymentsPanel />}
@@ -341,13 +344,14 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
             {active.remote_agent.cancel_requested_at && !terminal(detail.state) && <p>{translateUI("取消请求已保存，等待远端确认。")}</p>}
           </div>}
           <RunDiagnostics value={detail.diagnostics} />
+          <RunTrace key={detail.id} run={detail.id}/>
           <RunEvidencePanel key={detail.id} runId={detail.id} />
           {detail.consumption_budget && (detail.consumption_budget.items.length > 0 || detail.consumption_budget.blocked_reasons.length > 0) && <section className="tr-notice tr-usage" aria-label={translateUI("用量预算与结算")}>
             <strong>{translateUI("用量预算与结算")}</strong>
             <p>{translateUI("预留控制平台派发额度；供应商费用硬上限尚未验证。")}</p>
             {detail.consumption_budget.blocked_reasons.map(reason => <p key={reason}>{translateUI(reason === "PROVIDER_COST_CAP_UNSUPPORTED" ? "当前通道不支持费用硬上限，任务暂不派发。" : "预留预算不足，等待结算或调整额度。")}</p>)}
             {detail.consumption_budget.items.map(row => <div key={`${row.account_id}-${row.attempt_id}`}>
-              <small>{row.account_id} · {row.attempt_id.slice(0,8)} · {row.unit}</small>
+              <small>{row.account_id} · {row.attempt_id} · {row.unit}</small>
               <p>{translateUI("预留")}: {row.reserved} · {translateUI("结算")}: {row.actual ?? translateUI("待对账")}</p>
             </div>)}
             {detail.consumption_budget.at_limit && <p>{translateUI("仅显示最近 100 项预算记录。")}</p>}
@@ -355,7 +359,7 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
           {detail.model_usage && <section className="tr-notice tr-usage" aria-label={translateUI("模型用量")}>
             <strong>{translateUI("模型用量")}</strong><p>{translateUI("Agent 报告值，尚未与服务商账单核销。上下文占用不计作输入消耗；不同会话与单位不合计。")}</p>
             {!detail.model_usage.items.length && <p>{translateUI("尚无用量报告，消耗与费用未知。")}</p>}
-            {detail.model_usage.items.map(row => <div key={`${row.attempt_id}-${row.kind}`}><small>{row.session_id} · {row.attempt_id.slice(0,8)} · {time(row.recorded_at)}</small>
+            {detail.model_usage.items.map(row => <div key={`${row.attempt_id}-${row.kind}`}><small>{row.session_id} · {row.attempt_id} · {time(row.recorded_at)}</small>
               {row.quality === "invalid" ? <p>{translateUI("用量报告无效，等待来源修正。")}</p> : row.kind === "acp_session" ? <p>{translateUI("上下文占用")}: {String(row.values.used)}/{String(row.values.size)}{typeof row.values.cost === "object" && <> · {translateUI("会话累计费用")}: {row.values.cost.amount} {row.values.cost.unit}</>}</p> : <p>{translateUI("报告 Token（累计范围未确认）")}: {translateUI("输入")}: {String(row.values.inputTokens)} · {translateUI("输出")}: {String(row.values.outputTokens)} · {translateUI("报告总量")}: {String(row.values.totalTokens)}</p>}
             </div>)}
             {detail.model_usage.at_limit && <p>{translateUI("仅显示最近 100 项用量快照。")}</p>}

@@ -1,0 +1,17 @@
+.trace-scale { display:flex; justify-content:space-between; color:var(--text-secondary); }
+.trace-flame { background:repeating-linear-gradient(to right,var(--border) 0 1px,transparent 1px 10%); position:relative; overflow:hidden; }
+.trace-flame button.trace-bar { position:absolute; min-width:2px; border:none; border-radius:3px; overflow:hidden; padding:0; line-height:28px; height:28px; white-space:nowrap; color:#fff; background:#245990; font-size:12px; }
+.trace-flame button.root { background:#364457; }
+.trace-flame button.first { background:#0d7060; }
+.trace-flame button.wait { background:#925119; }
+.trace-flame button.tool { background:#673ba1; }
+.trace-flame button.failed { background:#b02f3d; }
+.trace-flame button:focus-visible,.trace-flame button[aria-pressed=true] { outline:2px solid var(--text); outline-offset:1px; z-index:1; }
+.trace-list { max-height:360px; overflow:auto; }
+.trace-list table { width:100%; border-collapse:collapse; font-size:12px; }
+.trace-list td,.trace-list th { padding:6px 4px; text-align:start; border-bottom:1px solid var(--border); }
+.trace-list button[aria-pressed=true] { font-weight:700; text-decoration:underline; }
+.trace-focus { padding:10px; background:var(--bg); border-radius:8px; }
+.trace-bar { container-type:inline-size; }
+.trace-bar span { display:block; overflow:hidden; text-overflow:ellipsis; }
+@container (width < 36px) { .trace-bar span { visibility:hidden; } }

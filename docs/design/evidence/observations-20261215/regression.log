@@ -1,0 +1,5 @@
+postgres (PostgreSQL) 16.16
+test_native_e2ag_success_settlement_revocation_and_unsupported_cap (tests.test_runtime_consumption.NativeConsumptionTests.test_native_e2ag_success_settlement_revocation_and_unsupported_cap) ... skipped 'Docker opt-in required'
+Ran 79 tests in 35.750s
+OK (skipped=1)
+Test network and PostgreSQL container removed

@@ -1,0 +1,10 @@
+{
+  "image": "sha256:b1424c35b0e071aa46d4009372f7c5127a5371a1e3881998387e1a2d26bdbc07",
+  "state": "succeeded",
+  "settled": 2,
+  "strict_attempts": 0,
+  "test": "test_native_e2ag_success_settlement_revocation_and_unsupported_cap",
+  "required_tag": "dios-backend:registry-acceptance-20261126",
+  "source_sha256": "b451f4f241a4dac8d633075d72bad260ec2a7b5ee1c1261577fb501106aa58d3",
+  "isolated_sha256": "ffc40d96cbda7f0a7d6a66a0fbb2bf9cea24f9e2d34c7fb69b79cd0d4a1aea1d"
+}
