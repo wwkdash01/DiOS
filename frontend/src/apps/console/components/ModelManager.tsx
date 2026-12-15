@@ -2,6 +2,7 @@ import { t as translateUI } from "../../../lib/i18n";
 import { useEffect, useState } from "react";
 import type { LLMModel } from "../../../types";
 import { api } from "../../../api/os";
+import { isHttpEndpoint, confirmRemoval } from "./resourceCatalog";
 import Drawer from "../../../components/Drawer";
 
 const genId = () => crypto.randomUUID().slice(0, 8);
@@ -21,8 +22,9 @@ export default function ModelManager() {
     else { setEditId(null); setEditing({ ...EMPTY, name: genId() }); }
   };
 
+  const valid = !!editing?.name?.trim() && !!editing.model?.trim() && isHttpEndpoint(editing.base_url);
   const save = async () => {
-    if (!editing?.name?.trim() || !editing?.model?.trim() || !editing?.base_url?.trim()) return;
+    if (!editing || !valid) return;
     const data = {
       name: editing.name, provider: editing.provider || "openai",
       model: editing.model, base_url: editing.base_url,
@@ -61,7 +63,7 @@ export default function ModelManager() {
               {m.context_length && <span>{translateUI(m.context_length.toLocaleString())} tokens</span>}
             </div>
             <div className="entity-card-actions">
-              <button className="btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); handleDelete(m.id); }}>{translateUI("删除")}</button>
+              <button className="btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); if (confirmRemoval(m.name)) handleDelete(m.id); }}>{translateUI("删除")}</button>
             </div>
           </div>
         ))}
@@ -97,8 +99,9 @@ export default function ModelManager() {
             <label>{translateUI("上下文长度")}</label>
             <input type="number" placeholder="128000" value={editing.context_length ?? ""} onChange={(e) => setEditing({ ...editing, context_length: e.target.value ? Number(e.target.value) : undefined })} />
 
+            {!valid && <p role="status">{translateUI("请填写名称、模型名和有效的 HTTP 或 HTTPS 地址。")}</p>}
             <div className="drawer-actions">
-              <button onClick={save}>{translateUI("保存")}</button>
+              <button disabled={!valid} onClick={save}>{translateUI("保存")}</button>
               <button className="btn-secondary" onClick={() => setEditing(null)}>{translateUI("取消")}</button>
             </div>
           </div>

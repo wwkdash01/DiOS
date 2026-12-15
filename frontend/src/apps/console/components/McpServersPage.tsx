@@ -2,6 +2,7 @@ import { t as translateUI } from "../../../lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import type { McpServer } from "../../../types";
 import { api } from "../../../api/os";
+import { isHttpEndpoint, confirmRemoval } from "./resourceCatalog";
 import Drawer from "../../../components/Drawer";
 
 interface RegistryServer {
@@ -61,12 +62,10 @@ export default function McpServersPage() {
 
   const isRemote = REMOTE_TRANSPORTS.has((mcpEdit?.transport || "stdio").toLowerCase());
 
+  const valid = !!mcpEdit?.name?.trim() && (isRemote ? isHttpEndpoint(mcpEdit.url) : !!mcpEdit.command?.trim());
   const save = async () => {
-    if (!mcpEdit?.name?.trim()) return;
+    if (!mcpEdit || !valid) return;
     const transport = normalizeTransport((mcpEdit.transport || "stdio").trim());
-    if (REMOTE_TRANSPORTS.has(transport.toLowerCase())) {
-      if (!mcpEdit.url?.trim()) return;
-    } else if (!mcpEdit.command?.trim()) return;
 
     const payload = {
       name: mcpEdit.name,
@@ -219,7 +218,7 @@ export default function McpServersPage() {
                   <div className="registry-resource-meta mono">{translateUI(metaLine(server))}</div>
                   <div className="registry-card-footer">
                     <span>{translateUI(Object.keys(remote ? server.headers || {} : server.env || {}).length)}{translateUI("个配置项")}</span>
-                    <div><button className="btn-sm btn-secondary" onClick={() => openEdit(server)}>{translateUI("编辑")}</button><button className="btn-sm btn-danger" onClick={async () => { await api.deleteMcpServer(server.id); load(); }}>{translateUI("删除")}</button></div>
+                    <div><button className="btn-sm btn-secondary" onClick={() => openEdit(server)}>{translateUI("编辑")}</button><button className="btn-sm btn-danger" onClick={async () => { if (!confirmRemoval(server.name)) return; await api.deleteMcpServer(server.id); load(); }}>{translateUI("删除")}</button></div>
                   </div>
                 </article>
               );
@@ -279,7 +278,10 @@ export default function McpServersPage() {
                 <button className="btn-sm btn-secondary" onClick={() => setEnvPairs((previous) => [...previous, { key: "", value: "" }])}>{translateUI("+ Environment")}</button>
               </>
             )}
-            <div className="drawer-actions"><button onClick={save}>{translateUI("保存")}</button><button className="btn-secondary" onClick={() => setMcpEdit(null)}>{translateUI("取消")}</button></div>
+            {!valid && <p role="status">{translateUI(isRemote
+              ? "请填写名称和有效的 HTTP 或 HTTPS 地址。"
+              : "请填写名称和启动命令。")}</p>}
+            <div className="drawer-actions"><button disabled={!valid} onClick={save}>{translateUI("保存")}</button><button className="btn-secondary" onClick={() => setMcpEdit(null)}>{translateUI("取消")}</button></div>
           </div>
         )}
       </Drawer>

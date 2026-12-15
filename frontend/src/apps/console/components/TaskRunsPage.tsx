@@ -105,11 +105,16 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([runtimeApi.profiles(controller.signal), runtimeApi.samples(controller.signal), runtimeApi.identity(controller.signal)]).then(([p, s, identity]) => {
+      if (controller.signal.aborted) return;
       setOperatorMode(identity.mode === "operator"); setPrincipalName(identity.principal?.subject || "");
       setProfiles(p.items); setSamples(s.items); setCatalogError("");
       setProfile(current => p.items.some(x => x.id === current) ? current : p.items[0]?.id || "");
       setSample(current => s.items.some(x => x.id === current) ? current : s.items[0]?.id || "");
-    }).catch(error => { if (!controller.signal.aborted) setCatalogError(errorText(error)); });
+    }).catch(error => {
+      if (controller.signal.aborted) return;
+      setProfiles([]); setSamples([]); setProfile(""); setSample("");
+      setOperatorMode(false); setPrincipalName(""); setCatalogError(errorText(error));
+    });
     return () => controller.abort();
   }, [refresh]);
 
@@ -233,7 +238,17 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
           {!profiles.length && <option value="">{translateUI("暂无已启用的执行配置")}</option>}
           {profiles.map(p => <option key={p.id} value={p.id} disabled={p.governance === "e2ag" && !p.policy_configured}>{p.name}{translateUI(p.synthetic ? " · 合成端点" : "")}{translateUI(p.governance === "e2ag" && !p.policy_configured ? " · 待配置授权" : "")}</option>)}
         </select></label>
-        {profiles.find(p => p.id === profile)?.description && <p className="tr-muted">{profiles.find(p => p.id === profile)?.description}</p>}
+        {chosenProfile?.description && <p className="tr-muted">{chosenProfile.description}</p>}
+        {chosenProfile && <details key={chosenProfile.id} className="tr-profile">
+          <summary>{translateUI("执行配置与指纹")}</summary>
+          <p>{operatorMode ? translateUI("当前身份为运维操作员") : translateUI("当前主体：{0}", [principalName])}</p>
+          <p>Profile ID · <code>{chosenProfile.id}</code></p>
+          {chosenProfile.profile_digest && /^[0-9a-f]{64}$/.test(chosenProfile.profile_digest)
+            ? <label>{translateUI("执行配置指纹（SHA-256）")}
+              <textarea readOnly rows={3} value={chosenProfile.profile_digest} onFocus={event => event.currentTarget.select()} />
+            </label>
+            : <p>{translateUI("目录未提供有效指纹。")}</p>}
+        </details>}
         {chosenProfile?.isolation && <p className="tr-notice">{translateUI("执行要求：原生网络关闭、工作区只读；外部工具经授权通道调用。")}</p>}
         {chosenProfile?.dynamic_inputs && availableSamples.length > 0 && <label><input type="checkbox" checked={customMode} onChange={e => setCustomMode(e.target.checked)} disabled={busy}/>{translateUI("使用自定义输入")}</label>}
         {customInput ? <>

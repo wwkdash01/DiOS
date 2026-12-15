@@ -2,6 +2,7 @@ import { t as translateUI } from "../../../lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import type { Skill } from "../../../types";
 import { api } from "../../../api/os";
+import { confirmRemoval } from "./resourceCatalog";
 import Drawer from "../../../components/Drawer";
 
 interface RegistryRepo {
@@ -67,8 +68,9 @@ export default function SkillsPage() {
   };
 
   const openEdit = (skill?: Skill) => setEdit(skill ? { ...skill } : { name: "", description: "", source_url: "", content: "" });
+  const valid = !!edit?.name && edit.name.length <= 64 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(edit.name);
   const save = async () => {
-    if (!edit?.name?.trim()) return;
+    if (!edit || !valid) return;
     const payload = { name: edit.name, description: edit.description, source_url: edit.source_url, content: edit.content };
     if (edit.id) await api.updateSkill(edit.id, payload);
     else await api.createSkill(payload);
@@ -151,7 +153,7 @@ export default function SkillsPage() {
                 <div className="registry-resource-description">{translateUI(skill.description || "无描述")}</div>
                 <div className="registry-card-footer">
                   <span>{translateUI(sourceLabel(skill.source_url))}</span>
-                  <div><button className="btn-sm btn-secondary" onClick={() => openEdit(skill)}>{translateUI("编辑")}</button><button className="btn-sm btn-danger" onClick={async () => { await api.deleteSkill(skill.id); load(); }}>{translateUI("删除")}</button></div>
+                  <div><button className="btn-sm btn-secondary" onClick={() => openEdit(skill)}>{translateUI("编辑")}</button><button className="btn-sm btn-danger" onClick={async () => { if (!confirmRemoval(skill.name, true)) return; await api.deleteSkill(skill.id); load(); }}>{translateUI("删除")}</button></div>
                 </div>
               </article>
             ))}
@@ -172,7 +174,8 @@ export default function SkillsPage() {
             <input value={edit.source_url || ""} onChange={(event) => setEdit({ ...edit, source_url: event.target.value })} placeholder="https://github.com/..." />
             <label>{translateUI("Content (SKILL.md)")}</label>
             <textarea value={edit.content || ""} onChange={(event) => setEdit({ ...edit, content: event.target.value })} placeholder="---\nname: code-review\ndescription: ...\n---" rows={14} className="mono" />
-            <div className="drawer-actions"><button onClick={save}>{translateUI("保存")}</button><button className="btn-secondary" onClick={() => setEdit(null)}>{translateUI("取消")}</button></div>
+            {!valid && <p role="status">{translateUI("名称限 64 个字符，请用小写字母或数字，分段用单个连字符。")}</p>}
+            <div className="drawer-actions"><button disabled={!valid} onClick={save}>{translateUI("保存")}</button><button className="btn-secondary" onClick={() => setEdit(null)}>{translateUI("取消")}</button></div>
           </div>
         )}
       </Drawer>
