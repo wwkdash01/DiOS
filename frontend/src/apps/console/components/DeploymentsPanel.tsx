@@ -1,3 +1,4 @@
+import DeploymentRequest from "./DeploymentRequest";
 import { useEffect, useState } from "react";
 import { deploymentApi } from "../../../api/runtime";
 import type { DeploymentView } from "../../../api/runtime";
@@ -35,6 +36,7 @@ export default function DeploymentsPanel() {
   const stamp = (value: number) => new Date(value * 1000).toLocaleString(languageTag(), {hour12: false});
   return <section className="tr-card" aria-label={t("版本部署")}>
     <h3>{t("版本部署")}</h3>
+    <DeploymentRequest changed={() => setRefresh(x => x + 1)} />
     <p className="tr-muted">{t("候选验证通过后等待存量任务完成；验证失败保留当前版本。")}</p>
     {stale && <p role="status" className="tr-notice">{t("部署状态更新失败，当前显示上次信息。")}</p>}
     {!rows.length && !stale && <p className="tr-muted">{t("尚无部署记录。")}</p>}
@@ -53,6 +55,7 @@ export default function DeploymentsPanel() {
         <p>{t("验证任务")}: {detail.probe?.id} · {detail.probe?.state}</p>
         <ol>{detail.events?.map(event => <li key={event.version}>{stamp(event.created_at)} · {event.type}</li>)}</ol>
       </>}
+      {!stale && <DeploymentRequest key={row.deployment.version} row={row} changed={() => setRefresh(x => x + 1)} />}
       <button disabled={busy || stale} onClick={() => void reconcile(row.deployment.id)}>{t("核验发布状态")}</button>
     </details>)}
     <div className="tr-actions">

@@ -1,3 +1,4 @@
+import RevisionReview from "./RevisionReview";
 import {useEffect, useState} from "react";
 import {applicationApi, RuntimeApiError} from "../../../api/runtime";
 import type {ApplicationCompatibility, ApplicationProfile} from "../../../api/runtime";
@@ -53,5 +54,6 @@ export default function ApplicationContracts() {
         <button onClick={() => setDraft(JSON.stringify(report.application, null, 2))}>{l("载入候选契约", "Load candidate contract")}</button>
       </article>}
     </section>
+    <RevisionReview />
   </section>;
 }

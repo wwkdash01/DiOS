@@ -1,3 +1,4 @@
+import ImageAdmissions, {ApprovedImages} from "./ImageAdmissions";
 import { useEffect, useState } from "react";
 import { packageApi, RuntimeApiError } from "../../../api/runtime";
 import type { PackageEntry, PackageFilters, PackagePage, PackageReleases } from "../../../api/runtime";
@@ -64,6 +65,7 @@ export default function PackageCatalogPage({selected}: {selected: string}) {
       <div><h3>{t("受控能力包")}</h3><p>{t("查看固定版本、依赖与准入证据，再选择发布版本。")}</p></div>
       <button onClick={() => setRefresh(v => v + 1)}>{t("刷新目录")}</button>
     </header>
+    <ImageAdmissions /><ApprovedImages />
     <form className="package-filters" onSubmit={event => {event.preventDefault(); setFilters({...draft}); setAfter(""); route("");}}>
       <label>{t("包名称")}<input value={draft.q} maxLength={80} onChange={e => setDraft({...draft, q: e.target.value})} /></label>
       <label>{t("包类型")}<select aria-label={t("包类型")} value={draft.kind} onChange={e => setDraft({...draft, kind: e.target.value})}>

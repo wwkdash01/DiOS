@@ -44,9 +44,9 @@ export default function StudioReleasePanel({base, draft, restore}: {base: string
   }, [publishedId, releaseId]);
   async function action(fn: () => Promise<StudioRelease>) {
     const seq = ++op.current; setBusy(true); setError("");
-    try {const value = await fn(); if (seq === op.current) {setRelease(value); setSelected(value.id); setDeployed(null); setProbe(null); setToken(""); setDeployment(value.snapshot.deployment_id); setVersion(value.snapshot.deployment_version); setItems(rows => rows.map(row => row.id === value.id ? {...row, state: value.state} : row));}}
+    try {const value = await fn(); if (seq === op.current) {setRelease(value); setSelected(value.id); setDeployed(null); setProbe(null); setReason(""); setDeployment(value.snapshot.deployment_id); setVersion(value.snapshot.deployment_version); setItems(rows => rows.map(row => row.id === value.id ? {...row, state: value.state} : row));}}
     catch (err) {if (seq === op.current) setError(err instanceof RuntimeApiError ? err.code : "STUDIO_REQUEST_FAILED");}
-    finally {if (seq === op.current) setBusy(false);}
+    finally {if (seq === op.current) {setToken(""); setBusy(false);}}
   }
   async function prepare() {
     let input: Record<string, unknown> | undefined;

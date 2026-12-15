@@ -1,0 +1,313 @@
+{
+  "executions": [
+    {
+      "ref": "assistant",
+      "id": "cba55bb4-6f22-4b1a-988a-a0449851eb50",
+      "state": "succeeded"
+    },
+    {
+      "ref": "rev-f68a821bb55972bf207227021b322e93058c372fcfb74a040da1e8849d365c07",
+      "id": "d8694b6d-9b51-4877-a42d-7a92127f1cba",
+      "state": "succeeded"
+    },
+    {
+      "ref": "rev-97f154b32c36662142aa75b6abf59aaca1696e3ce24ad651778ee7b7b1f8a60c",
+      "id": "829f7a21-7bf9-431d-a82c-66be2584b376",
+      "state": "succeeded"
+    },
+    {
+      "ref": "rev-68a691338724deeb80c18c19cb4e5aef43e5d5c24ba5aef66b84912c5b26c000",
+      "id": "9ad7e9b8-de99-4bd4-ae61-dc945e9e6ccc",
+      "state": "succeeded"
+    },
+    {
+      "ref": "rev-97f154b32c36662142aa75b6abf59aaca1696e3ce24ad651778ee7b7b1f8a60c",
+      "id": "ea51ceb8-0c89-430a-8082-df15115f21d3",
+      "state": "succeeded"
+    },
+    {
+      "ref": "rev-68a691338724deeb80c18c19cb4e5aef43e5d5c24ba5aef66b84912c5b26c000",
+      "id": "7410022c-b217-4ab4-9906-81b897c66585",
+      "state": "succeeded"
+    },
+    {
+      "ref": "rev-97f154b32c36662142aa75b6abf59aaca1696e3ce24ad651778ee7b7b1f8a60c",
+      "id": "0ed618da-79e2-4f86-881e-e7ad61d12f74",
+      "state": "succeeded"
+    },
+    {
+      "ref": "rev-97f154b32c36662142aa75b6abf59aaca1696e3ce24ad651778ee7b7b1f8a60c",
+      "id": "de50c10e-ee1c-4285-a6ad-bf145bc6b1c5",
+      "state": "succeeded"
+    },
+    {
+      "ref": "rev-68a691338724deeb80c18c19cb4e5aef43e5d5c24ba5aef66b84912c5b26c000",
+      "id": "4154ea57-f33e-4062-8bbe-3f074e0526de",
+      "state": "succeeded"
+    },
+    {
+      "ref": "rev-97f154b32c36662142aa75b6abf59aaca1696e3ce24ad651778ee7b7b1f8a60c",
+      "id": "b6b9b43a-baf8-4d5e-83b1-7762490cc4b5",
+      "state": "succeeded"
+    }
+  ],
+  "browser": "158.0.8127.91",
+  "checks": [
+    "application contract positive and invalid requirement, pinned revision, loopback A2A observation and acceptance at exact digest",
+    "Studio copy, invalid/valid compare, real Worker suggestion, apply diff, submit, open, independently approve and publish, active revision and probe checked",
+    "suite and environment created, stale suite edit denied, deployment bound, missing evaluation blocked, two Docker evaluations reconciled and compared",
+    "three independently approved promotions on test environment, first activation, change, rollback to original evaluation, deployment tracked",
+    "bound deployment rejected direct update, unbound deployment created and changed, verified rollback after fresh probe",
+    "operator credential rejected and cleared for both approvals, run.read alone cannot use operator release controls"
+  ],
+  "writes": [
+    [
+      "POST",
+      "applications/compatibility",
+      200
+    ],
+    [
+      "POST",
+      "applications/compatibility",
+      200
+    ],
+    [
+      "POST",
+      "revisions/rev-22f3bc79bb91723642a2c08d5523edc136f955b99c3ec82d2f0d404e99eca379/compatibility/observe",
+      200
+    ],
+    [
+      "POST",
+      "revisions/rev-22f3bc79bb91723642a2c08d5523edc136f955b99c3ec82d2f0d404e99eca379/compatibility/accept",
+      200
+    ],
+    [
+      "POST",
+      "studio/compare",
+      200
+    ],
+    [
+      "POST",
+      "studio/compare",
+      200
+    ],
+    [
+      "POST",
+      "studio/suggestions",
+      202
+    ],
+    [
+      "POST",
+      "studio/suggestions/cba55bb4-6f22-4b1a-988a-a0449851eb50/review",
+      200
+    ],
+    [
+      "POST",
+      "studio/releases",
+      202
+    ],
+    [
+      "POST",
+      "studio/releases/release-7eebc667cf3c8c33f04e6aaf82833bbd45aaab575f8598f929a6c3a1f8fb2cb0/approval",
+      409
+    ],
+    [
+      "POST",
+      "studio/releases/release-7eebc667cf3c8c33f04e6aaf82833bbd45aaab575f8598f929a6c3a1f8fb2cb0/approval",
+      200
+    ],
+    [
+      "POST",
+      "studio/releases/release-7eebc667cf3c8c33f04e6aaf82833bbd45aaab575f8598f929a6c3a1f8fb2cb0/publish",
+      202
+    ],
+    [
+      "POST",
+      "deployments/studio-main/reconcile",
+      200
+    ],
+    [
+      "PUT",
+      "technical/suites/contract",
+      200
+    ],
+    [
+      "PUT",
+      "technical/suites/contract",
+      409
+    ],
+    [
+      "PUT",
+      "technical/environments/test",
+      200
+    ],
+    [
+      "PUT",
+      "technical/bindings/test-agent",
+      200
+    ],
+    [
+      "POST",
+      "technical/evaluations",
+      202
+    ],
+    [
+      "POST",
+      "technical/promotions",
+      409
+    ],
+    [
+      "POST",
+      "technical/evaluations/eval-fd7c1008dfeded7e1106d83a746d8aa934ac2080544ef2413fae4d6a4c3c2a1b/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "technical/evaluations",
+      202
+    ],
+    [
+      "POST",
+      "technical/evaluations/eval-0c33e86cdc2e100215e4eb5c1a674fc1dd62fff7813412a66a9a24a9238e3e6e/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "technical/promotions",
+      202
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-21c2260f4df4012d506358860f41650605239a8563d40cae9064991b5733841e/approval",
+      409
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-21c2260f4df4012d506358860f41650605239a8563d40cae9064991b5733841e/approval",
+      200
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-21c2260f4df4012d506358860f41650605239a8563d40cae9064991b5733841e/publish",
+      202
+    ],
+    [
+      "POST",
+      "deployments/test-agent/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "technical/promotions",
+      202
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-d1e6a7fa09858f5982594665baed58d31ea41e8c2c7bb06b998ff4499560d2ca/approval",
+      200
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-d1e6a7fa09858f5982594665baed58d31ea41e8c2c7bb06b998ff4499560d2ca/publish",
+      202
+    ],
+    [
+      "POST",
+      "deployments/test-agent/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "technical/promotions",
+      202
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-87cbf88155e5c4c8ca0797f18ed6dc1541f59161cf248f3f7863631d13517b18/approval",
+      200
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-87cbf88155e5c4c8ca0797f18ed6dc1541f59161cf248f3f7863631d13517b18/publish",
+      202
+    ],
+    [
+      "POST",
+      "deployments/test-agent/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "deployments",
+      409
+    ],
+    [
+      "POST",
+      "deployments",
+      409
+    ],
+    [
+      "POST",
+      "deployments",
+      202
+    ],
+    [
+      "POST",
+      "deployments/unbound/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "deployments",
+      202
+    ],
+    [
+      "POST",
+      "deployments/unbound/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "deployments",
+      202
+    ],
+    [
+      "POST",
+      "deployments/unbound/reconcile",
+      200
+    ]
+  ],
+  "denials": [
+    [
+      "a",
+      "studio/releases",
+      401
+    ],
+    [
+      "a",
+      "technical/records/evaluation",
+      401
+    ],
+    [
+      "a",
+      "applications",
+      401
+    ],
+    [
+      "a",
+      "packages",
+      403
+    ],
+    [
+      "a",
+      "deployments",
+      403
+    ],
+    [
+      "a",
+      "revisions/rev-97f154b32c36662142aa75b6abf59aaca1696e3ce24ad651778ee7b7b1f8a60c/compatibility",
+      403
+    ]
+  ],
+  "errors": []
+}

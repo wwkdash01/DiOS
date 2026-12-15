@@ -1,3 +1,5 @@
+import UpgradePanel from "./UpgradePanel";
+import {ApprovedImages} from "./ImageAdmissions";
 import { t as translateUI, languageTag } from "../../../lib/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -295,9 +297,11 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
       {principalName && <p className="tr-muted">{translateUI("当前主体：{0}", [principalName])}</p>}
       {identity?.principal && !selectedId && <AuthorityPanel key={JSON.stringify([identity.principal, identity.profiles, refresh])} grants={identity.profiles || {}} />}
       {identity?.principal && !selectedId && <ServiceTargets key={JSON.stringify([identity.principal, refresh])} />}
+      {identity?.principal && !selectedId && <ApprovedImages />}
       {operatorMode && <WorkerStatusPanel />}
       {operatorMode && <SchedulerHealthPanel />}
       {operatorMode && <CapacityPanel />}
+      {operatorMode && !selectedId && <UpgradePanel />}
       {operatorMode && !selectedId && <DeploymentsPanel />}
       {operatorMode && !selectedId && <><RunSchedulesPanel refresh={refresh} /><SubscriptionSchedules /></>}
       {!selectedId && <div className="tr-card tr-welcome"><span className="tr-symbol">↗</span><h3>{translateUI("从一件具体工作开始")}</h3>

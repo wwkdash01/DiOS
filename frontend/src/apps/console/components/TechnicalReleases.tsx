@@ -51,9 +51,9 @@ export default function TechnicalReleases() {
   function key(input: unknown) {const identity = json(input); let value = keys.current.get(identity); if (!value) {value = crypto.randomUUID(); keys.current.set(identity, value);} return value;}
   async function act(fn: () => Promise<TechnicalRecord>) {
     const operation = ++seq.current; setBusy(true); setError("");
-    try {const value = await fn(); if (seq.current === operation) {setCurrent(value); setDeployed(null); setToken(""); setRefresh(x => x + 1); if (value.kind === "evaluation") setEvaluation(value.id);}}
+    try {const value = await fn(); if (seq.current === operation) {setCurrent(value); setDeployed(null); setReason(""); setRefresh(x => x + 1); if (value.kind === "evaluation") setEvaluation(value.id);}}
     catch (err) {if (seq.current === operation) setError(err instanceof RuntimeApiError ? err.code : "TECHNICAL_REQUEST_FAILED");}
-    finally {if (seq.current === operation) setBusy(false);}
+    finally {if (seq.current === operation) {setToken(""); setBusy(false);}}
   }
   async function save() {try {const value: Record<string, unknown> = JSON.parse(document); await act(() => technicalApi.put(editorKind, editorId, value, editorVersion));} catch {setError("INVALID_JSON");}}
   async function evaluate() {

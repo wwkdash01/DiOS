@@ -1,0 +1,47 @@
+{
+  "executions": [],
+  "policyTest": false,
+  "browser": "158.0.8127.91",
+  "checks": [
+    "registered immutable image selected, failed or incomplete cases inspected, no approved entry, full retry queued",
+    "filtered package digest, admission, files and exact release visible",
+    "both reports match the independent local Docker runner, second verdict: inconclusive",
+    "prior version read only",
+    "unsuccessful retry excluded from both principal and operator approved views"
+  ],
+  "writes": [
+    [
+      "POST",
+      "image-admissions/demo/start",
+      200
+    ],
+    [
+      "POST",
+      "image-admissions/demo/retry",
+      200
+    ]
+  ],
+  "denials": [
+    [
+      "a",
+      "image-admissions",
+      403
+    ],
+    [
+      "a",
+      "image-admissions/demo",
+      403
+    ],
+    [
+      "b",
+      "image-admissions",
+      403
+    ],
+    [
+      "b",
+      "image-admissions/demo",
+      403
+    ]
+  ],
+  "errors": []
+}

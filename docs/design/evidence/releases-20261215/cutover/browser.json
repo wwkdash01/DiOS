@@ -1,0 +1,145 @@
+{
+  "browser": "158.0.8127.91",
+  "checks": [
+    "principal cannot open upgrade controls or preview adoptions",
+    "drained both ledgers, incomplete call blocks settlement, one full receipt projected",
+    "missing task rejected, original Docker identity inspected, explicit quiescence, digest matched, no new grants",
+    "original process unchanged through adoption, late complete receipt settles unknown, service stopped, cutover ready, both ledgers resumed, stale revision blocked"
+  ],
+  "writes": [
+    [
+      "POST",
+      "upgrade/drain",
+      200
+    ],
+    [
+      "POST",
+      "a2a/runtime/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "runtime/adoptions/preview",
+      409
+    ],
+    [
+      "POST",
+      "runtime/adoptions/preview",
+      200
+    ],
+    [
+      "POST",
+      "runtime/adoptions",
+      200
+    ],
+    [
+      "POST",
+      "a2a/runtime/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "upgrade/settle-services",
+      200
+    ],
+    [
+      "POST",
+      "upgrade/resume",
+      200
+    ],
+    [
+      "POST",
+      "upgrade/resume",
+      409
+    ]
+  ],
+  "denials": [
+    [
+      "reader",
+      "upgrade/status",
+      401,
+      "Invalid or missing access token"
+    ],
+    [
+      "reader",
+      "runtime/adoptions/preview",
+      401,
+      "Invalid or missing access token"
+    ],
+    [
+      "operator",
+      "upgrade/settle-services",
+      409,
+      "ACTIVE_OR_UNKNOWN_EXECUTION"
+    ]
+  ],
+  "summary": [
+    {
+      "mode": "running",
+      "revision": 0,
+      "kernel": "running",
+      "kernelRevision": 0,
+      "services": 1,
+      "unknown": 2,
+      "ready": false,
+      "active": 3,
+      "canStop": false
+    },
+    {
+      "mode": "draining",
+      "revision": 1,
+      "kernel": "draining",
+      "kernelRevision": 1,
+      "services": 1,
+      "unknown": 2,
+      "ready": false,
+      "active": 3,
+      "canStop": false
+    },
+    {
+      "mode": "draining",
+      "revision": 1,
+      "kernel": "draining",
+      "kernelRevision": 1,
+      "services": 1,
+      "unknown": 1,
+      "ready": false,
+      "active": 2,
+      "canStop": false
+    },
+    {
+      "mode": "draining",
+      "revision": 1,
+      "kernel": "draining",
+      "kernelRevision": 1,
+      "services": 1,
+      "unknown": 0,
+      "ready": false,
+      "active": 0,
+      "canStop": true
+    },
+    {
+      "mode": "draining",
+      "revision": 1,
+      "kernel": "draining",
+      "kernelRevision": 1,
+      "services": 0,
+      "unknown": 0,
+      "ready": true,
+      "active": 0,
+      "canStop": true
+    },
+    {
+      "mode": "running",
+      "revision": 2,
+      "kernel": "running",
+      "kernelRevision": 2,
+      "services": 0,
+      "unknown": 0,
+      "ready": false,
+      "active": 0,
+      "canStop": false
+    }
+  ],
+  "errors": []
+}

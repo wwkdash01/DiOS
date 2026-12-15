@@ -127,14 +127,19 @@ export interface RunDiagnostics {
 }
 export interface Preview { id: string; kind: string; text: string; markdown: string | null; size: number; digest: string; }
 export interface RevisionCompatibility {
-  revision_ref: string; state: string; configuration_rollback: string;
+  revision_ref: string; profile_digest: string; state: string; configuration_rollback: string;
   implementation_visibility: string; implementation_rollback: string; implementation_digest: string | null;
   model_implementation_visibility: string; model_implementation_rollback: string;
-  qualification: {state: string; error: string | null; observed_at: number; observed_stale: boolean;
+  qualification: {version: number; state: string; error: string | null; observed_at: number; observed_stale: boolean;
     snapshot: {reported_version?: string; protocol_version?: string}; snapshot_digest: string} | null;
 }
+const compatibility = (ref: string) => "/revisions/" + resourceSegment(ref) + "/compatibility";
 export const revisionApi = {
-  compatibility: (ref: string, signal?: AbortSignal) => request<RevisionCompatibility>(`/revisions/${encodeURIComponent(ref)}/compatibility`, {signal}),
+  compatibility: (ref: string, signal?: AbortSignal) => request<RevisionCompatibility>(compatibility(ref), {signal}),
+  observe: (ref: string) => request<RevisionCompatibility>(compatibility(ref) + "/observe", {method:"POST"}),
+  accept: (ref: string, observed: NonNullable<RevisionCompatibility["qualification"]>, evidence: string) =>
+    request<RevisionCompatibility>(compatibility(ref) + "/accept", {method:"POST",
+      body:JSON.stringify({expected_version:observed.version, snapshot_digest:observed.snapshot_digest, evidence})}),
 };
 export interface ConfigProblem {code: string; path: string; keyword?: string; expected?: unknown; line?: number; column?: number;}
 export interface ConfigReview {valid: boolean; errors: ConfigProblem[]; base_errors: ConfigProblem[]; base_digest: string | null; draft_digest: string | null; patch: unknown[]; changes: Array<{op: string; path: string; from?: string; before?: unknown; after?: unknown}>;}
@@ -173,14 +178,14 @@ export const capacityApi = {
     request<{id: string; revision: number}>("/capacity", {method: "PUT", body: JSON.stringify(row)}),
 };
 
-async function response(path: string, init?: RequestInit) {
+async function response(path: string, init?: RequestInit, base = BASE) {
   const headers = new Headers(authHeaders(init?.headers));
   // Directory and target management require the signed-in principal's explicit Bearer credential.
   if ((path.startsWith("/principals/") || path === "/agent-targets" || path.startsWith("/agent-targets/")) && headers.has("X-DiOS-Access-Token")) {
     headers.set("Authorization", "Bearer " + headers.get("X-DiOS-Access-Token"));
     headers.delete("X-DiOS-Access-Token");
   }
-  const result = await fetch(`${BASE}${path}`, { ...init, headers, cache: "no-store" });
+  const result = await fetch(`${base}${path}`, { ...init, headers, cache: "no-store" });
   if (!result.ok) {
     if (result.status === 401) sessionExpired();
     const value = await result.json().catch(() => ({}));
@@ -251,6 +256,8 @@ export interface DeploymentView {
   events?: Array<{version: number; type: string; actor: string; created_at: number}>;
 }
 export const deploymentApi = {
+  submit: (body: {id: string; revision_ref: string | null; expected_version: number; rollback: boolean; probe_input: Record<string, unknown>; idempotency_key: string}) =>
+    request<DeploymentView>("/deployments", {method: "POST", body: JSON.stringify(body)}),
   list: (after: string, signal?: AbortSignal) => request<{items: DeploymentView[]}>(`/deployments?limit=50&after=${encodeURIComponent(after)}`, {signal}),
   detail: (id: string, signal?: AbortSignal) => request<DeploymentView>(`/deployments/${encodeURIComponent(id)}`, {signal}),
   reconcile: (id: string) => request<DeploymentView>(`/deployments/${encodeURIComponent(id)}/reconcile`, {method: "POST"}),
@@ -374,4 +381,54 @@ export const serviceTargets = {
   align: (row: ServiceTarget) => request<ServiceTarget>("/agent-targets/" + resourceSegment(row.agent_id), {
     method:"POST", body: JSON.stringify({expected_version:row.version, profile_digest:row.profile_digest}),
   }),
+};
+
+interface ImageIdentity {
+  id: string; profile_id: string; revision_ref: string; image: string; profile_digest: string;
+  version: number; platform: string | null; finished_at: number | null;
+}
+export interface ImageAdmission extends ImageIdentity {
+  state: "available" | "queued" | "running" | "passed" | "failed" | "inconclusive" | "revoked";
+  retryable: boolean; reason: string | null; started_at: number | null; report_digest: string | null;
+  cases: {id: string; state: string; expected: string; reason: string | null; evidence: Record<string, unknown>}[];
+}
+export interface ApprovedImage extends ImageIdentity { state: "passed"; activation: "separate_approval_required"; }
+export const imageApi = {
+  list: (after: string) => request<{items: ImageAdmission[]; next_after: string | null}>("/image-admissions?after=" + encodeURIComponent(after)),
+  approved: (after: string) => request<{items: ApprovedImage[]; next_after: string | null}>("/approved-images?after=" + encodeURIComponent(after)),
+  detail: (id: string, version?: number) => request<ImageAdmission>(`/image-admissions/${resourceSegment(id)}${version ? "?version=" + version : ""}`),
+  command: (item: ImageAdmission, action: "start" | "retry" | "revoke", key: string) =>
+    request<ImageAdmission>(`/image-admissions/${resourceSegment(item.id)}/${action}`, {
+      method: "POST", body: JSON.stringify({expected_version: item.version, idempotency_key: key}),
+    }),
+};
+export interface UpgradeStatus {
+  scope: string; mode: string; revision: number; coverage: string[]; observed_at: string;
+  ready_to_stop_services: boolean; ready_for_cutover: boolean; active_protocol_tasks: number;
+  active_service_calls: number; unknown_service_calls: number; services: string[];
+  service_calls: {id: string; agent_id: string; task_id: string; state: string; error: string | null;
+    dispatched: boolean; result_complete: boolean | null; result_retained: boolean; result_applied: boolean}[];
+  recovery: {pending_executions: number; unresolved_executions: number; untracked_active_tasks: number};
+  kernel: {mode: string; revision?: number; error?: string; active_attempts?: number; reconciliation_required?: number;
+    tool_calls_inflight?: number; tool_results_unknown?: number; ready_for_cutover: boolean} | null;
+}
+export async function upgrade(action: "status" | "drain" | "settle-services" | "resume", current?: UpgradeStatus): Promise<UpgradeStatus> {
+  const result = await response("/upgrade/" + action, {
+    signal: AbortSignal.timeout(30000), method: action === "status" ? "GET" : "POST",
+    body: action === "resume" && current ? JSON.stringify({revision:current.revision, kernel_revision:current.kernel?.revision}) : undefined,
+  }, apiPrefix() + "/os");
+  return result.json();
+}
+export interface AdoptionSource {task_id: string; native_id: string; workspace?: string}
+export interface AdoptionPlan {
+  digest: string; new_grants: boolean;
+  record: {scope: string; task_id: string; runtime_handle: string; run_id: string; config_digest: string;
+    identity: {native_id: string}; cancel_requested: boolean; source: string};
+  observation: {state: string};
+}
+export const adoptionApi = {
+  preview: (source: AdoptionSource) => request<AdoptionPlan>("/adoptions/preview", {method:"POST", body:JSON.stringify(source)}),
+  apply: (source: AdoptionSource, digest: string, reason: string, source_quiesced: boolean) =>
+    request<{task_id: string; adopted: boolean; repeated: boolean}>("/adoptions", {method:"POST",
+      body:JSON.stringify({...source, expected_digest:digest, actor:"console-operator", reason, source_quiesced})}),
 };
