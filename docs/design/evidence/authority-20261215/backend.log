@@ -1,0 +1,23 @@
+test_manager_revoked_at_transaction_boundary_cannot_write (test_principal_lifecycle_api.PrincipalLifecycleTests.test_manager_revoked_at_transaction_boundary_cannot_write) ... authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+ok
+test_publish_before_commit_failure_is_fail_closed_and_repaired (test_principal_lifecycle_api.PrincipalLifecycleTests.test_publish_before_commit_failure_is_fail_closed_and_repaired) ... ok
+test_read_actions_are_target_specific_and_do_not_survive_revocation (test_principal_lifecycle_api.PrincipalLifecycleTests.test_read_actions_are_target_specific_and_do_not_survive_revocation) ... ok
+test_receipt_retry_restart_and_later_revision_conflict (test_principal_lifecycle_api.PrincipalLifecycleTests.test_receipt_retry_restart_and_later_revision_conflict) ... ok
+test_scoped_projection_authentication_and_strict_enable_contract (test_principal_lifecycle_api.PrincipalLifecycleTests.test_scoped_projection_authentication_and_strict_enable_contract) ... ok
+test_cannot_forge_identity_or_cancel_shared_read_only_run (test_runtime_principals.PrincipalTests.test_cannot_forge_identity_or_cancel_shared_read_only_run) ... ok
+test_download_revocation_stops_following_chunks (test_runtime_principals.PrincipalTests.test_download_revocation_stops_following_chunks) ... ok
+test_inflight_revocation_blocks_renewal_and_result (test_runtime_principals.PrincipalTests.test_inflight_revocation_blocks_renewal_and_result) ... ok
+test_no_credential_or_profile_secret_in_identity_response (test_runtime_principals.PrincipalTests.test_no_credential_or_profile_secret_in_identity_response) ... ok
+test_queued_revocation_blocks_execution (test_runtime_principals.PrincipalTests.test_queued_revocation_blocks_execution) ... ok
+test_rotation_revokes_old_token_without_renaming_task (test_runtime_principals.PrincipalTests.test_rotation_revokes_old_token_without_renaming_task) ... ok
+test_run_read_share_does_not_grant_tool_diagnostics (test_runtime_principals.PrincipalTests.test_run_read_share_does_not_grant_tool_diagnostics) ... ok
+test_same_digest_artifacts_require_run_link_and_current_share (test_runtime_principals.PrincipalTests.test_same_digest_artifacts_require_run_link_and_current_share) ... ok
+test_scope_expiry_audience_and_permission_narrowing (test_runtime_principals.PrincipalTests.test_scope_expiry_audience_and_permission_narrowing) ... ok
+test_separate_identity_keys_and_queries_with_real_middleware (test_runtime_principals.PrincipalTests.test_separate_identity_keys_and_queries_with_real_middleware) ... ok
+test_submit_requires_ability_to_observe_accepted_task (test_runtime_principals.PrincipalTests.test_submit_requires_ability_to_observe_accepted_task) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 8.181s
+
+OK

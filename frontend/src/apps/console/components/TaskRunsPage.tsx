@@ -1,11 +1,12 @@
 import { t as translateUI, languageTag } from "../../../lib/i18n";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { runtimeApi, RuntimeApiError, scheduleApi } from "../../../api/runtime";
-import type { Profile, Sample, RunSummary, RunDetail, Preview } from "../../../api/runtime";
+import type { RuntimeIdentity, Profile, Sample, RunSummary, RunDetail, Preview } from "../../../api/runtime";
 import "./task-runs.css";
+import AuthorityPanel from "./AuthorityPanel";
 import WorkerStatusPanel from "./WorkerStatusPanel";
 import SchedulerHealthPanel from "./SchedulerHealthPanel";
 import CapacityPanel from "./CapacityPanel";
@@ -44,6 +45,7 @@ const ERRORS: Record<string, string> = {
   ARTIFACT_DIGEST_MISMATCH: "成果校验未通过，请联系管理员。",
   IDEMPOTENCY_CONFLICT: "提交内容与原请求不一致，请刷新后核对任务。",
   WORK_POLICY_REQUIRED: "该 Agent 尚未配置工作授权策略。",
+  PROFILE_VERSION_CONFLICT: "执行配置指纹已变化，请刷新并重新核对。",
   WORK_PROFILE_CHANGED: "执行配置与获准版本不一致，请更新策略后重试。",
   WORK_PERMISSION_DENIED: "当前授权范围不包含这项工作。",
   WORK_POLICY_CHANGED: "授权策略已变化，需要重新确认任务授权。",
@@ -93,7 +95,8 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
   const [operatorMode, setOperatorMode] = useState(false);
   const [scheduled, setScheduled] = useState(false);
   const [cron, setCron] = useState("0 1 * * *");
-  const [principalName, setPrincipalName] = useState("");
+  const [identity, setIdentity] = useState<RuntimeIdentity>();
+  const principalName = identity?.principal?.subject || "";
   const [delegationRef, setDelegationRef] = useState("");
   const [refresh, setRefresh] = useState(0); const [artifact, setArtifact] = useState("");
   const [preview, setPreview] = useState<Preview>(); const [previewError, setPreviewError] = useState("");
@@ -106,14 +109,14 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
     const controller = new AbortController();
     Promise.all([runtimeApi.profiles(controller.signal), runtimeApi.samples(controller.signal), runtimeApi.identity(controller.signal)]).then(([p, s, identity]) => {
       if (controller.signal.aborted) return;
-      setOperatorMode(identity.mode === "operator"); setPrincipalName(identity.principal?.subject || "");
+      setOperatorMode(identity.mode === "operator"); setIdentity(identity);
       setProfiles(p.items); setSamples(s.items); setCatalogError("");
       setProfile(current => p.items.some(x => x.id === current) ? current : p.items[0]?.id || "");
       setSample(current => s.items.some(x => x.id === current) ? current : s.items[0]?.id || "");
     }).catch(error => {
       if (controller.signal.aborted) return;
       setProfiles([]); setSamples([]); setProfile(""); setSample("");
-      setOperatorMode(false); setPrincipalName(""); setCatalogError(errorText(error));
+      setOperatorMode(false); setIdentity(undefined); setCatalogError(errorText(error));
     });
     return () => controller.abort();
   }, [refresh]);
@@ -173,7 +176,7 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
         supplied = canonicalInput(value) as Record<string, unknown>;
       } catch { setActionError("任务输入必须是有效的 JSON 对象。"); setBusy(false); return; }
     }
-    const input = { profile_id: profile, ...(customInput ? {input_payload: supplied} : {sample_id: sample}), goal: goal.trim(), ...(!operatorMode && delegationRef.trim() ? {delegation_ref: delegationRef.trim()} : {}), ...(scheduled && operatorMode ? {cron_expression: cron.trim()} : {}) };
+    const input = { profile_id: profile, ...(!(scheduled && operatorMode) && chosenProfile?.profile_digest ? {expected_profile_digest: chosenProfile.profile_digest} : {}), ...(customInput ? {input_payload: supplied} : {sample_id: sample}), goal: goal.trim(), ...(!operatorMode && delegationRef.trim() ? {delegation_ref: delegationRef.trim()} : {}), ...(scheduled && operatorMode ? {cron_expression: cron.trim()} : {}) };
     const content = JSON.stringify(input);
     if (!keyRef.current) {
       try { keyRef.current = JSON.parse(sessionStorage.getItem("dios_pending_task") || "null"); } catch { /* storage unavailable */ }
@@ -214,10 +217,11 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
     finally { setDownloading(false); }
   }
   const chosenProfile = profiles.find(p => p.id === profile);
-  const availableSamples = samples.filter(s => !chosenProfile?.input_ids || chosenProfile.input_ids.includes(s.id));
+  const availableSamples = useMemo(() => samples.filter(s => !chosenProfile?.input_ids || chosenProfile.input_ids.includes(s.id)),
+    [samples, chosenProfile]);
   useEffect(() => {
     if (!availableSamples.some(s => s.id === sample)) setSample(availableSamples[0]?.id || "");
-  }, [profile, samples, sample, profiles]);
+  }, [availableSamples, sample]);
   const can = (action: string) => !detail?.access || detail.access.includes(action);
   const customInput = !!chosenProfile?.dynamic_inputs && (customMode || availableSamples.length === 0);
   const policyMissing = chosenProfile?.governance === "e2ag" && !chosenProfile.policy_configured;
@@ -286,6 +290,7 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
     </aside>
     <main className="tr-detail">
       {principalName && <p className="tr-muted">{translateUI("当前主体：{0}", [principalName])}</p>}
+      {identity?.principal && !selectedId && <AuthorityPanel key={JSON.stringify([identity.principal, identity.profiles, refresh])} grants={identity.profiles || {}} />}
       {operatorMode && <WorkerStatusPanel />}
       {operatorMode && <SchedulerHealthPanel />}
       {operatorMode && <CapacityPanel />}

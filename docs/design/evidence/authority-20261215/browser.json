@@ -1,0 +1,124 @@
+{
+  "fixture": {
+    "parent": "dl-bdc0ff89d117eb0cb37f340ad58f361438221f11f2176e1e0d3dcf3c1abe",
+    "permissions": [
+      {
+        "action": "runtime.execute",
+        "resource_kind": "runtime_profile",
+        "resource_id": "review",
+        "resource_version": "32dae92bd92d39662394a9c161a434c66d6f797707ec49fedbc6dc28cef6d9af",
+        "constraint_revision": "test-policy"
+      },
+      {
+        "action": "runtime.accept_result",
+        "resource_kind": "runtime_profile",
+        "resource_id": "review",
+        "resource_version": "32dae92bd92d39662394a9c161a434c66d6f797707ec49fedbc6dc28cef6d9af",
+        "constraint_revision": "test-policy"
+      }
+    ],
+    "image": "sha256:99cac22eb195211970b984b833d1dfa510bd85ba094d1f372f9a4c8ba41176b6",
+    "opa": "openpolicyagent/opa:1.17.0@sha256:3c6e9e4d433b6e94df424c3385134312a95042aa991cdfc8e01944115675fb9d",
+    "digest": "32dae92bd92d39662394a9c161a434c66d6f797707ec49fedbc6dc28cef6d9af"
+  },
+  "checks": [
+    "b: English mobile principal panel fits viewport",
+    "c: visible principal, no write control, PUT 403, unchanged revision",
+    "c: other target denied, previous projection cleared",
+    "b: old API response without action hint defaults to read-only",
+    "b: disabled a, identity 401, re-enabled, stale PUT 409 unchanged",
+    "b: enlarged permission 403, allowed 201, reload lookup, non-issuer 404, stale revoke 409",
+    "a: stale profile digest 409, no run created",
+    "a: submitted with profile digest and delegation, read evidence, preview and matching download; c: both 404",
+    "revoked delegation rejected, no second run",
+    "a: cancellation requested and process stopped",
+    "a: grant revoked and process stopped"
+  ],
+  "writes": [
+    [
+      "PUT",
+      "principals/a/enabled",
+      200
+    ],
+    [
+      "PUT",
+      "principals/a/enabled",
+      200
+    ],
+    [
+      "POST",
+      "delegations",
+      403
+    ],
+    [
+      "POST",
+      "delegations",
+      201
+    ],
+    [
+      "POST",
+      "runs",
+      202
+    ],
+    [
+      "POST",
+      "delegations/dl-9e6a8afc5b34276d26e361f1267192f27cadff750b9f61bf820156c594db/revoke",
+      200
+    ],
+    [
+      "POST",
+      "runs",
+      409
+    ],
+    [
+      "POST",
+      "runs",
+      202
+    ],
+    [
+      "POST",
+      "runs/36836284-0812-4c50-8be4-b923aef58007/cancel",
+      200
+    ],
+    [
+      "POST",
+      "runs",
+      202
+    ],
+    [
+      "POST",
+      "runs/97cec5d3-9c7c-49c7-8d02-14c88a625476/revoke",
+      200
+    ]
+  ],
+  "errors": [],
+  "runs": [
+    {
+      "id": "e94dd886-77b6-4dc4-8fcf-a2cd9c0589b0",
+      "state": "succeeded",
+      "attempt": "3153ffed-1fb9-4eb6-a95f-74b2fe04e191",
+      "session": "0afeee97-55a3-40ac-99a8-cb9960365002",
+      "pid": 85039,
+      "artifact": "fcd160b5-0c7e-400c-9f19-1b35372116eb",
+      "digest": "6ac09150644ee88dbcb85baef9ae1911283ff5cf58f11fc6bf8b578c4123f815"
+    },
+    {
+      "id": "36836284-0812-4c50-8be4-b923aef58007",
+      "requested": "executing",
+      "cancel_requested": true,
+      "authorization": "active",
+      "state": "cancelled",
+      "session": "a9936665-073a-4d69-ad72-e6ceeaf57dbc"
+    },
+    {
+      "id": "97cec5d3-9c7c-49c7-8d02-14c88a625476",
+      "requested": "executing",
+      "cancel_requested": false,
+      "authorization": "revoked",
+      "state": "failed",
+      "error": "AUTH_REVOKED",
+      "session": "f14b1308-e52f-4c00-a151-1ba8e158db41"
+    }
+  ],
+  "delegation": "dl-9e6a8afc5b34276d26e361f1267192f27cadff750b9f61bf820156c594db"
+}

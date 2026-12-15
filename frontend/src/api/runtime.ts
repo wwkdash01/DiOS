@@ -174,7 +174,13 @@ export const capacityApi = {
 };
 
 async function response(path: string, init?: RequestInit) {
-  const result = await fetch(`${BASE}${path}`, { ...init, headers: authHeaders(init?.headers), cache: "no-store" });
+  const headers = new Headers(authHeaders(init?.headers));
+  // Directory management requires the signed-in principal's explicit Bearer credential.
+  if (path.startsWith("/principals/") && headers.has("X-DiOS-Access-Token")) {
+    headers.set("Authorization", "Bearer " + headers.get("X-DiOS-Access-Token"));
+    headers.delete("X-DiOS-Access-Token");
+  }
+  const result = await fetch(`${BASE}${path}`, { ...init, headers, cache: "no-store" });
   if (!result.ok) {
     if (result.status === 401) sessionExpired();
     const value = await result.json().catch(() => ({}));
@@ -232,7 +238,7 @@ export const deploymentApi = {
   reconcile: (id: string) => request<DeploymentView>(`/deployments/${encodeURIComponent(id)}/reconcile`, {method: "POST"}),
 };
 export const runtimeApi = {
-  identity: (signal?: AbortSignal) => request<{ mode: "operator" | "principal"; principal: { id: string; subject: string } | null }>("/identity", { signal }),
+  identity: (signal?: AbortSignal) => request<RuntimeIdentity>("/identity", { signal }),
   workers: (signal?: AbortSignal) => request<WorkerStatus>("/workers", { signal }),
   schedulerHealth: (signal?: AbortSignal) => request<SchedulerHealth>("/scheduler-health", { signal }),
   profiles: (signal?: AbortSignal) => request<{ items: Profile[] }>("/profiles", { signal }),
@@ -242,7 +248,7 @@ export const runtimeApi = {
   overview: (period: "hour" | "day", profileId?: string, signal?: AbortSignal) => request<RuntimeOverview>(
     `/overview?period=${period}&buckets=${period === "hour" ? 24 : 30}${profileId ? `&profile_id=${encodeURIComponent(profileId)}` : ""}`, { signal }),
   detail: (id: string, signal?: AbortSignal) => request<RunDetail>(path(id), { signal }),
-  submit: (data: { profile_id: string; sample_id?: string; input_payload?: Record<string, unknown>; goal: string; idempotency_key: string; delegation_ref?: string; parent_run_id?: string }) =>
+  submit: (data: { profile_id: string; expected_profile_digest?: string; sample_id?: string; input_payload?: Record<string, unknown>; goal: string; idempotency_key: string; delegation_ref?: string; parent_run_id?: string }) =>
     request<RunDetail>("/runs", { method: "POST", body: JSON.stringify(data) }),
   cancel: (id: string, version: number) => request<RunDetail>(`${path(id)}/cancel`, {
     method: "POST", body: JSON.stringify({ expected_version: version }),
@@ -288,4 +294,47 @@ export const toolApi = {
     method: "POST", body: JSON.stringify({ expected_version: item.version }) }),
   reconcile: (run: string, item: ToolInvocation) => request<ToolInvocation>(`${toolPath(run, item.id)}/reconcile`, {
     method: "POST", body: JSON.stringify({ expected_version: item.version }) }),
+};
+
+export interface RuntimeIdentity {
+  mode: "operator" | "principal";
+  principal: { id: string; subject: string; actor: string; revision?: number } | null;
+  profiles?: Record<string, string[]>;
+}
+export interface ManagedPrincipal {
+  principal_id: string; revision: number; issuer: string; scope: string; enabled: boolean;
+  profiles: Record<string, { actions: string[] }>;
+  writable: boolean;
+}
+export interface DelegationPermission {
+  action: string; resource_kind: string; resource_id: string; resource_version: string; constraint_revision: string;
+}
+export interface DelegationLink {
+  id: string; version: number; actor_ref: string; subject_ref: string; state: string;
+  expires_at: number; permissions: DelegationPermission[];
+}
+export interface DelegationRequest {
+  parent_ref: string; profile_id: string; actor: string; expires_at: number;
+  permissions: DelegationPermission[]; idempotency_key: string;
+}
+function resourceSegment(value: string) {
+  if (!value || value === "." || value === ".." || value.includes("/")) throw new RuntimeApiError("INVALID_IDENTIFIER", 422);
+  return encodeURIComponent(value);
+}
+export const authorityApi = {
+  async read(id: string): Promise<ManagedPrincipal> {
+    const result = await response("/principals/" + resourceSegment(id));
+    const actions = result.headers.get("DiOS-Principal-Actions")?.split(",").map(x => x.trim());
+    return { ...await result.json(), writable: actions?.includes("principal.set_enabled") === true };
+  },
+  setEnabled: (target: ManagedPrincipal, key: string) =>
+    request<{ revision: number; enabled: boolean }>(`/principals/${resourceSegment(target.principal_id)}/enabled`, {
+      method: "PUT", body: JSON.stringify({ enabled: !target.enabled, expected_revision: target.revision,
+        expected_scope: target.scope, expected_issuer: target.issuer, idempotency_key: key }),
+    }),
+  issue: (body: DelegationRequest) => request<DelegationLink>("/delegations", {method: "POST", body: JSON.stringify(body)}),
+  show: (ref: string) => request<{ chain: DelegationLink[]; effective: boolean }>("/delegations/" + resourceSegment(ref)),
+  revoke: (row: DelegationLink) => request<DelegationLink>(`/delegations/${resourceSegment(row.id)}/revoke`, {
+    method: "POST", body: JSON.stringify({expected_version: row.version}),
+  }),
 };

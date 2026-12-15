@@ -1,6 +1,6 @@
 """Scoped principal lifecycle API. No caller-supplied catalog or permission changes."""
 import asyncio
-from fastapi import Depends, Request
+from fastapi import Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from app.runtime.database import RuntimeErrorCode
 from app.runtime.principals import FilePrincipals
@@ -25,20 +25,25 @@ async def authorize(s,request,target,action):
     current=await asyncio.to_thread(provider.authenticate,auth[7:].strip(),s.scope)
     if current!=s.principal:raise RuntimeErrorCode('AUTH_PRINCIPAL_REVOKED')
     row=await asyncio.to_thread(provider.current,current)
-    if action not in row.get('principal_management',{}).get(target,[]):raise RuntimeErrorCode('AUTH_ACTION_DENIED')
-    return provider
+    actions = row.get('principal_management', {}).get(target, [])
+    if action not in actions:raise RuntimeErrorCode('AUTH_ACTION_DENIED')
+    return provider, actions
 
 def register(router,service):
     @router.get('/principals/{id}')
-    async def read(id:str,request:Request,s=Depends(service)):
-        provider=await authorize(s,request,id,'principal.read')
+    async def read(id:str,request:Request,response:Response,s=Depends(service)):
+        provider, actions = await authorize(s,request,id,'principal.read')
+        # UI hint for this target only. PUT always checks the live grant.
+        response.headers['DiOS-Principal-Actions'] = ', '.join(
+            action for action in ('principal.read', 'principal.set_enabled') if action in actions
+        )
         return await asyncio.to_thread(projection,provider.path,id,s.scope)
 
     @router.put('/principals/{id}/enabled')
     async def enabled(id:str,value:Enabled,request:Request,s=Depends(service)):
-        provider=await authorize(s,request,id,'principal.set_enabled')
+        provider, _ = await authorize(s,request,id,'principal.set_enabled')
         async def recheck():
-            current=await authorize(s,request,id,'principal.set_enabled')
+            current, _ = await authorize(s,request,id,'principal.set_enabled')
             if current.path!=provider.path:raise RuntimeErrorCode('AUTH_PROVIDER_UNAVAILABLE')
             document=await asyncio.to_thread(current.document)
             if s.scope!=value.expected_scope or document['issuer']!=value.expected_issuer:raise RuntimeErrorCode('AUTH_PRINCIPAL_MISMATCH')

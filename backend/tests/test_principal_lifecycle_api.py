@@ -42,6 +42,22 @@ class PrincipalLifecycleTests(unittest.IsolatedAsyncioTestCase):
         await self.put(expected=403)
         self.assertEqual(self.directory['principals']['a']['revision'],1)
 
+    async def test_read_actions_are_target_specific_and_do_not_survive_revocation(self):
+        path = '/api/os/runtime/principals/a'
+        async def read(caller):
+            return await self.client.get(path, headers=self.headers_for(caller))
+        granted = await read('b')
+        self.assertEqual(granted.headers['DiOS-Principal-Actions'], 'principal.read, principal.set_enabled')
+        self.assertEqual(granted.headers['Cache-Control'], 'no-store')
+        self.directory['principals']['b']['principal_management']['a'] = ['principal.read']
+        self.save()
+        self.assertEqual((await read('b')).headers['DiOS-Principal-Actions'], 'principal.read')
+        await self.put(expected=403)
+        denied = await read('c')
+        self.assertEqual(denied.status_code, 403)
+        self.assertNotIn('DiOS-Principal-Actions', denied.headers)
+        self.assertEqual((await read('b')).json()['revision'], 1)
+
     async def test_receipt_retry_restart_and_later_revision_conflict(self):
         original=copy.deepcopy(self.directory['principals']['a'])
         first=await self.put();self.assertEqual(first['revision'],2)

@@ -78,3 +78,10 @@
 .tr-profile summary { color: var(--color-primary); }
 .tr-profile p, .tr-profile label { margin-top: 8px; }
 .tr-profile textarea { font: 13px/1.5 ui-monospace, monospace; min-height: 0; }
+
+.tr-authority { overflow-wrap: anywhere; }
+.tr-authority details, .tr-authority fieldset { margin: 16px 0; }
+.tr-authority fieldset { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.tr-authority input { box-sizing: border-box; display: block; width: 100%; min-width: 0; padding: 10px; margin-top: 6px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+.tr-authority summary { font-weight: 600; }
+.tr-authority .tr-notice button { margin-top: 12px; }
