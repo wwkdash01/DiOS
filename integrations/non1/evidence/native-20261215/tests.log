@@ -1,0 +1,8 @@
+check_actual_container_process_session_and_artifact (test_management.NativeManagementTests.check_actual_container_process_session_and_artifact) ... ok
+test_duplicate_triggers_retry_two_implementations_compensation_and_human_close (test_workitem_joint_native.WorkItemNativeTests.test_duplicate_triggers_retry_two_implementations_compensation_and_human_close) ... ok
+check_five_independent_processes (test_employee_lifecycle.FiveNativeEmployees.check_five_independent_processes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 422.332s
+
+OK

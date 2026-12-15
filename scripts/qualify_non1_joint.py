@@ -41,7 +41,10 @@ def main():
     os.environ["PYTHONPATH"] = str(ROOT / "backend")
     sys.path[:0] = [str(FIXTURES / args.suite / "tests"), str(ROOT / "backend"),
                    str(ROOT / "backend/tests"), str(ROOT / "sdk/python/tests")]
-    suite = unittest.TestLoader().loadTestsFromNames(names)
+    loader = unittest.TestLoader()
+    suite = loader.loadTestsFromNames(names)
+    if loader.errors:
+        parser.error("Cannot load joint tests before execution:\n" + "\n".join(loader.errors))
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     started = time.time()

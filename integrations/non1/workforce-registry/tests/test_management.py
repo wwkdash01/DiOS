@@ -161,6 +161,7 @@ class ManagementTests(unittest.IsolatedAsyncioTestCase):
             for p in permissions:p['resource_version']=spec.fingerprint()
         self.policy.path.write_text(json.dumps(config))
         for identity in self.directory['principals'].values():
+            if 'review' not in identity['profiles']:continue
             for p in identity['profiles']['review']['permissions']:p['resource_version']=spec.fingerprint()
         self.save();self.config['templates']['assistant']=sample(spec.fingerprint())
         e,_,_,_=await self.employee();trial=await self.trial(e)
@@ -181,4 +182,5 @@ class NativeManagementTests(unittest.IsolatedAsyncioTestCase):
     request=ManagementTests.request
     employee=ManagementTests.employee
     trial=ManagementTests.trial
-    test_actual_container_process_session_and_artifact=ManagementTests.check_actual_container_process_session_and_artifact
+    check_actual_container_process_session_and_artifact=ManagementTests.check_actual_container_process_session_and_artifact
+    test_actual_container_process_session_and_artifact=check_actual_container_process_session_and_artifact

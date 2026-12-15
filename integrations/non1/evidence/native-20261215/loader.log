@@ -1,0 +1,7 @@
+test_invalid_method_stops_before_any_execution (integrations.non1.test_joint_loader.LoaderTests.test_invalid_method_stops_before_any_execution) ... ok
+test_native_selection (integrations.non1.test_joint_loader.LoaderTests.test_native_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.418s
+
+OK
