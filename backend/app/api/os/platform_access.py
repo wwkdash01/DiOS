@@ -12,6 +12,7 @@ from app.api.os import agent_targets
 from app.api.os.runtime_tasks import RuntimeRoute
 from app.db import database
 from app.runtime.database import RuntimeErrorCode
+from app.services import platform_follow as follow
 from app.services.platform_access import (
     Identity,
     Limits,
@@ -110,6 +111,15 @@ async def dispatch(user, name, args):
         {k: v for k, v in args.items() if k != "agent_id"}
     )
     await agent_targets.authorize(user.console, user.request, target, write=True)
+    calls = user.request.headers.getlist("x-workbench-page-call")
+    if calls:
+        if len(calls) != 1 or user.kind != "mcp":
+            deny("INVALID_PAGE_CALL")
+        current = await read(user, "targets", target)
+
+        return await follow.configure(
+            user, calls[0], target, body, agent_targets.configure, current
+        )
     async with database.async_session() as db:
         return await agent_targets.configure(
             target, body, user.request, user.console, db
@@ -153,9 +163,32 @@ async def configure(target: str, body: agent_targets.Apply, user=web_user):
     )
 
 
+class Answer(Strict):
+    nonce: str
+    values: agent_targets.Apply | None
+
+
+@router.post("/targets/{target}/follow/{call}")
+async def confirm(target: str, call: str, body: Answer, user=web_user):
+    if not user.active.targets.get(target):
+        deny()
+    follow.confirm(
+        user,
+        call,
+        target,
+        body.nonce,
+        body.values.model_dump() if body.values else None,
+    )
+    return {"received": True}
+
+
 @router.get("/{kind}/{object_id}/events")
-async def events(kind: str, object_id: str, user=web_user):
+async def events(kind: str, object_id: str, call: str | None = None, user=web_user):
     initial = await read(user, kind, object_id)
+    if call is not None:
+        follow.key(user, call)
+        if kind != "targets" or not initial["can_configure"]:
+            deny()
 
     async def stream():
         current, previous = initial, None
@@ -165,8 +198,22 @@ async def events(kind: str, object_id: str, user=web_user):
                 previous = current
             else:
                 yield ": keepalive\n\n"
-            await asyncio.sleep(3)
             try:
+                for _ in range(6):
+                    if call is not None:
+                        async with follow.claim(user, call, object_id) as intent:
+                            if intent:
+                                await user.check()
+                                yield (
+                                    "event: configure\ndata: "
+                                    + json.dumps(intent)
+                                    + "\n\n"
+                                )
+                                while follow.key(user, call) in follow.pending:
+                                    yield ": waiting\n\n"
+                                    await asyncio.sleep(0.25)
+                                break
+                    await asyncio.sleep(0.5)
                 current = await read(user, kind, object_id)
             except RuntimeErrorCode as exc:
                 yield "event: denied\ndata: " + exc.code + "\n\n"

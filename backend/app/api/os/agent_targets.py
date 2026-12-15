@@ -242,5 +242,7 @@ async def configure(
         if (grant, profile) != await authorize(s, request, agent_id, write=True):
             raise RuntimeErrorCode("AUTH_ACTION_DENIED")
         result = view(agent, grant, profile, observation.state, None)
+        if receipt := getattr(s, "configuration_receipt", None):
+            receipt(result)
         await db.commit()
         return result

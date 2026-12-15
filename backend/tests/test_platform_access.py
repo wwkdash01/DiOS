@@ -189,3 +189,63 @@ class Access(unittest.IsolatedAsyncioTestCase):
             (await self.web("/targets/target", method="POST", body=body)).status_code,
             409,
         )
+
+    @running
+    async def test_follow_and_replay(self):
+        import asyncio
+        from types import SimpleNamespace
+
+        from app.services import platform_follow as follow
+
+        body = await self.body()
+        args = dict(agent_id="target", **body)
+        call = "test_workbench_page_1"
+        headers = {"X-Workbench-Page-Call": call}
+
+        async def invoke():
+            return (
+                await self.call("alice", "dios_configure_agent", args, **headers)
+            ).json()["result"]
+
+        task = asyncio.create_task(invoke())
+        async with asyncio.timeout(3):
+            while not follow.pending:
+                await asyncio.sleep(0.01)
+        from app.services.platform_access import directory, limits
+
+        ref, _, _ = await limits(directory(), "a")
+        user = SimpleNamespace(snapshot=(None, ref))
+        async with follow.claim(user, call, "target") as intent:
+            async with follow.claim(user, call, "target") as duplicate:
+                self.assertIsNone(duplicate)
+            path = "/targets/target/follow/" + call
+            data = {"nonce": intent["nonce"], "values": body}
+            self.assertEqual(
+                (await self.web(path, "bob", "POST", data)).status_code, 403
+            )
+            self.assertEqual(
+                (await self.web(path, "alice", "POST", data)).status_code, 200
+            )
+            result = await task
+            self.assertTrue(result["structuredContent"]["configured"], result)
+            self.assertEqual(
+                (await self.web(path, "alice", "POST", data)).status_code, 409
+            )
+        self.assertEqual(await invoke(), result)
+        self.assertFalse(follow.pending)
+
+    @running
+    async def test_no_fallback(self):
+        from app.services import platform_follow as follow
+
+        body = await self.body()
+        with patch.object(follow, "DEADLINE", 0.02):
+            for call in ["bad", "valid_but_no_page"]:
+                result = await self.call(
+                    "alice",
+                    "dios_configure_agent",
+                    dict(agent_id="target", **body),
+                    **{"X-Workbench-Page-Call": call},
+                )
+                self.assertTrue(result.json()["result"]["isError"])
+        self.assertEqual(await self.body(), body)

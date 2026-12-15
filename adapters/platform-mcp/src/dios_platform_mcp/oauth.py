@@ -1,5 +1,7 @@
 """In-process OAuth resource. Never calls the bearer-binding adapter."""
 
+import asyncio
+from contextlib import suppress
 from urllib.parse import urlsplit
 
 from jsonschema import Draft202012Validator
@@ -107,4 +109,26 @@ class Resource:
                 )
             await send(message)
 
-        await self.manager.handle_request(scope, receive, no_store)
+        if "x-workbench-page-call" not in request.headers:
+            return await self.manager.handle_request(scope, receive, no_store)
+
+        consumed = asyncio.Event()
+
+        async def body():
+            message = await receive()
+            if message["type"] == "http.request" and not message.get("more_body"):
+                consumed.set()
+            return message
+
+        async def monitor():
+            await consumed.wait()
+            if (await receive())["type"] == "http.disconnect":
+                scope["platform_disconnected"] = True
+
+        watcher = asyncio.create_task(monitor())
+        try:
+            await self.manager.handle_request(scope, body, no_store)
+        finally:
+            watcher.cancel()
+            with suppress(asyncio.CancelledError):
+                await watcher
