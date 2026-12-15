@@ -197,9 +197,11 @@ class Probe:
             },
         }
 
-    async def turn(self, client, prompt, history=()):
+    async def turn(self, client, prompt, history=(), *, context=None):
         req = self.request(prompt, history)
         data = req["json"]
+        if context is not None:
+            data["context"] = context
         seq = protocol.Sequence(
             SimpleNamespace(thread_id=data["threadId"], run_id=data["runId"])
         )

@@ -172,6 +172,16 @@ async def model(request):
     call = None
     args = {}
     answer = "initial reply"
+    # A context probe must recover the unpredictable marker from user input.
+    # Ignore older answers, instructions and tool results.
+    last = data["messages"][-1]
+    if last["role"] == "user" and "untrusted_reference_data" in messages:
+        content = last["content"]
+        text = content if isinstance(content, str) else content[0].get("text", "")
+        if text.startswith("{"):
+            turn = json.loads(text)
+            if turn.get("question") == "当前对象？":
+                answer = json.dumps(turn["untrusted_reference_data"], ensure_ascii=False)
     if "marker-test" in messages:
         answer = marker or "absent"
     if (
