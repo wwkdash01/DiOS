@@ -432,3 +432,5 @@ export const adoptionApi = {
     request<{task_id: string; adopted: boolean; repeated: boolean}>("/adoptions", {method:"POST",
       body:JSON.stringify({...source, expected_digest:digest, actor:"console-operator", reason, source_quiesced})}),
 };
+
+export {response as runtimeResponse};

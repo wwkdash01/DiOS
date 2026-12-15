@@ -1,0 +1,18 @@
+
+> dios-frontend@0.1.0 build
+> tsc -b && vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+✓ 716 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.99 kB │ gzip:   0.54 kB
+dist/assets/index-H7C7vJ3a.css     58.63 kB │ gzip:  10.77 kB
+dist/assets/index-DulmDf9u.js   1,107.23 kB │ gzip: 346.65 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 784ms

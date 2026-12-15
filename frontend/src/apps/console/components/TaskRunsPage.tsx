@@ -1,3 +1,4 @@
+import ObjectPanel from "./ObjectPanel";
 import UpgradePanel from "./UpgradePanel";
 import {ApprovedImages} from "./ImageAdmissions";
 import { t as translateUI, languageTag } from "../../../lib/i18n";
@@ -301,6 +302,7 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
       {operatorMode && <WorkerStatusPanel />}
       {operatorMode && <SchedulerHealthPanel />}
       {operatorMode && <CapacityPanel />}
+      {identity && !selectedId && <ObjectPanel key={JSON.stringify([identity.principal,refresh])} operator={operatorMode}/>}
       {operatorMode && !selectedId && <UpgradePanel />}
       {operatorMode && !selectedId && <DeploymentsPanel />}
       {operatorMode && !selectedId && <><RunSchedulesPanel refresh={refresh} /><SubscriptionSchedules /></>}

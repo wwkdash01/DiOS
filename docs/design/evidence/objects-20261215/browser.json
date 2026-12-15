@@ -1,0 +1,151 @@
+{
+  "browser": "158.0.8127.91",
+  "checks": [
+    "publisher a created two revisions, preview and bytes match, b cannot publish or read, no download or admin controls",
+    "linked exact versions, metadata-only grant hides inaccessible target and refuses preview",
+    "capabilities and source configured, citation matches issuer bytes, read without download permission yields no content or source, cross-scope credential denied",
+    "authorized citation download succeeds, revocation blocks old click and removes stale content and download controls",
+    "source replacement returns only the new object revision, removing the source removes the hit",
+    "retained revision cannot be deleted, second revision tombstoned and unavailable to publisher"
+  ],
+  "writes": [
+    [
+      "POST",
+      "objects/files",
+      200
+    ],
+    [
+      "POST",
+      "objects/files",
+      200
+    ],
+    [
+      "POST",
+      "objects/files",
+      403
+    ],
+    [
+      "POST",
+      "objects/relations",
+      200
+    ],
+    [
+      "PUT",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/1/policy",
+      200
+    ],
+    [
+      "PUT",
+      "knowledge/sources/sample-source",
+      200
+    ],
+    [
+      "POST",
+      "knowledge/search",
+      200
+    ],
+    [
+      "POST",
+      "knowledge/search",
+      200
+    ],
+    [
+      "PUT",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/1/policy",
+      200
+    ],
+    [
+      "POST",
+      "knowledge/search",
+      200
+    ],
+    [
+      "PUT",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/1/policy",
+      200
+    ],
+    [
+      "POST",
+      "knowledge/search",
+      200
+    ],
+    [
+      "PUT",
+      "knowledge/sources/sample-source",
+      200
+    ],
+    [
+      "POST",
+      "knowledge/search",
+      200
+    ],
+    [
+      "PUT",
+      "knowledge/sources/sample-source",
+      200
+    ],
+    [
+      "POST",
+      "knowledge/search",
+      200
+    ],
+    [
+      "PUT",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/1/retention",
+      200
+    ],
+    [
+      "POST",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/1/delete",
+      409
+    ],
+    [
+      "POST",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/2/delete",
+      200
+    ]
+  ],
+  "denials": [
+    [
+      "b",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/1/download",
+      404
+    ],
+    [
+      "b",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/1/relations",
+      404
+    ],
+    [
+      "b",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/1/policy",
+      403
+    ],
+    [
+      "b",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/1/lifecycle",
+      403
+    ],
+    [
+      "c",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/1/download",
+      401
+    ],
+    [
+      "c",
+      "knowledge/sources/sample-source",
+      401
+    ],
+    [
+      "b",
+      "PUT knowledge/sources/sample-source",
+      403
+    ],
+    [
+      "a",
+      "objects/file/9ccbb5ef-48f5-4342-a41d-e513ebe59093/versions/2/download",
+      404
+    ]
+  ],
+  "errors": []
+}

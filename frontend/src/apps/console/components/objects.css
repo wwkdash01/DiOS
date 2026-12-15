@@ -1,0 +1,10 @@
+.object-controls { min-width:0; border:none; margin:12px 0 0; padding:0; }
+.object-controls legend { padding:0; font-weight:600; margin-bottom:8px; }
+.object-controls pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:320px; overflow:auto; padding:12px; background:var(--bg); border-radius:8px; }
+.object-controls details { border-block-start:1px solid var(--border); margin:10px 0; padding-block:10px; }
+.object-controls summary { margin-bottom:10px; }
+.object-controls input[type=number] { width:10em; }
+.object-controls input[type=checkbox] { width:34px; min-width:34px; padding:0; border:none; background:var(--border); border-radius:9px; margin-inline-end:6px; vertical-align:middle; }
+.object-controls input[type=checkbox]:checked { background:var(--color-primary); }
+.object-panel button[aria-expanded=true] { font-weight:700; text-decoration:underline; text-underline-offset:5px; }
+.object-controls button:disabled { opacity:.55; cursor:not-allowed; }
