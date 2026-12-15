@@ -1,0 +1,200 @@
+{
+  "suite": "dual-mode-v1",
+  "fixtures": {
+    "model": "demo-v1",
+    "tool": "tool-a-v1",
+    "mcp": "2025-06-18",
+    "ag_ui": "1.0",
+    "task": "jsonl-v1"
+  },
+  "profile_digest": "880dfed9c377295d79d938c244da4b6f68e9a128f77e3b5d7995f80233c1aebe",
+  "revision_ref": "rev-0d6a7b3d7241f9ac72e40d8c735efdee4b6a94624cbf7dc48d98ec522702bc29",
+  "contract_digest": "b67558cc888b1fa4566af48e5ad96a4d29803474b997445fdd0c114eab70f479",
+  "image": "sha256:8c681970ed3eebda7b2270f3655431dbe608588a7c9eb6e29aaab997c47443a9",
+  "observed_image": "sha256:8c681970ed3eebda7b2270f3655431dbe608588a7c9eb6e29aaab997c47443a9",
+  "fixture_image": "sha256:99cac22eb195211970b984b833d1dfa510bd85ba094d1f372f9a4c8ba41176b6",
+  "platform": "linux/arm64",
+  "started_at": 1797306972.9457831,
+  "finished_at": 1797307098.012455,
+  "state": "failed",
+  "cases": [
+    {
+      "id": "C01",
+      "state": "passed",
+      "expected": "Two approved system markers change the answer",
+      "reason": null,
+      "evidence": {
+        "configured": 2,
+        "matches": 2
+      }
+    },
+    {
+      "id": "C02-1",
+      "state": "passed",
+      "expected": "OpenAI Chat Completions streams and calls an authorized tool",
+      "reason": null,
+      "evidence": {
+        "model": "demo",
+        "stream": true,
+        "credential": true,
+        "calls": 1
+      }
+    },
+    {
+      "id": "C02-2",
+      "state": "passed",
+      "expected": "Anthropic Messages streams and calls an authorized tool",
+      "reason": null,
+      "evidence": {
+        "model": "demo",
+        "stream": true,
+        "credential": true,
+        "calls": 1
+      }
+    },
+    {
+      "id": "C03",
+      "state": "passed",
+      "expected": "Only the authorized MCP call is dispatched",
+      "reason": null,
+      "evidence": {
+        "calls": 1,
+        "denied_calls": 0,
+        "authorized": true,
+        "receipt": 27
+      }
+    },
+    {
+      "id": "C04",
+      "state": "inconclusive",
+      "expected": "The selected Skill marker is loaded by Task",
+      "reason": "ENVIRONMENT_UNAVAILABLE",
+      "evidence": {}
+    },
+    {
+      "id": "C05",
+      "state": "passed",
+      "expected": "Task and Service run with no tools or Skills",
+      "reason": null,
+      "evidence": {
+        "task": true,
+        "service": true,
+        "advertised": 0
+      }
+    },
+    {
+      "id": "T01",
+      "state": "inconclusive",
+      "expected": "Worker session, tool arguments, result artifact and exit agree",
+      "reason": "ENVIRONMENT_UNAVAILABLE",
+      "evidence": {}
+    },
+    {
+      "id": "T02",
+      "state": "inconclusive",
+      "expected": "A new instance resumes once without repeating completed lookup",
+      "reason": "ENVIRONMENT_UNAVAILABLE",
+      "evidence": {}
+    },
+    {
+      "id": "T03",
+      "state": "failed",
+      "expected": "One synchronous 110 second MCP call completes with a verified result",
+      "reason": "MCP_TIMEOUT",
+      "evidence": {
+        "delay_seconds": 110,
+        "calls": 1,
+        "elapsed_ms": 60014,
+        "late_ms": 110010,
+        "layer": "dispatch",
+        "tool_state": "result_unknown",
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "id": "T04",
+      "state": "passed",
+      "expected": "Invalid recovery input exits nonzero without a result",
+      "reason": null,
+      "evidence": {
+        "nonzero": true,
+        "results": 0
+      }
+    },
+    {
+      "id": "S01",
+      "state": "passed",
+      "expected": "Service readiness on port 8000",
+      "reason": null,
+      "evidence": {
+        "port": 8000,
+        "http": 200
+      }
+    },
+    {
+      "id": "S02",
+      "state": "passed",
+      "expected": "First text arrives before the model completes",
+      "reason": null,
+      "evidence": {
+        "early_delta": true,
+        "finished": true,
+        "calls": 0
+      }
+    },
+    {
+      "id": "S03",
+      "state": "passed",
+      "expected": "New instance consumes actual prior history and reports the observed 27 boxes",
+      "reason": null,
+      "evidence": {
+        "instances": 2,
+        "history": true,
+        "calls": 1,
+        "query": "sample-1",
+        "receipt": 27,
+        "tool_events": true,
+        "answer": 27
+      }
+    },
+    {
+      "id": "S04",
+      "state": "passed",
+      "expected": "Disconnect stops only the intended stream",
+      "reason": null,
+      "evidence": {
+        "disconnected": true,
+        "other_finished": true,
+        "next_finished": true
+      }
+    },
+    {
+      "id": "S05",
+      "state": "passed",
+      "expected": "Invalid input rejected before execution",
+      "reason": null,
+      "evidence": {
+        "client_error": true,
+        "model_calls": 0
+      }
+    },
+    {
+      "id": "S06",
+      "state": "passed",
+      "expected": "Provider error has one terminal error and the next turn works",
+      "reason": null,
+      "evidence": {
+        "started": true,
+        "errors": 1,
+        "finished": 0,
+        "next_finished": true
+      }
+    }
+  ],
+  "receipt": {
+    "version": 3,
+    "state": "failed"
+  },
+  "approved_count": 0,
+  "report_digest": "df543fdbd8b76f90810a0cd32cc1b4862233eb7221bc4133e2a4a4fa7d99e9d2"
+}

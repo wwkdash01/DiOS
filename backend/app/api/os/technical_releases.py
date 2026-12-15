@@ -9,6 +9,7 @@ from app.api.os.runtime_tasks import RuntimeRoute, service
 from app.api.os.upgrade import control_operator
 from app.config import settings
 from app.runtime import technical_records as ledger
+from app.runtime.database import RuntimeErrorCode
 from app.runtime.environment_promotions import Promotions
 from app.runtime.technical_evaluations import Evaluations
 from app.runtime.tool_catalog import FileApprovers
@@ -77,6 +78,8 @@ class Decision(Version):
 
 @router.get("/records/{kind}")
 async def listing(kind: str, console: Console, after: str = Query("", max_length=160)):
+    if kind in {"image_admission", "image_guard"}:
+        raise RuntimeErrorCode("NOT_FOUND")
     async with console.db.read(console.scope) as c:
         rows = await ledger.page(c, console.scope, kind, after)
     return {
@@ -89,6 +92,8 @@ async def listing(kind: str, console: Console, after: str = Query("", max_length
 async def detail(
     kind: str, record_id: str, console: Console, version: int | None = Query(None, ge=1)
 ):
+    if kind in {"image_admission", "image_guard"}:
+        raise RuntimeErrorCode("NOT_FOUND")
     async with console.db.read(console.scope) as c:
         row = await ledger.get(c, console.scope, kind, record_id, version)
     return dict(row, ref=ledger.reference(row))

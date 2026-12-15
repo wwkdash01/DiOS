@@ -117,6 +117,10 @@ class Deployments:
 
             async with database.read(self.scope) as c:
                 await require_lock(c, self.scope, raw["package_lock"])
+        from .image_admission.manager import require_image
+
+        async with database.read(self.scope) as c:
+            await require_image(c, database, self.scope, profile, spec, revision_ref)
         if mode != "e2ag" or self.policy is None:
             raise RuntimeErrorCode("WORK_POLICY_REQUIRED")
         grant = await asyncio.to_thread(

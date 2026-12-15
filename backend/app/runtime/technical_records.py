@@ -6,7 +6,15 @@ from .database import RuntimeErrorCode
 from .store import bounded, digest, identifier
 from .technical_release_schema import records, require
 
-KINDS = {"suite", "environment", "binding", "evaluation", "promotion"}
+KINDS = {
+    "suite",
+    "environment",
+    "binding",
+    "evaluation",
+    "promotion",
+    "image_admission",
+    "image_guard",
+}
 
 
 async def get(c, scope, kind, record_id, version=None, *, optional=False):
