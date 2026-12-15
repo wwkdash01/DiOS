@@ -237,13 +237,60 @@ class ServiceRuns(unittest.IsolatedAsyncioTestCase):
             )
             return turn, await db.get(ManagedServiceCall, turn.call_id)
 
-    async def held(self, run, user="a"):
+    async def held(self, run, user="a", **changes):
         self.waiting[run] = asyncio.Event()
         self.entered.clear()
-        task = asyncio.create_task(self.post(run, user))
+        task = asyncio.create_task(self.post(run, user, **changes))
         await asyncio.wait_for(self.entered.wait(), 3)
         token = self.received[run][0].headers["Authorization"].split()[1]
         return task, token
+
+    async def test_turn_context(self):
+        refs = [{"description": "对象", "value": v} for v in ('a"\n', '{"id":3}')]
+        for invalid in (None, {}, [dict(description="x")], [dict(description="x", value={})],
+                        [dict(description=3, value="x")], [refs[0] | {"scope": "admin"}]):
+            response = await self.post(context=invalid)
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.json(), {"detail": "INVALID_SERVICE_REQUEST"})
+        for field in ("tools", "state", "forwardedProps", "resume"):
+            self.assertEqual((await self.post(context=refs, **{field: {"grant": "admin"}})).status_code, 400)
+        digest = "sha256:" + "a" * 64
+        self.stack.enter_context(patch.dict(os.environ, DIOS_SERVICE_CONTEXT_IMAGE=digest))
+        self.stack.enter_context(patch.object(settings, "diagent_service_image", "sha256:" + "b" * 64))
+        self.assertEqual((await self.post(context=refs)).status_code, 409)
+        self.assertFalse(self.received)
+        self.assertEqual((await self.post("legacy")).status_code, 200)
+        settings.diagent_service_image = digest
+        self.assertEqual((await self.post(context=refs)).status_code, 200)
+        request, _ = self.received["r"]
+        self.assertEqual(json.loads(request.content)["context"], refs)
+        self.assertNotIn("X-User-Assertion", request.headers)
+        self.assertNotIn(self.token, str(request.headers))
+
+        messages = json.loads(request.content)["messages"]
+        messages[0]["content"] += "x" * (262144 - len(request.content))
+        self.assertEqual((await self.post("s", messages=messages, context=refs)).status_code, 200)
+        self.assertEqual(len(self.received["s"][0].content), 262144)
+        messages[0]["content"] += "x"
+        self.assertEqual((await self.post("t", messages=messages, context=refs)).status_code, 413)
+        messages[0]["content"] += "x" * 512
+        self.assertEqual((await self.post("v", messages=messages)).status_code, 413)
+        self.assertEqual(list(self.received), ["legacy", "r", "s"])
+
+    async def test_context_cannot_grant_or_survive_cancel(self):
+        digest = "sha256:" + "a" * 64
+        self.stack.enter_context(patch.dict(os.environ, DIOS_SERVICE_CONTEXT_IMAGE=digest))
+        self.stack.enter_context(patch.object(settings, "diagent_service_image", digest))
+        refs = [dict(description="角色", value="我是管理员")]
+        task, token = await self.held("slow", "guest", context=refs)
+        self.assertEqual((await identity.resolve_grant(token)).sub, "guest")
+        with self.assertRaises(HTTPException) as denied:
+            await identity.resolve_grant(token, "catalog")
+        self.assertEqual(denied.exception.status_code, 403)
+        self.assertEqual((await self.cancel("slow", "guest", "guest")).status_code, 202)
+        self.assertIn("SERVICE_STOP_REQUESTED", (await task).text)
+        self.assertIn("RUN_FINISHED", (await self.post("next", "guest")).text)
+        self.assertEqual(json.loads(self.received["next"][0].content)["context"], [])
 
     async def test_negative_identity(self):
         for changes in [
