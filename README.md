@@ -179,3 +179,5 @@ No.N1 使用独立根路径站点：工作总览、工作与成果、数字员�
 ### 受控资料发布
 
 上层应用可通过公开 API/SDK 上传资料，以独立执行账户限制发布和读取，复用对象版本、幂等与访问控制。资料对象支持配置 S3 兼容存储，开发环境已验证 s3box；当前文件上限 1 MiB。[配置与授权契约](docs/restricted-file-publication.md)。
+
+[应用接入、身份绑定与当轮引用](docs/design/service-connections.md) · [浏览器与工具操作授权](docs/design/platform-user-access.md)

@@ -12,6 +12,10 @@ def install_gateway(app, config_path=None):
         return
     from .gateway import Gateway
 
+    from .connections import router
+
+    app.state.service_tools_path = path
+    app.include_router(router)
     gateway = Gateway(path)
     original = app.router.lifespan_context
 

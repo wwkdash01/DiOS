@@ -15,6 +15,7 @@ from app.runtime.tool_catalog import FileToolCatalog, document
 from app.services import e2ag
 from app.services.e2ag_tool_gateway import authorize_mcp_request
 from app.services.service_runs import identity
+from .connections import ResourceClient, credential as delegated_credential
 
 Name = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_.-]{1,128}$")]
 Fingerprint = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
@@ -36,8 +37,19 @@ class Binding(Strict):
     iss: str
     sub: str
     audience: Name
-    token_file: str
-    token_sha256: Fingerprint
+    token_file: str | None = None
+    token_sha256: Fingerprint | None = None
+    oauth: ResourceClient | None = None
+
+    @model_validator(mode="after")
+    def one_method(self):
+        if self.oauth is not None:
+            if self.token_file is not None or self.token_sha256 is not None:
+                raise ValueError("ambiguous resource credential")
+        elif not self.token_file or not self.token_sha256:
+            raise ValueError("resource credential missing")
+        return self
+
     allow: list[Fingerprint]
 
 
@@ -52,7 +64,8 @@ class Policy(Strict):
 
     @model_validator(mode="after")
     def distinct(self):
-        if len({v.token_sha256 for v in self.bindings.values()}) != len(self.bindings):
+        static = [v.token_sha256 for v in self.bindings.values() if not v.oauth]
+        if len(set(static)) != len(static):
             raise ValueError("duplicate credentials")
         if (
             not Path(self.catalog_file).is_absolute()
@@ -153,4 +166,7 @@ def authorize(policy, grant, name, token):
     )
     if not allowed:
         raise RuntimeErrorCode("MCP_TOOL_NOT_GRANTED")
-    return Target(grant, reg, resource, credential(row, token))
+    value = (
+        delegated_credential(row, reg["url"]) if row.oauth else credential(row, token)
+    )
+    return Target(grant, reg, resource, value)

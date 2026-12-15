@@ -90,6 +90,8 @@ async def admit(owner, app, claims, token):
             policy_hash=identity.fingerprint(app, claims, profile),
             grants=app.agents[claims.agent_id][claims.sub],
         )
+        if claims.follow:
+            db.add(identity.FollowIntent(call_id=owner.id, **claims.follow.model_dump()))
         db.add_all([nonce(claims, owner.id), turn])
         # Same transaction as ManagedServiceCall and its native owner marker.
         await owner.begin(db, claims.agent_id)

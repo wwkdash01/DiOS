@@ -58,3 +58,5 @@
 ## 兼容与验收
 
 对原 Console、CLI、Worker 和 Task 网关接口无变更。启用模块要求服务端与受控镜像配合逐轮身份。采用独立受众与审批失败关闭，原工具如未满足输入和结果约束需要单独审核。官方 SDK 采用 MIT 许可，随后端依赖管理。更新时重跑[隔离测试与审计验证](evidence/service-tool-gateway/README.md)。高并发数据库容量、跨主机撤权、独立审批和生产部署评审待完成。
+
+用户委托型资源、连接回调、页面跟随及验证见[外部应用接入与 Service 工具授权](service-connections.md)。
