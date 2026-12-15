@@ -1,0 +1,58 @@
+{
+  "backend": "isolated Linux Worker",
+  "application": "isolated test database",
+  "signed_tool_turns": 12,
+  "work_counts": [
+    0,
+    0,
+    1
+  ],
+  "draft_rows": 2,
+  "actors": {
+    "user-a": {
+      "rows": 1,
+      "writes": 1,
+      "reads": 1,
+      "replays": 1
+    },
+    "user-b": {
+      "rows": 0,
+      "writes": 0,
+      "reads": 0,
+      "replays": 0
+    },
+    "employee": {
+      "rows": 1,
+      "writes": 1,
+      "reads": 0,
+      "replays": 0
+    }
+  },
+  "refresh_ms": 14471,
+  "worker": {
+    "trial_invocations": 0,
+    "image": "sha256:78b9f40e3df6eae7f4695cf6e31d41f768b69e7f7db1527c1b6649870f3994b5",
+    "state": "succeeded",
+    "exit_code": 0,
+    "round_number": 1,
+    "self_approval_http": 404,
+    "approval": "synthetic-independent",
+    "model": "deterministic",
+    "driver": "external"
+  },
+  "work": {
+    "round_number": 1,
+    "version": 4,
+    "status": "awaiting_review",
+    "state": "awaiting_confirmation",
+    "decision": null
+  },
+  "tool": {
+    "state": "succeeded",
+    "approval_state": "consumed",
+    "receipt_available": true
+  },
+  "result_hash_checked": true,
+  "distinct_receipts": true,
+  "linked_run": true
+}

@@ -1,0 +1,101 @@
+{
+  "work_source": "work API with simulated execution",
+  "cancel_source": "native Worker with isolated Docker process",
+  "denied": [
+    403,
+    404,
+    404
+  ],
+  "work": [
+    {
+      "status": "assigned",
+      "version": 2,
+      "round_number": 1,
+      "runs": 0,
+      "submits": 0
+    },
+    {
+      "status": "in_progress",
+      "version": 3,
+      "round_number": 1,
+      "runs": 1,
+      "submits": 1
+    },
+    {
+      "status": "execution_failed",
+      "version": 4,
+      "round_number": 1,
+      "runs": 1,
+      "submits": 1
+    },
+    {
+      "status": "assigned",
+      "version": 5,
+      "round_number": 2,
+      "runs": 1,
+      "submits": 1
+    },
+    {
+      "status": "in_progress",
+      "version": 6,
+      "round_number": 2,
+      "runs": 2,
+      "submits": 2
+    },
+    {
+      "status": "completed",
+      "version": 8,
+      "round_number": 2,
+      "runs": 2,
+      "submits": 2
+    }
+  ],
+  "cancel": [
+    {
+      "state": "queued",
+      "version": 1,
+      "runs": 1,
+      "attempts": 0,
+      "cancel_requested": false,
+      "process": null
+    },
+    {
+      "state": "executing",
+      "version": 5,
+      "runs": 1,
+      "attempts": 1,
+      "cancel_requested": false,
+      "process": "running"
+    },
+    {
+      "state": "executing",
+      "version": 6,
+      "runs": 1,
+      "attempts": 1,
+      "cancel_requested": false,
+      "process": "running"
+    },
+    {
+      "state": "executing",
+      "version": 7,
+      "runs": 1,
+      "attempts": 1,
+      "cancel_requested": true,
+      "process": "running"
+    },
+    {
+      "state": "cancelled",
+      "version": 10,
+      "runs": 1,
+      "attempts": 1,
+      "cancel_requested": true,
+      "process": "exited"
+    }
+  ],
+  "initial_stream_error": "SERVICE_STREAM_INVALID",
+  "denial_recheck": [
+    "failed",
+    "failed"
+  ],
+  "signed_tool_turns": 11
+}
