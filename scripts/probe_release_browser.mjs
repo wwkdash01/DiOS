@@ -152,7 +152,7 @@ async function admissions(page) {
   checks.push("principal sees only authorized passed version, no private reports, revoke removes approval");
 }
 
-const executions = [];
+const executions = [], switches = [], evaluations = [];
 async function work(ref) {
   await fs.writeFile(root + "/pending", ref);
   await fs.rename(root + "/pending", root + "/work");
@@ -160,6 +160,10 @@ async function work(ref) {
   const result = JSON.parse(await fs.readFile(root + "/finished"));
   await fs.unlink(root + "/finished");
   assert.equal(result.state, "succeeded");
+  if (data.pair) {
+    assert.equal(result.revision,ref);
+    assert.equal(result.image,data.pair.images[ref === data.first ? 0 : 1].id);
+  }
   executions.push({ref, ...result});
   return result.id;
 }
@@ -252,6 +256,30 @@ async function studio(page) {
   checks.push("Studio copy, invalid/valid compare, real Worker suggestion, apply diff, submit, open, independently approve and publish, active revision and probe checked");
 }
 
+async function exercise(ref, id, version) {
+  const expected = data.pair.images[ref === data.first ? 0 : 1];
+  const task = await login("operator");
+  await nav(task, "任务与成果");
+  await task.getByRole("combobox",{name:"执行 Agent",exact:true}).selectOption("review");
+  await field(task,"工作目标").fill("Check currently deployed release");
+  const submitted = await send(task.locator("form").filter({has:field(task,"工作目标")}),"发起任务","runs",202);
+  assert.equal(submitted.deployment_id,id);
+  assert.equal(submitted.revision_ref,ref);
+  assert.equal(await work(ref),submitted.id);
+  assert.equal(executions.at(-1).deployment,id);
+  const download = button(task,"下载原文件");
+  await download.waitFor({timeout:20000});
+  const [file] = await Promise.all([task.waitForEvent("download"), download.click()]);
+  const output = JSON.parse(await fs.readFile(await file.path(),"utf8"));
+  assert.equal(output.edition, expected.edition);
+  assert.equal(output.content_digest, expected.content_digest);
+  const section = task.locator("section.tr-card").filter({has:download});
+  await section.getByText(new RegExp(expected.edition)).first().waitFor();
+  await shot(section,"task-" + version);
+  await task.close();
+  return {run:submitted.id, output};
+}
+
 async function technical(page) {
   await nav(page, "评测与晋级");
   const area = page.locator(".technical-releases");
@@ -285,8 +313,17 @@ async function technical(page) {
       assert.equal((await send(area,"申请晋级或回滚","technical/promotions",409)).detail,"EVALUATION_GATE_FAILED");
       await shot(area.getByRole("alert"),"missing");
     }
-    await work(ref);
-    assert.equal((await send(area,"核验评测结果","technical/evaluations/" + row.id + "/reconcile")).document.state,"passed");
+    const run = await work(ref);
+    const {document} = await send(area,"核验评测结果","technical/evaluations/" + row.id + "/reconcile");
+    assert.equal(document.state,"passed");
+    if (data.pair) {
+      const measurement = document.measurements[0];
+      assert.equal(measurement.run_id,run);
+      assert.equal(measurement.attempt_id,executions.at(-1).attempt);
+      assert.equal(measurement.session_id,data.pair.images[missing ? 0 : 1].edition);
+      evaluations.push({evaluation:row.id, revision:ref, suite:document.request.suite_ref,
+        state:document.state, measurement, profile_digest:document.profile_digest});
+    }
     return row.id;
   }
   const first = await evaluate(data.first,true);
@@ -315,8 +352,26 @@ async function technical(page) {
     assert.equal((await send(area,"批准晋级",path + "/approval")).document.state,"approved");
     const published = await send(area,"执行已批准的晋级",path + "/publish",202);
     assert.equal(published.document.state,"published");
-    await work(ref);
+    const probe = await work(ref);
     const value = await deployment(page,id,ref);
+    if (data.pair) {
+      const response = await page.request.get(runtime + "deployments/" + id,
+        {headers:{"X-DiOS-Access-Token":await token("operator")}});
+      assert.equal(response.status(),200);
+      const current = await response.json();
+      assert.equal(current.status.active_revision_id,ref);
+      assert.equal(current.probe.id,probe);
+      assert.equal(current.probe.state,"succeeded");
+      assert.equal(published.document.deployment.probe_run_id,probe);
+      assert.equal(published.document.revision_ref,ref);
+      assert.notEqual(published.document.approved_by,published.document.actor);
+      const task = await exercise(ref, id, value.deployment.version);
+      switches.push({id, version:value.deployment.version, state:value.deployment.state,
+        active:ref, previous:value.status.previous_revision_id, rollback, evaluation,
+        actor:published.document.actor, approved_by:published.document.approved_by,
+        environment:published.document.environment_ref, rollout:value.status.rollout_id,
+        promotion:record.id, approval:"approved", publish:published.document.state, probe, task});
+    }
     await nav(page,"评测与晋级");
     return value;
   }
@@ -350,6 +405,10 @@ async function direct(page) {
   await field(guarded,"部署版本引用").fill(data.second);
   assert.equal((await send(guarded,"提交部署请求","deployments",409)).detail,"ENVIRONMENT_PROMOTION_REQUIRED");
   await bound.locator("summary").first().click();
+  if (data.pair) {
+    checks.push("stale deployment write rejected (VERSION_CONFLICT), direct update denied (ENVIRONMENT_PROMOTION_REQUIRED)");
+    return;
+  }
   const id = "unbound";
   await field(form,"部署 ID").fill(id);
   await send(form,"提交部署请求","deployments",202);
@@ -381,10 +440,17 @@ try {
   page.on("dialog", dialog => dialog.accept());
   await page.setViewportSize({width:1520,height:1900});
   if (data.app) {
-    await contracts(page);
-    await studio(page);
+    if (!data.pair) {
+      await contracts(page);
+      await studio(page);
+    }
     await technical(page);
     await direct(page);
+    if (data.pair) {
+      assert.deepEqual(switches.map(x => x.task.output.edition),["blue","green","blue"]);
+      assert.equal(new Set(executions.map(x => x.container)).size,8);
+      checks.push("distinct immutable images and eight Docker containers, deployment-bound UI tasks downloaded and verified blue, green, blue");
+    }
     const reader = await login("a");
     await nav(reader, "任务与成果");
     await field(reader,"工作目标").waitFor();
@@ -393,9 +459,9 @@ try {
     for (const resource of ["studio/releases","technical/records/evaluation","applications"]) await deny(reader,"a",resource,401);
     for (const resource of ["packages","deployments","revisions/" + data.first + "/compatibility"]) await deny(reader,"a",resource,403);
     await reader.close();
-    checks.push("operator credential rejected and cleared for both approvals, run.read alone cannot use operator release controls");
+    checks.push("operator credential rejected and cleared for promotion, run.read alone cannot use operator release controls");
   } else await admissions(page);
   assert.deepEqual(errors, []);
-  await fs.writeFile(root + "/browser.json", JSON.stringify({executions, policyTest:data.policyTest, browser:browser.version(), checks, writes, denials, errors},null,2) + "\n");
+  await fs.writeFile(root + "/browser.json", JSON.stringify({executions, evaluations:data.pair ? evaluations : undefined, switches:data.pair ? switches : undefined, policyTest:data.policyTest, browser:browser.version(), checks, writes, denials, errors},null,2) + "\n");
   console.log(checks);
 } finally {await browser.close();}

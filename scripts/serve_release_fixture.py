@@ -137,9 +137,19 @@ async def releases(f, options):
     from work_auth_fixtures import policy_fixture
 
     root = options.root
-    adapter = DockerRuntimeAdapter(secrets.token_hex(16))
+    class ObservedDocker(DockerRuntimeAdapter):
+        async def start(self, handle, spec):
+            result = await super().start(handle, spec)
+            self.observation = await asyncio.to_thread(self._get, handle)
+            return result
+
+    adapter = (ObservedDocker if options.image_pair else DockerRuntimeAdapter)(secrets.token_hex(16))
     if adapter.client.api.base_url != "http+docker://localhost" or adapter.client.images.get(options.image).id != options.image:
         raise RuntimeError("Use a fixed local Docker image")
+    pair = options.image_pair
+    if pair:
+        from release_image_pair import COMMAND, validate
+        validate(adapter.client, pair)
     repo = Revisions(f.db, "one")
     policy = f.policy.configuration()
     trusted = {}
@@ -158,17 +168,29 @@ async def releases(f, options):
 
     raw = deepcopy(f.profile)
     raw["launch"] = dict(image=options.image, command=["python", "-c", HEALTH], network="none")
+    if pair:
+        raw["launch"]["command"] = COMMAND
     raw["console"].pop("input_catalog")
     catalog = json.loads(f.input_catalog.read_text())
     catalog.update(requires_e2ag=True, result_schema={"type":"object","required":["summary"],
                    "properties":{"summary":{"type":"string"}}})
     raw["console"]["input_catalog_data"] = catalog
     trusted["review"] = authorize(raw)
-    (f.profiles / "review.json").write_text(json.dumps(raw))
+    pointer = dict(id="review", deployment_id="test-agent", enabled=True) if pair else raw
+    (f.profiles / "review.json").write_text(json.dumps(pointer))
     first = await publish(raw)
     candidate = deepcopy(raw)
     candidate["console"]["description"] = "Candidate example"
+    if pair:
+        candidate["launch"]["image"] = pair["images"][1]["id"]
+        _, spec = read_profile("rehearsal", value=candidate, package_revision=True)
+        sub = f.root / "candidate"
+        sub.mkdir()
+        variant, _ = policy_fixture(sub, "review", spec)
+        policy["profiles"]["review"]["revisions"] = {spec.fingerprint(): variant.configuration()["profiles"]["review"]}
     second = await publish(candidate)
+    if pair:
+        pins = {first: trusted["review"].fingerprint(), second: spec.fingerprint()}
     assistant = deepcopy(raw)
     assistant["id"] = "studio-assistant"
     assistant["launch"]["command"] = ["python", "-c", SUGGEST]
@@ -212,17 +234,31 @@ async def releases(f, options):
                     await asyncio.sleep(.1)
                 ref = request.read_text()
                 request.unlink()
-                if ref == "assistant":
+                if ref == "assistant" and not pair:
                     name = "studio-assistant"
                     spec = trusted[name]
                     ref = None
                 else:
                     _, name, spec, _, _ = await load_profile(f.db, "one", ref)
-                    if name != "review" or spec.fingerprint() != trusted[name].fingerprint():
+                    expected = pins.get(ref) if pair else trusted["review"].fingerprint()
+                    if name != "review" or spec.fingerprint() != expected:
                         raise RuntimeError("Only the pinned rehearsal command may run")
+                if pair:
+                    adapter.observation = None
                 result = await Worker(f.console.store, adapter, name, spec, f.console.provider,
                     authorization_verifier=f.verifier, revision_ref=ref, poll_interval=.05).once()
-                (root / "finished").write_text(json.dumps(dict(id=result.get("id"), state=result["state"])))
+                receipt = dict(id=result.get("id"), state=result["state"])
+                if pair and receipt["state"] == "succeeded":
+                    run = await f.console.store.get(receipt["id"])
+                    attempt = run["attempts"][-1]
+                    container = adapter.observation
+                    if container.attrs["Image"] != spec.image or container.attrs["HostConfig"]["NetworkMode"] != "none":
+                        raise RuntimeError("Unexpected Docker execution")
+                    receipt.update(image=container.attrs["Image"], container=container.id,
+                                   network="none", attempt=attempt["id"], profile_digest=spec.fingerprint(),
+                                   deployment=run["input"].get("deployment_id"), revision=run["input"]["revision_ref"])
+                (root / "receipt").write_text(json.dumps(receipt))
+                (root / "receipt").replace(root / "finished")
         finally:
             containers = await asyncio.to_thread(adapter.client.containers.list, all=True,
                 filters={"label":"dios.runtime.scope=" + adapter.scope})
@@ -231,7 +267,7 @@ async def releases(f, options):
             adapter.client.close()
 
     return {"app":app_ref, "first":first, "second":second, "remote":remote_ref,
-            "sample":catalog["inputs"][0], "image":options.image}, run
+            "pair":pair, "sample":catalog["inputs"][0], "image":options.image}, run
 
 
 def create(options):
@@ -312,12 +348,20 @@ if __name__ == "__main__":
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--dist", required=True, type=Path)
     parser.add_argument("--image")
+    parser.add_argument("--image-pair", type=Path)
     parser.add_argument("--policy-test", action="store_true")
     parser.add_argument("--fixture-image")
     parser.add_argument("--desktop-relay", action="store_true")
     parser.add_argument("--port", type=int, default=13499)
     args = parser.parse_args()
-    if args.policy_test:
+    if args.image_pair:
+        if not os.environ.get("DOCKER_HOST", "unix:///var/run/docker.sock").startswith("unix://"):
+            parser.error("Require a local Unix socket")
+        if args.image or args.fixture_image or args.desktop_relay or args.policy_test:
+            parser.error("Image pair is a separate technical release test")
+        args.image_pair = json.loads(args.image_pair.read_text())
+        args.image = args.image_pair["images"][0]["id"]
+    elif args.policy_test:
         args.image = "sha256:" + "1" * 64
         args.fixture_image = "sha256:" + "2" * 64
     elif not args.image:

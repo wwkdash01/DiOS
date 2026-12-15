@@ -1,0 +1,438 @@
+{
+  "executions": [
+    {
+      "ref": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0",
+      "id": "488e7835-2dd5-4d8c-8d84-610f637cf5df",
+      "state": "succeeded",
+      "image": "sha256:1689faf0d46c23895866f64a79d005c0f5c614da392dad7e7eca5ee02d3004b1",
+      "container": "28b95fe3734f8c5cf3044b02e989202c2dadacd0e984d6bcb6fb3aa652a9675f",
+      "network": "none",
+      "attempt": "5ce00d2c-afc5-413b-bab2-17bb8512a041",
+      "profile_digest": "54c28ea8479845041db22682dd2d7dec7707d69488a097e913112d8675fbb289",
+      "deployment": null,
+      "revision": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0"
+    },
+    {
+      "ref": "rev-71eb1ac532b720d0c2001f3f0a5ae12313b9f0b0a0580ba065874cd966e8d492",
+      "id": "e01e06f8-6e3f-4737-b083-e1b663517feb",
+      "state": "succeeded",
+      "image": "sha256:0f4380d209483e51389e6bf6fadeaaa4650596b0949ea14eb95cedfe1d55b121",
+      "container": "26ef2525147849d4dbfab8dc2b9168e15890d497860dc7d9d2d9743ed42148da",
+      "network": "none",
+      "attempt": "c0b631a0-b680-46ce-a759-8b9436c37f0e",
+      "profile_digest": "8d6177d1341fe3298a2c5d49a2e1cdbec98fef141ae24e3f06ab62588e049a2f",
+      "deployment": null,
+      "revision": "rev-71eb1ac532b720d0c2001f3f0a5ae12313b9f0b0a0580ba065874cd966e8d492"
+    },
+    {
+      "ref": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0",
+      "id": "6951cc26-8d6d-4ddf-8350-aa9aa06431bc",
+      "state": "succeeded",
+      "image": "sha256:1689faf0d46c23895866f64a79d005c0f5c614da392dad7e7eca5ee02d3004b1",
+      "container": "291b9000dbd6293b9713eb34ceb1c8ad12389d914acfb5ee70a0d39a466e67a2",
+      "network": "none",
+      "attempt": "179b7f9c-636c-479e-86e2-750c6aa6f451",
+      "profile_digest": "54c28ea8479845041db22682dd2d7dec7707d69488a097e913112d8675fbb289",
+      "deployment": "test-agent",
+      "revision": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0"
+    },
+    {
+      "ref": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0",
+      "id": "a6b048fb-b424-4687-8fe5-be4c78dc78c8",
+      "state": "succeeded",
+      "image": "sha256:1689faf0d46c23895866f64a79d005c0f5c614da392dad7e7eca5ee02d3004b1",
+      "container": "539eb9c510819c80016cc31dbdca3b5af8a16bcfa384939638f6893d2800351a",
+      "network": "none",
+      "attempt": "2e370714-75da-47f5-9003-ac58bbdedb73",
+      "profile_digest": "54c28ea8479845041db22682dd2d7dec7707d69488a097e913112d8675fbb289",
+      "deployment": "test-agent",
+      "revision": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0"
+    },
+    {
+      "ref": "rev-71eb1ac532b720d0c2001f3f0a5ae12313b9f0b0a0580ba065874cd966e8d492",
+      "id": "8ff44f11-8404-430a-aa04-993a3a1ff205",
+      "state": "succeeded",
+      "image": "sha256:0f4380d209483e51389e6bf6fadeaaa4650596b0949ea14eb95cedfe1d55b121",
+      "container": "6f05116865dcbd57114822f183a81491b402a34db6e3d5547393c88277beaf3c",
+      "network": "none",
+      "attempt": "0e54f48a-cf77-4198-9ea5-8916400a30eb",
+      "profile_digest": "8d6177d1341fe3298a2c5d49a2e1cdbec98fef141ae24e3f06ab62588e049a2f",
+      "deployment": "test-agent",
+      "revision": "rev-71eb1ac532b720d0c2001f3f0a5ae12313b9f0b0a0580ba065874cd966e8d492"
+    },
+    {
+      "ref": "rev-71eb1ac532b720d0c2001f3f0a5ae12313b9f0b0a0580ba065874cd966e8d492",
+      "id": "92676edd-e175-42f0-8439-7d6c9d58276c",
+      "state": "succeeded",
+      "image": "sha256:0f4380d209483e51389e6bf6fadeaaa4650596b0949ea14eb95cedfe1d55b121",
+      "container": "4d424af5f0524999bb497cddcec9445a355cd71e755ba9ea7b0ce75b08542f96",
+      "network": "none",
+      "attempt": "61ce9c3a-902f-4f65-89a9-bb04a258bd0a",
+      "profile_digest": "8d6177d1341fe3298a2c5d49a2e1cdbec98fef141ae24e3f06ab62588e049a2f",
+      "deployment": "test-agent",
+      "revision": "rev-71eb1ac532b720d0c2001f3f0a5ae12313b9f0b0a0580ba065874cd966e8d492"
+    },
+    {
+      "ref": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0",
+      "id": "bb8d2208-4b76-4ab1-a37a-3a6c7b79c638",
+      "state": "succeeded",
+      "image": "sha256:1689faf0d46c23895866f64a79d005c0f5c614da392dad7e7eca5ee02d3004b1",
+      "container": "f2a56071ca82ccff56772c007ea38cce5c7f60ca5bbe39f0e51ff1bc18175abe",
+      "network": "none",
+      "attempt": "c5482e00-628f-4643-8d28-c86f84b36140",
+      "profile_digest": "54c28ea8479845041db22682dd2d7dec7707d69488a097e913112d8675fbb289",
+      "deployment": "test-agent",
+      "revision": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0"
+    },
+    {
+      "ref": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0",
+      "id": "18cb7cb8-3581-41f7-95a9-d297f3ab4870",
+      "state": "succeeded",
+      "image": "sha256:1689faf0d46c23895866f64a79d005c0f5c614da392dad7e7eca5ee02d3004b1",
+      "container": "b8239a0fc126fff23ab63b6dfdd1a060a46d5d37e78d1768a6e2c7aa7651abb1",
+      "network": "none",
+      "attempt": "83cd8b82-1caa-463d-80c5-2297766244c7",
+      "profile_digest": "54c28ea8479845041db22682dd2d7dec7707d69488a097e913112d8675fbb289",
+      "deployment": "test-agent",
+      "revision": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0"
+    }
+  ],
+  "evaluations": [
+    {
+      "evaluation": "eval-9cacdc99275ccbe7f586cb58bd7dd400bac45804d4b4ba1822f7bde5f848406f",
+      "revision": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0",
+      "suite": {
+        "id": "contract",
+        "version": 1,
+        "digest": "08db5d130de00d604ec93fc82961c5124ae60a40ed095d921e15fece4a28d80a"
+      },
+      "state": "passed",
+      "measurement": {
+        "case_id": "first",
+        "run_id": "488e7835-2dd5-4d8c-8d84-610f637cf5df",
+        "state": "passed",
+        "revision_ref": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0",
+        "attempt_id": "5ce00d2c-afc5-413b-bab2-17bb8512a041",
+        "session_id": "blue",
+        "artifact": {
+          "kind": "artifact",
+          "id": "3361a606-66d6-4f5e-8335-143ec8eda537",
+          "version": 1
+        },
+        "artifact_digest": "d25d276db795ee9bdd78fe12931c84b0847ab0d53e5379baa80c04a2fd0d516a",
+        "endpoint_digest": null,
+        "elapsed_seconds": 0.38800835609436035,
+        "schema_errors": [],
+        "max_seconds": 60,
+        "reason": null
+      },
+      "profile_digest": "54c28ea8479845041db22682dd2d7dec7707d69488a097e913112d8675fbb289"
+    },
+    {
+      "evaluation": "eval-5a0f80528cde435f16b0104a7b78b626d6b44c4dd36cb7fd402e1e101f2b065a",
+      "revision": "rev-71eb1ac532b720d0c2001f3f0a5ae12313b9f0b0a0580ba065874cd966e8d492",
+      "suite": {
+        "id": "contract",
+        "version": 1,
+        "digest": "08db5d130de00d604ec93fc82961c5124ae60a40ed095d921e15fece4a28d80a"
+      },
+      "state": "passed",
+      "measurement": {
+        "case_id": "first",
+        "run_id": "e01e06f8-6e3f-4737-b083-e1b663517feb",
+        "state": "passed",
+        "revision_ref": "rev-71eb1ac532b720d0c2001f3f0a5ae12313b9f0b0a0580ba065874cd966e8d492",
+        "attempt_id": "c0b631a0-b680-46ce-a759-8b9436c37f0e",
+        "session_id": "green",
+        "artifact": {
+          "kind": "artifact",
+          "id": "caf6fb81-a361-484a-a96f-61c4aee4d56d",
+          "version": 1
+        },
+        "artifact_digest": "58cef667c9d925ae8b0e40cce0f8ea38655b6b78d6c2273221b1281c4f6f4227",
+        "endpoint_digest": null,
+        "elapsed_seconds": 0.4179821014404297,
+        "schema_errors": [],
+        "max_seconds": 60,
+        "reason": null
+      },
+      "profile_digest": "8d6177d1341fe3298a2c5d49a2e1cdbec98fef141ae24e3f06ab62588e049a2f"
+    }
+  ],
+  "switches": [
+    {
+      "id": "test-agent",
+      "version": 3,
+      "state": "ready",
+      "active": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0",
+      "previous": null,
+      "rollback": false,
+      "evaluation": "eval-9cacdc99275ccbe7f586cb58bd7dd400bac45804d4b4ba1822f7bde5f848406f",
+      "actor": "operator:console",
+      "approved_by": "reviewer:independent",
+      "environment": {
+        "id": "test",
+        "version": 1,
+        "digest": "61e6ec30df8c420f611d7b4b5574aa7fb3ceaf97355ea3878e27c45a9312ef6b"
+      },
+      "rollout": "51defc8e-8228-4c98-b7a3-5539c1c93ed1",
+      "promotion": "promotion-c6ec6dd4b80014f76ea2d67b0f290bb8b2680068d6529f3c799bcb77cbcd8a60",
+      "approval": "approved",
+      "publish": "published",
+      "probe": "6951cc26-8d6d-4ddf-8350-aa9aa06431bc",
+      "task": {
+        "run": "a6b048fb-b424-4687-8fe5-be4c78dc78c8",
+        "output": {
+          "content_digest": "6a7694342519ff92ae132ff0998a258e22b96babb90992b8cfb435d1beb9882d",
+          "edition": "blue",
+          "evidence": [
+            "fixture:blue"
+          ],
+          "summary": "healthy"
+        }
+      }
+    },
+    {
+      "id": "test-agent",
+      "version": 6,
+      "state": "ready",
+      "active": "rev-71eb1ac532b720d0c2001f3f0a5ae12313b9f0b0a0580ba065874cd966e8d492",
+      "previous": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0",
+      "rollback": false,
+      "evaluation": "eval-5a0f80528cde435f16b0104a7b78b626d6b44c4dd36cb7fd402e1e101f2b065a",
+      "actor": "operator:console",
+      "approved_by": "reviewer:independent",
+      "environment": {
+        "id": "test",
+        "version": 1,
+        "digest": "61e6ec30df8c420f611d7b4b5574aa7fb3ceaf97355ea3878e27c45a9312ef6b"
+      },
+      "rollout": "944c1455-a15c-4790-a0a1-b29b002994dc",
+      "promotion": "promotion-cdcd2480da9b3bf63913f6b3d044a67b02373fee8abcbf0211242af6ee9847a0",
+      "approval": "approved",
+      "publish": "published",
+      "probe": "8ff44f11-8404-430a-aa04-993a3a1ff205",
+      "task": {
+        "run": "92676edd-e175-42f0-8439-7d6c9d58276c",
+        "output": {
+          "content_digest": "642805c6c82d73409d5c765324fdd70ecd7f84456cd642ea1519031c9bae07b0",
+          "edition": "green",
+          "evidence": [
+            "fixture:green"
+          ],
+          "summary": "healthy"
+        }
+      }
+    },
+    {
+      "id": "test-agent",
+      "version": 9,
+      "state": "ready",
+      "active": "rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0",
+      "previous": "rev-71eb1ac532b720d0c2001f3f0a5ae12313b9f0b0a0580ba065874cd966e8d492",
+      "rollback": true,
+      "evaluation": "eval-9cacdc99275ccbe7f586cb58bd7dd400bac45804d4b4ba1822f7bde5f848406f",
+      "actor": "operator:console",
+      "approved_by": "reviewer:independent",
+      "environment": {
+        "id": "test",
+        "version": 1,
+        "digest": "61e6ec30df8c420f611d7b4b5574aa7fb3ceaf97355ea3878e27c45a9312ef6b"
+      },
+      "rollout": "5b8ca5bb-b379-4676-bd84-f7803e439802",
+      "promotion": "promotion-9ee467cf9fec097b60b828666746b43d01a60a8447f55b5333e798a6582d2977",
+      "approval": "approved",
+      "publish": "published",
+      "probe": "bb8d2208-4b76-4ab1-a37a-3a6c7b79c638",
+      "task": {
+        "run": "18cb7cb8-3581-41f7-95a9-d297f3ab4870",
+        "output": {
+          "content_digest": "6a7694342519ff92ae132ff0998a258e22b96babb90992b8cfb435d1beb9882d",
+          "edition": "blue",
+          "evidence": [
+            "fixture:blue"
+          ],
+          "summary": "healthy"
+        }
+      }
+    }
+  ],
+  "browser": "158.0.8127.91",
+  "checks": [
+    "suite and environment created, stale suite edit denied, deployment bound, missing evaluation blocked, two Docker evaluations reconciled and compared",
+    "three independently approved promotions on test environment, first activation, change, rollback to original evaluation, deployment tracked",
+    "stale deployment write rejected (VERSION_CONFLICT), direct update denied (ENVIRONMENT_PROMOTION_REQUIRED)",
+    "distinct immutable images and eight Docker containers, deployment-bound UI tasks downloaded and verified blue, green, blue",
+    "operator credential rejected and cleared for promotion, run.read alone cannot use operator release controls"
+  ],
+  "writes": [
+    [
+      "PUT",
+      "technical/suites/contract",
+      200
+    ],
+    [
+      "PUT",
+      "technical/suites/contract",
+      409
+    ],
+    [
+      "PUT",
+      "technical/environments/test",
+      200
+    ],
+    [
+      "PUT",
+      "technical/bindings/test-agent",
+      200
+    ],
+    [
+      "POST",
+      "technical/evaluations",
+      202
+    ],
+    [
+      "POST",
+      "technical/promotions",
+      409
+    ],
+    [
+      "POST",
+      "technical/evaluations/eval-9cacdc99275ccbe7f586cb58bd7dd400bac45804d4b4ba1822f7bde5f848406f/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "technical/evaluations",
+      202
+    ],
+    [
+      "POST",
+      "technical/evaluations/eval-5a0f80528cde435f16b0104a7b78b626d6b44c4dd36cb7fd402e1e101f2b065a/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "technical/promotions",
+      202
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-c6ec6dd4b80014f76ea2d67b0f290bb8b2680068d6529f3c799bcb77cbcd8a60/approval",
+      409
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-c6ec6dd4b80014f76ea2d67b0f290bb8b2680068d6529f3c799bcb77cbcd8a60/approval",
+      200
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-c6ec6dd4b80014f76ea2d67b0f290bb8b2680068d6529f3c799bcb77cbcd8a60/publish",
+      202
+    ],
+    [
+      "POST",
+      "deployments/test-agent/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "runs",
+      202
+    ],
+    [
+      "POST",
+      "technical/promotions",
+      202
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-cdcd2480da9b3bf63913f6b3d044a67b02373fee8abcbf0211242af6ee9847a0/approval",
+      200
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-cdcd2480da9b3bf63913f6b3d044a67b02373fee8abcbf0211242af6ee9847a0/publish",
+      202
+    ],
+    [
+      "POST",
+      "deployments/test-agent/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "runs",
+      202
+    ],
+    [
+      "POST",
+      "technical/promotions",
+      202
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-9ee467cf9fec097b60b828666746b43d01a60a8447f55b5333e798a6582d2977/approval",
+      200
+    ],
+    [
+      "POST",
+      "technical/promotions/promotion-9ee467cf9fec097b60b828666746b43d01a60a8447f55b5333e798a6582d2977/publish",
+      202
+    ],
+    [
+      "POST",
+      "deployments/test-agent/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "runs",
+      202
+    ],
+    [
+      "POST",
+      "deployments",
+      409
+    ],
+    [
+      "POST",
+      "deployments",
+      409
+    ]
+  ],
+  "denials": [
+    [
+      "a",
+      "studio/releases",
+      401
+    ],
+    [
+      "a",
+      "technical/records/evaluation",
+      401
+    ],
+    [
+      "a",
+      "applications",
+      401
+    ],
+    [
+      "a",
+      "packages",
+      403
+    ],
+    [
+      "a",
+      "deployments",
+      403
+    ],
+    [
+      "a",
+      "revisions/rev-a2b4731f5976fb749944ee7809c6b54ee0a81067100af94874b4275fff5293a0/compatibility",
+      403
+    ]
+  ],
+  "errors": []
+}

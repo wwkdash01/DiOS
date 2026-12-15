@@ -1,0 +1,17 @@
+{
+  "base": "sha256:8c681970ed3eebda7b2270f3655431dbe608588a7c9eb6e29aaab997c47443a9",
+  "images": [
+    {
+      "id": "sha256:1689faf0d46c23895866f64a79d005c0f5c614da392dad7e7eca5ee02d3004b1",
+      "edition": "blue",
+      "content_digest": "6a7694342519ff92ae132ff0998a258e22b96babb90992b8cfb435d1beb9882d",
+      "layer": "sha256:076c0ed64d8c699a914ffb5764f2ce51fb6e0ba8b9c17419442ffb2513444d68"
+    },
+    {
+      "id": "sha256:0f4380d209483e51389e6bf6fadeaaa4650596b0949ea14eb95cedfe1d55b121",
+      "edition": "green",
+      "content_digest": "642805c6c82d73409d5c765324fdd70ecd7f84456cd642ea1519031c9bae07b0",
+      "layer": "sha256:1e303e84b9d4283b550724466c03a4ca6c3f1a79ecfc29017d09970789907844"
+    }
+  ]
+}
