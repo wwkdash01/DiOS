@@ -1,0 +1,347 @@
+{
+  "image": "sha256:33943fbf877d617210aff3d9e22150c3f828393b3edac1ebddb5e1898be6df3c",
+  "fixture_image": "sha256:99cac22eb195211970b984b833d1dfa510bd85ba094d1f372f9a4c8ba41176b6",
+  "desktop_relay": true,
+  "platform": "linux/arm64",
+  "docker_cpus": 12,
+  "docker_memory_bytes": 8319238144,
+  "model": {
+    "replicas": 1,
+    "slots": 2,
+    "delay_ms": 120,
+    "stream_first_ms": 60
+  },
+  "unknown": [
+    "real_model_queue",
+    "model_token_rate",
+    "remaining_capacity",
+    "production_slo"
+  ],
+  "cases": [
+    {
+      "scenario": "single",
+      "requests": 8,
+      "clients": 1,
+      "apps": 1,
+      "agents": 1,
+      "offered_rps": null,
+      "elapsed_seconds": 1.727,
+      "completed_per_second": 4.632,
+      "peak_inflight": 1,
+      "errors": {},
+      "rejection_rate": 0.0,
+      "error_rate": 0.0,
+      "observed_traces": 8,
+      "model_requests": 8,
+      "model_max_active": 1,
+      "p95_ms": {
+        "arrival_lag": null,
+        "model_fixture_queue": 0.004,
+        "client_first_text": 162.983,
+        "client_total": 240.823,
+        "gateway": 18.295,
+        "instance_wait": 0.424,
+        "instance_ready": 68.491,
+        "first_text": 86.092,
+        "mcp": null
+      },
+      "resources": {
+        "service_1": {
+          "cpu_seconds": 0.0975,
+          "memory_end_bytes": 94216192
+        },
+        "model": {
+          "cpu_seconds": 0.0194,
+          "memory_end_bytes": 23212032
+        }
+      },
+      "task": null
+    },
+    {
+      "scenario": "four",
+      "requests": 12,
+      "clients": 4,
+      "apps": 1,
+      "agents": 1,
+      "offered_rps": null,
+      "elapsed_seconds": 0.869,
+      "completed_per_second": 13.81,
+      "peak_inflight": 4,
+      "errors": {},
+      "rejection_rate": 0.0,
+      "error_rate": 0.0,
+      "observed_traces": 12,
+      "model_requests": 12,
+      "model_max_active": 2,
+      "p95_ms": {
+        "arrival_lag": null,
+        "model_fixture_queue": 38.109,
+        "client_first_text": 288.821,
+        "client_total": 353.256,
+        "gateway": 159.183,
+        "instance_wait": 100.808,
+        "instance_ready": 32.834,
+        "first_text": 108.878,
+        "mcp": null
+      },
+      "resources": {
+        "service_1": {
+          "cpu_seconds": 0.068,
+          "memory_end_bytes": 94126080
+        },
+        "model": {
+          "cpu_seconds": 0.008,
+          "memory_end_bytes": 23474176
+        }
+      },
+      "task": null
+    },
+    {
+      "scenario": "twelve",
+      "requests": 24,
+      "clients": 12,
+      "apps": 1,
+      "agents": 1,
+      "offered_rps": null,
+      "elapsed_seconds": 1.609,
+      "completed_per_second": 14.919,
+      "peak_inflight": 12,
+      "errors": {},
+      "rejection_rate": 0.0,
+      "error_rate": 0.0,
+      "observed_traces": 24,
+      "model_requests": 24,
+      "model_max_active": 2,
+      "p95_ms": {
+        "arrival_lag": null,
+        "model_fixture_queue": 349.568,
+        "client_first_text": 1024.025,
+        "client_total": 1088.608,
+        "gateway": 417.355,
+        "instance_wait": 504.953,
+        "instance_ready": 38.333,
+        "first_text": 418.666,
+        "mcp": null
+      },
+      "resources": {
+        "service_1": {
+          "cpu_seconds": 0.1804,
+          "memory_end_bytes": 95428608
+        },
+        "model": {
+          "cpu_seconds": 0.022,
+          "memory_end_bytes": 23851008
+        }
+      },
+      "task": null
+    },
+    {
+      "scenario": "two_apps",
+      "requests": 24,
+      "clients": 12,
+      "apps": 2,
+      "agents": 1,
+      "offered_rps": null,
+      "elapsed_seconds": 1.655,
+      "completed_per_second": 14.499,
+      "peak_inflight": 12,
+      "errors": {},
+      "rejection_rate": 0.0,
+      "error_rate": 0.0,
+      "observed_traces": 24,
+      "model_requests": 24,
+      "model_max_active": 2,
+      "p95_ms": {
+        "arrival_lag": null,
+        "model_fixture_queue": 281.077,
+        "client_first_text": 927.279,
+        "client_total": 998.488,
+        "gateway": 367.191,
+        "instance_wait": 454.001,
+        "instance_ready": 49.825,
+        "first_text": 349.593,
+        "mcp": null
+      },
+      "resources": {
+        "service_1": {
+          "cpu_seconds": 0.1634,
+          "memory_end_bytes": 95461376
+        },
+        "model": {
+          "cpu_seconds": 0.0203,
+          "memory_end_bytes": 24133632
+        }
+      },
+      "task": null
+    },
+    {
+      "scenario": "two_agents",
+      "requests": 24,
+      "clients": 12,
+      "apps": 1,
+      "agents": 2,
+      "offered_rps": null,
+      "elapsed_seconds": 1.624,
+      "completed_per_second": 14.774,
+      "peak_inflight": 12,
+      "errors": {},
+      "rejection_rate": 0.0,
+      "error_rate": 0.0,
+      "observed_traces": 24,
+      "model_requests": 24,
+      "model_max_active": 2,
+      "p95_ms": {
+        "arrival_lag": null,
+        "model_fixture_queue": 419.909,
+        "client_first_text": 1260.342,
+        "client_total": 1325.984,
+        "gateway": 410.503,
+        "instance_wait": 307.244,
+        "instance_ready": 79.225,
+        "first_text": 490.788,
+        "mcp": null
+      },
+      "resources": {
+        "service_1": {
+          "cpu_seconds": 0.0929,
+          "memory_end_bytes": 94986240
+        },
+        "service_2": {
+          "cpu_seconds": 0.0985,
+          "memory_end_bytes": 94244864
+        },
+        "model": {
+          "cpu_seconds": 0.0218,
+          "memory_end_bytes": 23670784
+        }
+      },
+      "task": null
+    },
+    {
+      "scenario": "mixed",
+      "requests": 48,
+      "clients": 4,
+      "apps": 1,
+      "agents": 1,
+      "offered_rps": null,
+      "elapsed_seconds": 3.42,
+      "completed_per_second": 14.035,
+      "peak_inflight": 4,
+      "errors": {},
+      "rejection_rate": 0.0,
+      "error_rate": 0.0,
+      "observed_traces": 48,
+      "model_requests": 49,
+      "model_max_active": 2,
+      "p95_ms": {
+        "arrival_lag": null,
+        "model_fixture_queue": 54.469,
+        "client_first_text": 334.546,
+        "client_total": 402.223,
+        "gateway": 74.165,
+        "instance_wait": 152.451,
+        "instance_ready": 65.619,
+        "first_text": 129.198,
+        "mcp": null
+      },
+      "resources": {
+        "service_1": {
+          "cpu_seconds": 0.3558,
+          "memory_end_bytes": 94875648
+        },
+        "model": {
+          "cpu_seconds": 0.0407,
+          "memory_end_bytes": 23646208
+        }
+      },
+      "task": {
+        "succeeded": true,
+        "total_ms": 1401.308,
+        "exit": 0,
+        "within_window": true,
+        "nonstream_calls": 1
+      }
+    },
+    {
+      "scenario": "open_low",
+      "requests": 8,
+      "clients": null,
+      "apps": 1,
+      "agents": 1,
+      "offered_rps": 4,
+      "elapsed_seconds": 1.98,
+      "completed_per_second": 4.041,
+      "peak_inflight": 2,
+      "errors": {},
+      "rejection_rate": 0.0,
+      "error_rate": 0.0,
+      "observed_traces": 8,
+      "model_requests": 8,
+      "model_max_active": 1,
+      "p95_ms": {
+        "arrival_lag": 2.126,
+        "model_fixture_queue": 0.004,
+        "client_first_text": 173.913,
+        "client_total": 254.453,
+        "gateway": 12.977,
+        "instance_wait": 0.405,
+        "instance_ready": 73.96,
+        "first_text": 85.291,
+        "mcp": null
+      },
+      "resources": {
+        "service_1": {
+          "cpu_seconds": 0.1099,
+          "memory_end_bytes": 94654464
+        },
+        "model": {
+          "cpu_seconds": 0.0187,
+          "memory_end_bytes": 23650304
+        }
+      },
+      "task": null
+    },
+    {
+      "scenario": "open_high",
+      "requests": 36,
+      "clients": null,
+      "apps": 1,
+      "agents": 1,
+      "offered_rps": 18,
+      "elapsed_seconds": 2.351,
+      "completed_per_second": 15.31,
+      "peak_inflight": 7,
+      "errors": {},
+      "rejection_rate": 0.0,
+      "error_rate": 0.0,
+      "observed_traces": 36,
+      "model_requests": 36,
+      "model_max_active": 2,
+      "p95_ms": {
+        "arrival_lag": 2.052,
+        "model_fixture_queue": 229.936,
+        "client_first_text": 329.976,
+        "client_total": 397.242,
+        "gateway": 6.763,
+        "instance_wait": 0.217,
+        "instance_ready": 42.174,
+        "first_text": 298.908,
+        "mcp": null
+      },
+      "resources": {
+        "service_1": {
+          "cpu_seconds": 0.2172,
+          "memory_end_bytes": 94945280
+        },
+        "model": {
+          "cpu_seconds": 0.022,
+          "memory_end_bytes": 23388160
+        }
+      },
+      "task": null
+    }
+  ],
+  "started_at": 1797308593.657253,
+  "finished_at": 1797308609.863702,
+  "complete": true
+}
