@@ -1,0 +1,26 @@
+{
+  "old_deployment": {
+    "revision": "rev-a02ddc909c00f08529e6286b1ecf3d272f2ac543bdddf7eade6399cccbc8c4f9",
+    "image": "sha256:b1424c35b0e071aa46d4009372f7c5127a5371a1e3881998387e1a2d26bdbc07",
+    "probe_run": "59b1ac81-8efa-4d26-861d-a0585492a187",
+    "state": "ready"
+  },
+  "precheck": "IMAGE_ADMISSION_REQUIRED",
+  "report_digest": "98659654279ab783a5eb234b7c9c520d3031e80b9a39fc8dcdc3e09f2ef06671",
+  "observations": 16,
+  "response_projection": {
+    "visible": {
+      "state": "passed",
+      "image": "sha256:78b9f40e3df6eae7f4695cf6e31d41f768b69e7f7db1527c1b6649870f3994b5",
+      "revision_ref": "rev-b2b40a9337031ef69503dc7b788028e4cb1ece2e66ff1391f3e6a1715bf2a9b9",
+      "profile_digest": "51accb9b812b6543574bb7119cd8c787f587259da40601236ef18a0eae40139e",
+      "version": 3,
+      "activation": "separate_approval_required",
+      "deployment_observation": {
+        "reason": "DIFFERENT_ACTIVE_REVISION",
+        "state": "ready"
+      }
+    },
+    "hidden_item_count": 0
+  }
+}
