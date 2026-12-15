@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import APIRouter
 
 from app.db.database import init_db
-from app.api.os import agent_targets
+from app.api.os import agent_targets, platform_access
 from app.api.os import models, agents, events, subscriptions, connectors, mcp_servers, skills, mcp_registry, a2a, runtime_tasks
 from app.api.apps import chat as chat_app
 from app.api import service_runs
@@ -49,6 +49,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="DiOS", description="DiFlow Intelligent Operation System", lifespan=lifespan)
 
 install_gateway(app)
+platform_access.install(app)
 app.add_middleware(AccessTokenMiddleware)
 app.add_middleware(
     CORSMiddleware,

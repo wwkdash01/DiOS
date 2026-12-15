@@ -1,0 +1,12 @@
+.platform-access { max-width: 800px; margin: auto; padding: 20px; overflow-wrap: anywhere; }
+.platform-access nav { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 24px; }
+.platform-access strong { font-size: 21px; }
+.platform-access a { color: var(--text-secondary); text-decoration: none; }
+.platform-access a:hover, .platform-access a[aria-current] { color: var(--color-primary); text-decoration: underline; }
+.platform-access section, .platform-access > a { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 12px 0; padding: 20px; }
+.platform-access h2 { font-size: 18px; }
+.platform-access p { color: var(--text-secondary); margin: 12px 0; }
+.platform-access label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; }
+.platform-access input[readonly] { width: 72%; font-family: monospace; }
+.platform-access button { margin: 10px 10px 0 0; }
+.platform-access .intent { background: var(--accent-surface); padding: 12px; border-radius: var(--radius); }
