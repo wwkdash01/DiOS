@@ -1,0 +1,397 @@
+{
+  "result": "PASS",
+  "python": "3.12.16",
+  "channel_source_sha256": "3ab924cec08b0eece8d4f0ae1397b7024018bef2e3025cb7dc956f9b5fc50ff6",
+  "packages": {
+    "dios-sdk": "0.1.23",
+    "dios-workforce-registry": "0.7.11"
+  },
+  "image": "sha256:1916a85d47271e77db41c9367cc15d9b8bb37bfe58bf3516c3a01e05c22100ee",
+  "architecture": "amd64",
+  "profile_digest": "ba1386cff972ea7e844bf59afc06bd3fb21888d3ef39e5cbfda5d56a6eda02e8",
+  "employee": "employee-b975733e6ca40ea4b27fcebb2e2dbc0e",
+  "principal": "subject:a",
+  "operator": "reviewer",
+  "trial": {
+    "run": "4e11ac80-c859-4274-9d54-e36e2b22b77b",
+    "state": "succeeded",
+    "attempt": "7d34662e-24e0-47b4-931f-e7c8e8b83979",
+    "session": "1d06f71e-7014-44f1-a10d-2146e534777a",
+    "process_id": 67861,
+    "authorization_digest": "3230ae477d7673785125bd61ab79b71a000d48b4aafd331707a020fe6ef2d566",
+    "self_approval_http": 404,
+    "tool": {
+      "id": "fcf99632-d785-4ae6-ad48-37fe76667015",
+      "state": "succeeded",
+      "tool_id": "tool-a",
+      "approval_state": "consumed",
+      "approver": "subject:c",
+      "arguments": {
+        "query": "sample-1"
+      },
+      "arguments_digest": "d1ca15de82e7697a162f6d7d0e2e8f329fd4126a82d65a498d947d20cc58ca34",
+      "receipt_available": true,
+      "result_object_ref": {
+        "kind": "artifact",
+        "id": "9c3afa59-dc8d-4222-b2c3-7b04abb761e4",
+        "version": 1
+      }
+    },
+    "exit_code": 0,
+    "frames": [
+      {
+        "session_id": "1d06f71e-7014-44f1-a10d-2146e534777a",
+        "type": "session"
+      },
+      {
+        "text": "Checked sample-1.",
+        "type": "output"
+      },
+      {
+        "kind": "acp_prompt",
+        "quality": "reported",
+        "sequence": 1,
+        "session_id": "1d06f71e-7014-44f1-a10d-2146e534777a",
+        "type": "usage",
+        "values": {
+          "inputTokens": 21,
+          "outputTokens": 9,
+          "totalTokens": 30
+        }
+      },
+      {
+        "result": {
+          "evidence": [
+            "tool-a:sha256:9fe847b46bc5423db88111f6bc47dbc7a707d0f51b049292e519794eed8425a3"
+          ],
+          "summary": "Checked sample-1."
+        },
+        "session_id": "1d06f71e-7014-44f1-a10d-2146e534777a",
+        "type": "result"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": "59a0b098-6b1f-4004-8407-3ca480a0b703",
+        "kind": "result",
+        "digest": "4cede4244e61e500e2ccceb4e853ab1d6574b066b22ba5cb20231e85b332e256",
+        "size": 125
+      },
+      {
+        "id": "4bb28cc3-bbc7-4523-bc31-6556811c67d2",
+        "kind": "stdout",
+        "digest": "711330e9799394e372b90b9bf4148b032ddeacb0e3d2eaa2ac5530788923b339",
+        "size": 506
+      },
+      {
+        "id": "9c3afa59-dc8d-4222-b2c3-7b04abb761e4",
+        "kind": "raw",
+        "digest": "ce75fa316ccc137fd3712dc4f5dc40fac1f1ac405393d3fe9cc0523ff5acd55c",
+        "size": 67
+      },
+      {
+        "id": "9ead86b9-b070-46ec-933e-140aab84cb1c",
+        "kind": "raw",
+        "digest": "6bc11b4e0cb6d37144868c01fae1823a883d7f1f2c241654df65e9ca9dc5fe1d",
+        "size": 2048
+      }
+    ],
+    "receipt_digest": "6bc11b4e0cb6d37144868c01fae1823a883d7f1f2c241654df65e9ca9dc5fe1d",
+    "tool_output_digest": "ce75fa316ccc137fd3712dc4f5dc40fac1f1ac405393d3fe9cc0523ff5acd55c",
+    "result": {
+      "evidence": [
+        "tool-a:sha256:9fe847b46bc5423db88111f6bc47dbc7a707d0f51b049292e519794eed8425a3"
+      ],
+      "summary": "Checked sample-1."
+    }
+  },
+  "publication": "active",
+  "manual": {
+    "work_id": "work-dbe644c217457c05f0613faf2956849e",
+    "rounds": [
+      {
+        "run": "30acb103-b13b-41c2-acc0-885e9c787509",
+        "state": "succeeded",
+        "attempt": "8a1432d1-42b8-4663-9613-b5eee0ef7083",
+        "session": "8c327980-49af-4a81-9b63-89372a77b2ff",
+        "process_id": 69870,
+        "authorization_digest": "a3909e8f4fd4dbd424423ecbbb83bd73fe5564db0fd628d34f5764a67a2ff9a5",
+        "self_approval_http": 404,
+        "tool": {
+          "id": "ae6adc2b-7bec-4eb3-983a-d71894a0d6cb",
+          "state": "succeeded",
+          "tool_id": "tool-a",
+          "approval_state": "consumed",
+          "approver": "subject:c",
+          "arguments": {
+            "query": "sample-1"
+          },
+          "arguments_digest": "d1ca15de82e7697a162f6d7d0e2e8f329fd4126a82d65a498d947d20cc58ca34",
+          "receipt_available": true,
+          "result_object_ref": {
+            "kind": "artifact",
+            "id": "1471db64-7309-47ba-8ea1-12b0dc713f5d",
+            "version": 1
+          }
+        },
+        "exit_code": 0,
+        "frames": [
+          {
+            "session_id": "8c327980-49af-4a81-9b63-89372a77b2ff",
+            "type": "session"
+          },
+          {
+            "text": "Checked sample-1.",
+            "type": "output"
+          },
+          {
+            "kind": "acp_prompt",
+            "quality": "reported",
+            "sequence": 1,
+            "session_id": "8c327980-49af-4a81-9b63-89372a77b2ff",
+            "type": "usage",
+            "values": {
+              "inputTokens": 21,
+              "outputTokens": 9,
+              "totalTokens": 30
+            }
+          },
+          {
+            "result": {
+              "evidence": [
+                "tool-a:sha256:9fe847b46bc5423db88111f6bc47dbc7a707d0f51b049292e519794eed8425a3"
+              ],
+              "summary": "Checked sample-1."
+            },
+            "session_id": "8c327980-49af-4a81-9b63-89372a77b2ff",
+            "type": "result"
+          }
+        ],
+        "wrong_session_http": 409,
+        "wrong_arguments_http": 409,
+        "artifacts": [
+          {
+            "id": "cf8c62f9-a482-4976-ab23-c40205d75e0c",
+            "kind": "result",
+            "digest": "4cede4244e61e500e2ccceb4e853ab1d6574b066b22ba5cb20231e85b332e256",
+            "size": 125
+          },
+          {
+            "id": "5f5ce691-2f87-4df1-ba35-04b64fd4fae4",
+            "kind": "stdout",
+            "digest": "904dd5d3218b33606e2bdd43a33eef8e4ed3ac59e13fbbcd91fb98d15a235a9c",
+            "size": 506
+          },
+          {
+            "id": "1471db64-7309-47ba-8ea1-12b0dc713f5d",
+            "kind": "raw",
+            "digest": "ce75fa316ccc137fd3712dc4f5dc40fac1f1ac405393d3fe9cc0523ff5acd55c",
+            "size": 67
+          },
+          {
+            "id": "3ad6ed69-f116-47e6-b67a-6c0b2eb94c23",
+            "kind": "raw",
+            "digest": "cca853d48508c49de31921d7df568cb3f2c475a44af81786bc5e5b4ecabcacde",
+            "size": 2048
+          }
+        ],
+        "receipt_digest": "cca853d48508c49de31921d7df568cb3f2c475a44af81786bc5e5b4ecabcacde",
+        "tool_output_digest": "ce75fa316ccc137fd3712dc4f5dc40fac1f1ac405393d3fe9cc0523ff5acd55c",
+        "result": {
+          "evidence": [
+            "tool-a:sha256:9fe847b46bc5423db88111f6bc47dbc7a707d0f51b049292e519794eed8425a3"
+          ],
+          "summary": "Checked sample-1."
+        },
+        "number": 1,
+        "decision": {
+          "actor": "reviewer",
+          "decision": "reject",
+          "mode": "manual",
+          "note": "Add source"
+        },
+        "work_state": "needs_revision"
+      },
+      {
+        "run": "5242f3b5-7f93-4253-9272-e7fac7d54492",
+        "state": "succeeded",
+        "attempt": "d6ef521c-8ad7-4d54-93bb-010b42944529",
+        "session": "3fb71ee9-2330-41f0-9059-198108dedfd4",
+        "process_id": 72616,
+        "authorization_digest": "310bef44947bdbbc16f4e44bb6a735add3a0a8324c7c4ecee562dd5f6a48a3f8",
+        "self_approval_http": 404,
+        "tool": {
+          "id": "d720664d-2f92-4afe-a1c7-db3ad4490ad0",
+          "state": "succeeded",
+          "tool_id": "tool-a",
+          "approval_state": "consumed",
+          "approver": "subject:c",
+          "arguments": {
+            "query": "source-1"
+          },
+          "arguments_digest": "425d99001572b1df253e51fd822bdc860ede3753c9eae9b338e290a1a5fb7ea8",
+          "receipt_available": true,
+          "result_object_ref": {
+            "kind": "artifact",
+            "id": "4aae46a5-1238-45b8-8ff6-5e0d74a37cc3",
+            "version": 1
+          }
+        },
+        "exit_code": 0,
+        "frames": [
+          {
+            "session_id": "3fb71ee9-2330-41f0-9059-198108dedfd4",
+            "type": "session"
+          },
+          {
+            "text": "Checked sample-1. Source: source-1.",
+            "type": "output"
+          },
+          {
+            "kind": "acp_prompt",
+            "quality": "reported",
+            "sequence": 1,
+            "session_id": "3fb71ee9-2330-41f0-9059-198108dedfd4",
+            "type": "usage",
+            "values": {
+              "inputTokens": 21,
+              "outputTokens": 9,
+              "totalTokens": 30
+            }
+          },
+          {
+            "result": {
+              "evidence": [
+                "tool-a:sha256:3b76b9410fdccd01a3930c56fad0d2af20aa973dd269ae14b76fb9dff6faf84b"
+              ],
+              "summary": "Checked sample-1. Source: source-1."
+            },
+            "session_id": "3fb71ee9-2330-41f0-9059-198108dedfd4",
+            "type": "result"
+          }
+        ],
+        "wrong_session_http": 409,
+        "wrong_arguments_http": 409,
+        "artifacts": [
+          {
+            "id": "eddb05b7-328c-4b97-8bee-c7c02ab8e3c7",
+            "kind": "result",
+            "digest": "52527c20d5c3e2ab31af3ccb1653ca2c1b3e83a3ea671cf7ac780699dee2f3fb",
+            "size": 143
+          },
+          {
+            "id": "3f485211-d13f-4344-bbda-9241993f7d52",
+            "kind": "stdout",
+            "digest": "4b0fc3c264eabd92cb901ef822f5de87efb084aaff4257cf15fe4ae240d6f9d4",
+            "size": 542
+          },
+          {
+            "id": "3b7bb3fc-2480-47ac-9203-ef23eb9577bd",
+            "kind": "raw",
+            "digest": "7ded6456c7532f77c06c053bbed0f75b83a0a252ef83fe0d4378ac70dc348431",
+            "size": 2048
+          },
+          {
+            "id": "4aae46a5-1238-45b8-8ff6-5e0d74a37cc3",
+            "kind": "raw",
+            "digest": "4af777301f3ec15be06bda6f66e0abf5539162766983eb54a7da9b9e439ca9f1",
+            "size": 67
+          }
+        ],
+        "receipt_digest": "7ded6456c7532f77c06c053bbed0f75b83a0a252ef83fe0d4378ac70dc348431",
+        "tool_output_digest": "4af777301f3ec15be06bda6f66e0abf5539162766983eb54a7da9b9e439ca9f1",
+        "result": {
+          "evidence": [
+            "tool-a:sha256:3b76b9410fdccd01a3930c56fad0d2af20aa973dd269ae14b76fb9dff6faf84b"
+          ],
+          "summary": "Checked sample-1. Source: source-1."
+        },
+        "number": 2,
+        "decision": {
+          "actor": "reviewer",
+          "decision": "accept",
+          "mode": "manual",
+          "note": "Source checked"
+        },
+        "work_state": "confirmed"
+      }
+    ],
+    "reader_dispatch_http": 403
+  },
+  "deny": {
+    "work_id": "work-af187ddf96851fbd1145671f6a8179ed",
+    "rounds": [
+      {
+        "run": "56d9f9b0-fd6f-4b3d-baf8-e434944e4bc6",
+        "state": "failed",
+        "attempt": "6f266acc-1f11-415c-863c-6783c9d7dec4",
+        "session": "f66ea8ea-f7fa-442d-bf9d-2612c4e887ab",
+        "process_id": 74638,
+        "authorization_digest": "fe49efefcfd15400a95d593e9cf2ee4d5583f42114adab4e2680a634890a5ede",
+        "self_approval_http": 404,
+        "tool": {
+          "id": "e16fe42b-c5a6-4acb-92cb-09fe4356e058",
+          "state": "denied",
+          "tool_id": "tool-a",
+          "approval_state": "denied",
+          "approver": "subject:c",
+          "arguments": {
+            "query": "sample-1"
+          },
+          "arguments_digest": "d1ca15de82e7697a162f6d7d0e2e8f329fd4126a82d65a498d947d20cc58ca34",
+          "receipt_available": false,
+          "result_object_ref": null
+        },
+        "exit_code": 143,
+        "frames": [
+          {
+            "session_id": "f66ea8ea-f7fa-442d-bf9d-2612c4e887ab",
+            "type": "session"
+          },
+          {
+            "kind": "acp_prompt",
+            "quality": "reported",
+            "sequence": 1,
+            "session_id": "f66ea8ea-f7fa-442d-bf9d-2612c4e887ab",
+            "type": "usage",
+            "values": {
+              "inputTokens": 14,
+              "outputTokens": 6,
+              "totalTokens": 20
+            }
+          },
+          {
+            "code": "AGENT_EXECUTION_REJECTED",
+            "type": "error"
+          }
+        ],
+        "wrong_session_http": 409,
+        "wrong_arguments_http": 409,
+        "artifacts": [
+          {
+            "id": "2908bc00-006a-457a-af2b-23884014516f",
+            "kind": "stdout",
+            "digest": "ce30c8b9354d6dea8d0e225aa7224d5ddf8d4b256df6271a11be8c62478b6b3e",
+            "size": 307
+          }
+        ],
+        "failure": "AGENT_EXECUTION_REJECTED",
+        "number": 1,
+        "decision": null,
+        "work_state": "execution_failed"
+      }
+    ],
+    "reader_dispatch_http": 403
+  },
+  "mcp_calls": [
+    {
+      "query": "sample-1"
+    },
+    {
+      "query": "sample-1"
+    },
+    {
+      "query": "source-1"
+    }
+  ]
+}
