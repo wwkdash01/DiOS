@@ -189,6 +189,24 @@ async function response(path: string, init?: RequestInit) {
   return result;
 }
 async function request<T>(path: string, init?: RequestInit): Promise<T> { return (await response(path, init)).json(); }
+export interface CronOccurrence {
+  id: string; first_due: string; last_due: string; state: string; trigger_count: number | null;
+  attempts: number; error: string | null; next_retry_at: string | null;
+  resolution: {entries?: {action: string; reason: string; at: string}[]} | null;
+}
+export interface SubscriptionSchedule {
+  subscription_id: string; revision: string; enabled: boolean; next_due: string | null; error: string | null;
+  active: CronOccurrence | null; buffered: CronOccurrence | null;
+}
+export const cronApi = {
+  list: (signal: AbortSignal) => request<SubscriptionSchedule[]>("/schedules", {signal}),
+  history: (id: string, before: string, signal: AbortSignal) =>
+    request<{items: CronOccurrence[]; next_cursor: string | null}>(`/schedules/${encodeURIComponent(id)}/occurrences?limit=20&before=${encodeURIComponent(before)}`, {signal}),
+  resolve: (id: string, action: "retry" | "discard", reason: string, key: string) =>
+    request<CronOccurrence>(`/schedules/occurrences/${encodeURIComponent(id)}/resolve`, {
+      method: "POST", body: JSON.stringify({action, reason, actor: "console-operator", idempotency_key: key}),
+    }),
+};
 export interface ScheduledOccurrence {
   id: string; state: string; first_due: number; last_due: number; trigger_count: number | null;
   run_id: string | null; error: string; retry_at: number | null; failures: number;
@@ -282,8 +300,15 @@ export interface ToolInvocation {
   expires_at: number; updated_at: number; expired: boolean; dispatch_overdue: boolean;
   reason: string | null; result_key: string | null; receipt_available?: boolean;
 }
-const toolPath = (run: string, id: string) => `${path(run)}/tools/${encodeURIComponent(id)}`;
+const toolPath = (run: string, id: string) => `${path(run)}/tools/${resourceSegment(id)}`;
+export interface ToolDetail extends ToolInvocation {
+  result_object_ref?: ObjectReference | null;
+  evidence: {stage: string; created_at: number; decision: {decision: string; reason_codes: string[]}}[];
+}
 export const toolApi = {
+  detail: (run: string, id: string) => request<ToolDetail>(toolPath(run, id)),
+  create: (run: string, data: {attempt_id: string; session_id: string; tool_id: string; arguments: Record<string, unknown>; idempotency_key: string}) =>
+    request<ToolInvocation>(`${path(run)}/tools`, {method: "POST", body: JSON.stringify(data)}),
   list: (run: string, signal?: AbortSignal) => request<{ items: ToolInvocation[]; at_limit: boolean; migration_required?: boolean }>(`${path(run)}/tools`, { signal }),
   approve: (run: string, item: ToolInvocation, decision: "approved" | "denied", token: string, reason: string) =>
     request<ToolInvocation>(`${toolPath(run, item.id)}/approval`, { method: "POST", headers: { "X-DiOS-Approver-Token": token },

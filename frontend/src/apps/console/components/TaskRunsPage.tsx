@@ -19,6 +19,7 @@ import RuntimeOverviewPanel from "./RuntimeOverviewPanel";
 import ToolActions from "./ToolActions";
 import DelegationEvidence from "./DelegationEvidence";
 import SourceRevocation from "./SourceRevocation";
+import SubscriptionSchedules from "./SubscriptionSchedules";
 import RunSchedulesPanel from "./RunSchedulesPanel";
 
 const LABELS: Record<string, string> = {
@@ -36,6 +37,7 @@ const ERRORS: Record<string, string> = {
   DYNAMIC_INPUT_NOT_ALLOWED: "此执行配置只接受已登记的输入。",
   RUNTIME_CONSOLE_DISABLED: "任务入口尚未启用。管理员完成运行环境配置后即可使用。",
   RUNTIME_OPERATOR_TOKEN_REQUIRED: "任务入口需要配置操作员访问令牌。",
+  INVALID_CRON_EXPRESSION: "请填写有效的五字段 UTC Cron 表达式。",
   RUNTIME_CONFIGURATION_REQUIRED: "运行数据库、执行配置或成果目录尚未配置。",
   RUNTIME_UNAVAILABLE: "运行服务暂不可用，请稍后刷新。",
   PROFILE_NOT_AVAILABLE: "所选 Agent 配置已停用，请刷新配置列表。",
@@ -297,7 +299,7 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
       {operatorMode && <SchedulerHealthPanel />}
       {operatorMode && <CapacityPanel />}
       {operatorMode && !selectedId && <DeploymentsPanel />}
-      {operatorMode && !selectedId && <RunSchedulesPanel refresh={refresh} />}
+      {operatorMode && !selectedId && <><RunSchedulesPanel refresh={refresh} /><SubscriptionSchedules /></>}
       {!selectedId && <div className="tr-card tr-welcome"><span className="tr-symbol">↗</span><h3>{translateUI("从一件具体工作开始")}</h3>
         <p>{translateUI("在左侧发起任务，或选择已有任务查看执行过程与成果。")}</p><div className="tr-steps"><span>{translateUI("① 发起任务")}</span><span>{translateUI("② 跟踪执行")}</span><span>{translateUI("③ 查看成果")}</span></div></div>}
       {detailError && <p className="tr-error" role="alert">{translateUI(detailError)}{translateUI("当前保留的是上次取得的信息。")}</p>}
@@ -395,7 +397,7 @@ export default function TaskRunsPage({ runId }: { runId: string }) {
             {can("run.revoke") && !terminal(detail.state) && detail.authorization.state === "active" && <div className="tr-actions"><button disabled={busy || !!detailError} onClick={() => void revoke()}>{translateUI("撤销工作授权")}</button></div>}
           </> : <p className="tr-muted">{translateUI("此任务沿用受信操作员配置。企业工作授权需使用已配置 E2AG 的执行入口。")}</p>}
         </section>
-        {can("tool.read") && <ToolActions key={detail.id} runId={detail.id} canApprove={can("tool.approve")} operator={operatorMode} active={!terminal(detail.state) && detail.authorization.state === "active" && !detail.cancel_requested} />}
+        {can("tool.read") && <ToolActions key={detail.id} runId={detail.id} attempt={active} canApprove={!!detail.access?.includes("tool.approve")} operator={operatorMode} active={!detailError && !terminal(detail.state) && detail.authorization.state === "active" && !detail.cancel_requested} />}
         <section className="tr-card"><div className="tr-section-title"><h3>{translateUI("最近输出")}</h3><span className="tr-muted">{translateUI("保留最近片段")}</span></div>
           <pre className="tr-output">{active?.output_excerpt || "等待 Agent 的有效输出。"}</pre></section>
         <section className="tr-card"><div className="tr-section-title"><h3>{translateUI("成果与附件")}</h3>{detail.state === "succeeded" && <span className="tr-badge">{translateUI("待人工复核")}</span>}</div>
