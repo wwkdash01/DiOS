@@ -186,6 +186,7 @@ class Database:
         from .lifecycle_schema import migrate as migrate_lifecycle
         from .work_auth_schema import migrate as migrate_work_auth
         from .tool_schema import migrate as migrate_tools
+        from .external_input_schema import migrate as migrate_inputs
         from .credential_schema import migrate as migrate_credentials
         from .remote_schema import migrate as migrate_remote
         from .fault_schema import migrate as migrate_faults
@@ -233,6 +234,7 @@ class Database:
                 lifecycle_changed = await migrate_lifecycle(c)
                 auth_changed = await migrate_work_auth(c)
                 tools_changed = await migrate_tools(c)
+                inputs_changed = await migrate_inputs(c)
                 credentials_changed = await migrate_credentials(c)
                 remote_changed = await migrate_remote(c)
                 fault_changed = await migrate_faults(c)
@@ -265,7 +267,7 @@ class Database:
                 principal_admin_changed = await migrate_principal_admin(c)
                 technical_release_changed = await migrate_technical_release(c)
                 return {'version': SCHEMA_VERSION, 'history_version': 1, 'history_archive_version': 1, 'lifecycle_version': 1,
-                        'work_authorization_version': 1, 'tool_version': 1, 'credential_version': 1, 'remote_version': 1, 'fault_version': 1, 'identity_check_version': 1, 'logout_version': 1, 'delegation_version': 1, 'delegation_identity_version': 1, 'delegation_check_version': 1, 'schedule_version': 1, 'child_version': 1, 'child_handoff_version': 1, 'capacity_version': 1, 'execution_budget_version': 1, 'tool_budget_version': 1, 'usage_version': 1, 'consumption_version': 1, 'outcome_version': 1, 'monitor_version': 1, 'revision_version': 1, 'deployment_version': 1, 'knowledge_version': 1, 'object_collection_version': 1, 'object_lifetime_version': 1, 'object_access_version': 1, 'object_version': 1, 'compatibility_version': 1, 'package_admission_version': 1, 'package_registry_version': 1, 'studio_release_version': 1, 'technical_release_version': 1, 'principal_admin_version': 1, 'changed': principal_admin_changed or technical_release_changed or studio_release_changed or consumption_changed or package_registry_changed or package_admission_changed or knowledge_changed or object_collection_changed or object_lifetime_changed or object_access_changed or objects_changed or compatibility_changed or deployment_changed or revision_changed or monitor_changed or outcome_changed or usage_changed or tool_budget_changed or budget_changed or capacity_changed or handoffs_changed or children_changed or schedules_changed or archive_changed or delegation_check_changed or delegation_identity_changed or delegation_changed or logout_changed or identity_changed or fault_changed or changed or lifecycle_changed or auth_changed or tools_changed or credentials_changed or remote_changed}
+                        'work_authorization_version': 1, 'tool_version': 1, 'external_input_version': 1, 'credential_version': 1, 'remote_version': 1, 'fault_version': 1, 'identity_check_version': 1, 'logout_version': 1, 'delegation_version': 1, 'delegation_identity_version': 1, 'delegation_check_version': 1, 'schedule_version': 1, 'child_version': 1, 'child_handoff_version': 1, 'capacity_version': 1, 'execution_budget_version': 1, 'tool_budget_version': 1, 'usage_version': 1, 'consumption_version': 1, 'outcome_version': 1, 'monitor_version': 1, 'revision_version': 1, 'deployment_version': 1, 'knowledge_version': 1, 'object_collection_version': 1, 'object_lifetime_version': 1, 'object_access_version': 1, 'object_version': 1, 'compatibility_version': 1, 'package_admission_version': 1, 'package_registry_version': 1, 'studio_release_version': 1, 'technical_release_version': 1, 'principal_admin_version': 1, 'changed': principal_admin_changed or technical_release_changed or studio_release_changed or consumption_changed or package_registry_changed or package_admission_changed or knowledge_changed or object_collection_changed or object_lifetime_changed or object_access_changed or objects_changed or compatibility_changed or deployment_changed or revision_changed or monitor_changed or outcome_changed or usage_changed or tool_budget_changed or budget_changed or capacity_changed or handoffs_changed or children_changed or schedules_changed or archive_changed or delegation_check_changed or delegation_identity_changed or delegation_changed or logout_changed or identity_changed or fault_changed or changed or lifecycle_changed or auth_changed or inputs_changed or tools_changed or credentials_changed or remote_changed}
             if any(n.startswith('runtime_') for n in existing):
                 raise RuntimeErrorCode('UNVERSIONED_RUNTIME_SCHEMA')
             await c.run_sync(metadata.create_all)
@@ -275,6 +277,7 @@ class Database:
             await migrate_lifecycle(c)
             await migrate_work_auth(c)
             await migrate_tools(c)
+            await migrate_inputs(c)
             await migrate_credentials(c)
             await migrate_remote(c)
             await migrate_faults(c)
@@ -306,7 +309,7 @@ class Database:
             await migrate_studio_release(c)
             await migrate_principal_admin(c)
             await migrate_technical_release(c)
-            return {'version': SCHEMA_VERSION, 'history_version': 1, 'history_archive_version': 1, 'lifecycle_version': 1, 'work_authorization_version': 1, 'tool_version': 1, 'credential_version': 1, 'remote_version': 1, 'fault_version': 1, 'identity_check_version': 1, 'logout_version': 1, 'delegation_version': 1, 'delegation_identity_version': 1, 'delegation_check_version': 1, 'schedule_version': 1, 'child_version': 1, 'child_handoff_version': 1, 'capacity_version': 1, 'execution_budget_version': 1, 'tool_budget_version': 1, 'usage_version': 1, 'consumption_version': 1, 'outcome_version': 1, 'monitor_version': 1, 'revision_version': 1, 'deployment_version': 1, 'knowledge_version': 1, 'object_collection_version': 1, 'object_lifetime_version': 1, 'object_access_version': 1, 'object_version': 1, 'compatibility_version': 1, 'package_admission_version': 1, 'package_registry_version': 1, 'studio_release_version': 1, 'technical_release_version': 1, 'principal_admin_version': 1, 'changed': True}
+            return {'version': SCHEMA_VERSION, 'history_version': 1, 'history_archive_version': 1, 'lifecycle_version': 1, 'work_authorization_version': 1, 'tool_version': 1, 'external_input_version': 1, 'credential_version': 1, 'remote_version': 1, 'fault_version': 1, 'identity_check_version': 1, 'logout_version': 1, 'delegation_version': 1, 'delegation_identity_version': 1, 'delegation_check_version': 1, 'schedule_version': 1, 'child_version': 1, 'child_handoff_version': 1, 'capacity_version': 1, 'execution_budget_version': 1, 'tool_budget_version': 1, 'usage_version': 1, 'consumption_version': 1, 'outcome_version': 1, 'monitor_version': 1, 'revision_version': 1, 'deployment_version': 1, 'knowledge_version': 1, 'object_collection_version': 1, 'object_lifetime_version': 1, 'object_access_version': 1, 'object_version': 1, 'compatibility_version': 1, 'package_admission_version': 1, 'package_registry_version': 1, 'studio_release_version': 1, 'technical_release_version': 1, 'principal_admin_version': 1, 'changed': True}
 
     @staticmethod
     async def now(c):

@@ -34,6 +34,12 @@ class ToolChannelClient:
                 if exc.code!='TOOL_SESSION_NOT_READY' or time.monotonic()>=deadline:raise
                 await asyncio.sleep(.2)
 
+    async def ask(self, question, *, call_id, history):
+        return await self.request('input.ask', dict(question=question, call_id=call_id, history=history))
+
+    async def resume_context(self):
+        return await self.request('input.context', {})
+
     async def submit_child(self,profile,goal,*,key,sample_id=None,input_payload=None):
         if (sample_id is None)==(input_payload is None):
             raise ValueError('Supply exactly one child task input')

@@ -1,0 +1,9 @@
+test_deadline_tie_and_migration_replay (test_runtime_external_input.ExternalInputTests.test_deadline_tie_and_migration_replay) ... <site-packages>/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+ok
+test_interactive_reply_requires_explicit_permission (test_runtime_external_input.ExternalInputTests.test_interactive_reply_requires_explicit_permission) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.945s
+
+OK

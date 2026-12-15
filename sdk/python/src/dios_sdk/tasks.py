@@ -228,6 +228,12 @@ class TaskClient:
         return self._request('/runs/'+quote(run_id,safe='')+'/tools')
     def tool(self, run_id, invocation_id):
         return self._request('/runs/'+quote(run_id,safe='')+'/tools/'+quote(invocation_id,safe=''))
+    def pending_question(self, run_id):
+        return self._request('/runs/'+quote(run_id,safe='')+'/question')
+    def reply(self, run_id, question_id, answer, *, expected_version, idempotency_key, operator):
+        return self._request('/runs/'+quote(run_id,safe='')+'/questions/'+quote(question_id,safe='')+'/reply',
+                             method='POST', body=dict(answer=answer,expected_version=expected_version,
+                                                    idempotency_key=idempotency_key,operator=operator))
     def cancel(self, run_id, *, expected_version):
         return self._request('/runs/'+quote(run_id,safe='')+'/cancel', method='POST',
                              body={'expected_version':expected_version})

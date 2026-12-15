@@ -214,6 +214,8 @@ class RuntimeStore:
             from .faults import claimed, policy, ready
             from .execution_budgets import expire_waiting, admit_query as budget_query, bind as bind_budget
             await expire_waiting(c,self,now)
+            from .external_input import sweep
+            await sweep(c,self,now)
             recovery_policy=policy(recovery_policy)
             if not await ready(c,self,recovery_policy,profile_id,now):return None
             query = select(runs).where(runs.c.scope == self.scope, runs.c.state == 'queued',
@@ -345,6 +347,7 @@ class RuntimeStore:
             from .work_authorizations import revoke
             await revoke(c,run,now)
             await self._event(c, run, 'authorization.revoked', {}, now, revoked=True,
+                state='failed' if run['state']=='waiting_input' else run['state'],
                 authorization_epoch=run['authorization_epoch']+1)
 
     async def expire(self):
@@ -510,7 +513,7 @@ class RuntimeStore:
             if run['version'] != expected_version: raise RuntimeErrorCode('VERSION_CONFLICT')
             if run['state'] in TERMINAL: return run
             # Unclaimed work is safe to cancel immediately; running work needs confirmation.
-            state = 'cancelled' if run['state'] in {'queued','retry_wait'} else run['state']
+            state = 'cancelled' if run['state'] in {'queued','retry_wait','waiting_input'} else run['state']
             await self._event(c, run, 'run.cancel_requested', {}, await self.db.now(c), state=state, cancel_requested=True)
             return await self._run(c, run_id)
 
@@ -672,6 +675,10 @@ class RuntimeStore:
             elif result_key: state, attempt_state = 'succeeded', 'completed'
             else: raise RuntimeErrorCode('EVIDENCE_INSUFFICIENT')
             now = await self.db.now(c)
+            if not restore and state!='cancelled' and run['input'].get('work_authorization_ref'):
+                from .external_input import reconcile
+                state,failure=await reconcile(c,run,a,receipt,provider,state,failure,now)
+                attempt_state='completed' if state in {'succeeded','waiting_input'} else 'failed'
             if state=='succeeded':
                 from .work_authorizations import require_current
                 await require_current(c,run,a,now,'accept_result',session_id=session_id)

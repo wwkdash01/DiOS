@@ -11,6 +11,7 @@ from .store import bounded, digest
 API_VERSION = "1"
 HEADER = "X-DiOS-Runtime-Contract"
 INTERFACES = {
+    "external-input": "1.0",
     "principal-lifecycle": "1.0",
     "profile-precondition": "1.0",
     "runtime-api": "1.0",

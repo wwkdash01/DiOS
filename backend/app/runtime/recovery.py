@@ -28,6 +28,7 @@ from .history_schema import metadata as history_metadata, CHECKSUM as HISTORY_CH
 from .history_archive_schema import metadata as history_archive_metadata, CHECKSUM as HISTORY_ARCHIVE_CHECKSUM
 from .lifecycle_schema import metadata as lifecycle_metadata, CHECKSUM as LIFECYCLE_CHECKSUM
 from .work_auth_schema import metadata as work_auth_metadata, CHECKSUM as WORK_AUTH_CHECKSUM
+from .external_input_schema import metadata as input_metadata, CHECKSUM as INPUT_CHECKSUM
 from .tool_schema import metadata as tool_metadata, CHECKSUM as TOOL_CHECKSUM
 from .credential_schema import metadata as credential_metadata, CHECKSUM as CREDENTIAL_CHECKSUM
 from .remote_schema import metadata as remote_metadata, CHECKSUM as REMOTE_CHECKSUM
@@ -105,6 +106,7 @@ def _database_info(path):
             ('runtime_lifecycle_schema',lifecycle_metadata,LIFECYCLE_CHECKSUM),
             ('runtime_work_auth_schema',work_auth_metadata,WORK_AUTH_CHECKSUM),
             ('runtime_tool_schema',tool_metadata,TOOL_CHECKSUM),
+            ('runtime_external_input_schema',input_metadata,INPUT_CHECKSUM),
             ('runtime_credential_schema',credential_metadata,CREDENTIAL_CHECKSUM),
             ('runtime_remote_schema',remote_metadata,REMOTE_CHECKSUM),
             ('runtime_fault_schema',fault_metadata,FAULT_CHECKSUM),

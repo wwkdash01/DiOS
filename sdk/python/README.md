@@ -163,3 +163,6 @@ SDK 0.1.22 adds read-only `TaskClient.tools(run_id)` and `TaskClient.tool(run_id
 ## Principal lifecycle
 
 SDK 0.1.23 exposes `principal_policy(id)` and `set_principal_enabled(id, enabled, expected_revision=..., expected_scope=..., expected_issuer=..., idempotency_key=...)`. Use a dedicated management principal with explicit per-target grants. The server advertises `principal-lifecycle: 1.0`; keep the same request and key after an ambiguous transport failure. Enabling preserves existing permissions and does not revive revoked work. See [contract and deployment](../../docs/design/principal-lifecycle-api-33.md).
+
+SDK 0.1.24 adds optional external input for governed JSONL tasks.
+Use `TaskClient.pending_question(run_id)` and `TaskClient.reply(run_id, question_id, answer, expected_version=question["version"], idempotency_key=key, operator=authenticated_member)` from an authorized service. A receipt acknowledges the answer. Check the Run separately for execution progress. The workload calls `await channel.resume_context()` and `await channel.ask(question, call_id=call_id, history=history)` only when the channel advertises external_input 1.0. See the [deployment, history and replay contract](../../docs/design/external-input.md).

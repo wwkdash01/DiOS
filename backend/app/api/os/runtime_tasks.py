@@ -362,6 +362,26 @@ async def submit(body:Submit,s=Depends(service)):
 async def detail(run_id:str,s=Depends(service)):
     return await s.detail(run_id)
 
+class ExternalReply(BaseModel):
+    model_config=ConfigDict(extra='forbid',strict=True)
+    answer: str=Field(min_length=1,max_length=4000,pattern=r'\S')
+    expected_version: int=Field(ge=1)
+    idempotency_key: str=Field(min_length=1,max_length=160,pattern=r'\S')
+    operator: str=Field(min_length=1,max_length=160,pattern=r'\S')
+
+
+@router.get('/runs/{run_id}/question')
+async def pending_question(run_id:str,s=Depends(service)):
+    from app.runtime.external_input import exchange
+    return await exchange(s,run_id)
+
+
+@router.post('/runs/{run_id}/questions/{question_id}/reply')
+async def reply(run_id:str,question_id:str,body:ExternalReply,s=Depends(service)):
+    from app.runtime.external_input import exchange
+    return await exchange(s,run_id,question_id,body.model_dump())
+
+
 @router.get('/runs/{run_id}/evidence')
 async def evidence(run_id:str,section:str='attempts',limit:int=50,cursor:str|None=None,s=Depends(service)):
     from app.services.run_evidence import RunEvidence

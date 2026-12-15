@@ -168,6 +168,7 @@ class Worker:
                 if any(m.target==MOUNT_PATH or m.target.startswith(MOUNT_PATH+'/') for m in self.spec.mounts+secret_mounts):
                     raise RuntimeErrorCode('SECRET_TARGET_CONFLICT')
                 policy=json.loads(self.spec.environment[POLICY_ENV]);uid=int(self.spec.user.split(':')[0])
+                if self.remote_tools and 'external_input' in policy:raise RuntimeErrorCode('TOOL_CHANNEL_RUNTIME_UNSUPPORTED')
                 channel=self.remote_tools.channel(binding,policy,uid) if self.remote_tools else WorkerToolChannel(self.tool_gate,binding,policy,uid)
                 secret_mounts=secret_mounts+(await channel.open(),)
             if self.secret_requests:
@@ -335,6 +336,17 @@ class Worker:
                         code = code or ('PROCESS_EXITED' if observation.exit_code != 0 and not recover_complete else None)
                         if not code:
                             try:
+                                if channel and getattr(channel,'question_id',None):
+                                    from .external_input import pause
+                                    await confirm_report(self.store,self.spool,last_receipt)
+                                    await authorized('execute',bridge.session_id)
+                                    await pause(channel,bridge)
+                                    await self.adapter.remove(handle)
+                                    return await self.store.get(a['run_id'])
+                                if channel and 'external_input' in policy and channel.restored is None:
+                                    from .external_input import load
+                                    async with self.store.db.read(self.store.scope) as c:
+                                        if await load(c,run):raise RuntimeErrorCode('INPUT_CONTEXT_REQUIRED')
                                 bridge.feed(logs.stdout,final=True)
                                 from .result_contract import validate_result
                                 validate_result(run['input'],bridge.result)

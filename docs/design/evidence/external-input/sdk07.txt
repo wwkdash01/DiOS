@@ -1,0 +1,27 @@
+test_artifact_size_and_digest_are_verified (test_sdk.ClientTests.test_artifact_size_and_digest_are_verified) ... ok
+test_delegated_submissions_bind_same_reference_and_key_on_retry (test_sdk.ClientTests.test_delegated_submissions_bind_same_reference_and_key_on_retry) ... ok
+test_delegation_transport_keeps_identity_server_owned_and_ambiguous_key (test_sdk.ClientTests.test_delegation_transport_keeps_identity_server_owned_and_ambiguous_key) ... ok
+test_error_details_and_redirect_do_not_leak_or_forward_credentials (test_sdk.ClientTests.test_error_details_and_redirect_do_not_leak_or_forward_credentials) ... ok
+test_identity_uses_authenticated_runtime_endpoint (test_sdk.ClientTests.test_identity_uses_authenticated_runtime_endpoint) ... ok
+test_principal_lifecycle_contract_and_ambiguous_retry (test_sdk.ClientTests.test_principal_lifecycle_contract_and_ambiguous_retry) ... ok
+test_profile_precondition_forwarded_for_both_submission_modes (test_sdk.ClientTests.test_profile_precondition_forwarded_for_both_submission_modes) ... ok
+test_query_timeout_keeps_same_task_and_never_resubmits (test_sdk.ClientTests.test_query_timeout_keeps_same_task_and_never_resubmits) ... ok
+test_registered_and_dynamic_submission_preserve_keys_and_input (test_sdk.ClientTests.test_registered_and_dynamic_submission_preserve_keys_and_input) ... ok
+test_tool_observation_uses_scoped_read_routes_and_preserves_denial (test_sdk.ClientTests.test_tool_observation_uses_scoped_read_routes_and_preserves_denial) ... ok
+test_transport_failure_retains_submission_ambiguity_and_key (test_sdk.ClientTests.test_transport_failure_retains_submission_ambiguity_and_key) ... ok
+test_url_limits_and_path_escaping (test_sdk.ClientTests.test_url_limits_and_path_escaping) ... ok
+test_utf8_canonical_input_and_jsonl_boundaries (test_sdk.ProtocolTests.test_utf8_canonical_input_and_jsonl_boundaries) ... ok
+test_escaped_paths_and_reply_body (test_external_input.ExternalInputClientTests.test_escaped_paths_and_reply_body) ... ok
+test_workload_has_no_reply_operation (test_external_input.ExternalInputClientTests.test_workload_has_no_reply_operation) ... ok
+test_application_preview_is_read_only_and_carries_exact_revision (test_application_contracts.ApplicationClientTests.test_application_preview_is_read_only_and_carries_exact_revision) ... ok
+test_explicit_contract_requires_server_advertisement (test_application_contracts.ApplicationClientTests.test_explicit_contract_requires_server_advertisement) ... ok
+test_legacy_client_remains_explicit_and_unknown_contract_rejected (test_application_contracts.ApplicationClientTests.test_legacy_client_remains_explicit_and_unknown_contract_rejected) ... ok
+test_old_server_is_detected_before_mutating_submission (test_application_contracts.ApplicationClientTests.test_old_server_is_detected_before_mutating_submission) ... ok
+test_discovery_mcp_defaults_and_rejects_identity_selection (test_child_tasks.ChildTaskTests.test_discovery_mcp_defaults_and_rejects_identity_selection) ... ok
+test_mcp_replay_identity_and_denial (test_child_tasks.ChildTaskTests.test_mcp_replay_identity_and_denial) ... ok
+test_sdk_preserves_stable_key_and_opaque_input (test_child_tasks.ChildTaskTests.test_sdk_preserves_stable_key_and_opaque_input) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 8.128s
+
+OK

@@ -1,0 +1,7 @@
+<site-packages>/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+ready
+succeeded
+{'review': ['run.submit', 'run.read', 'run.cancel', 'run.revoke', 'artifact.read', 'tool.read', 'run.reply']} 1
+queued
+succeeded

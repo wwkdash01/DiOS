@@ -26,9 +26,14 @@ FRAME_LIMIT=65536
 
 
 def profile_policy(value):
-    if not isinstance(value,dict) or set(value)-{'tools','acp_names','client_read_tool','worker_secret_refs','children'}:raise RuntimeErrorCode('TOOL_CHANNEL_PROFILE_INVALID')
+    if not isinstance(value,dict) or set(value)-{'tools','acp_names','client_read_tool','worker_secret_refs','children','external_input'}:raise RuntimeErrorCode('TOOL_CHANNEL_PROFILE_INVALID')
+    if 'external_input' in value:
+        config=value['external_input']
+        if ('children' in value or not isinstance(config,dict) or set(config)!={'timeout_seconds'}
+                or type(config['timeout_seconds']) is not int or not 1<=config['timeout_seconds']<=86400):
+            raise RuntimeErrorCode('TOOL_CHANNEL_PROFILE_INVALID')
     tools=value.get('tools')
-    if not isinstance(tools,dict) or not (0 if 'children' in value else 1)<=len(tools)<=16:raise RuntimeErrorCode('TOOL_CHANNEL_PROFILE_INVALID')
+    if not isinstance(tools,dict) or not (0 if 'children' in value or 'external_input' in value else 1)<=len(tools)<=16:raise RuntimeErrorCode('TOOL_CHANNEL_PROFILE_INVALID')
     for name,tool_id in tools.items():
         if not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,80}',name):raise RuntimeErrorCode('TOOL_CHANNEL_PROFILE_INVALID')
         identifier(tool_id)
@@ -56,6 +61,7 @@ class WorkerToolChannel:
         self.gate,self.store,self.binding=gate,gate.store,binding
         self.policy=profile_policy(policy);self.uid=uid
         self.session_id=None;self.server=None;self.directory=None;self.connections=set();self.closing=False
+        self.question_id=None;self.restored=None;self.dispatch_owner=None
         self.registered={};self.worker_secret_refs=();self.busy=False;self.request_lock=asyncio.Lock()
 
     async def _owner(self, *, wait=False):
@@ -165,6 +171,8 @@ class WorkerToolChannel:
         allowed={'describe':set(),'ready':{'session_id'},'request':{'tool','arguments','key'},
             'advance':{'invocation_id'},'verify_activity':{'activity'},'verify_required':{'requirements'},'permit_proxy':{'name','arguments'},'deny_native':{'method'},
             'child.submit':{'profile','sample_id','input_payload','goal','key'},'child.get':{'run_id','wait_seconds'},'child.list':{'wait_seconds'}}
+        if 'external_input' in self.policy:
+            allowed.update({'input.ask':{'question','call_id','history'},'input.context':set()})
         if set(message)!={'method','params'} or method not in allowed or not isinstance(params,dict) or set(params)!=allowed[method]:
             raise RuntimeErrorCode('TOOL_CHANNEL_METHOD_DENIED')
         run,a=await self._owner(wait=True)
@@ -173,8 +181,13 @@ class WorkerToolChannel:
             child_aliases=list(self.policy.get('children',{}).get('profiles',{}))
             return {'tools':[{'name':alias,'description':'E2AG governed tool: '+alias,'inputSchema':reg['input_schema']}
                 for alias,reg in self.registered.items()]+(tool_schemas(child_aliases) if child_aliases else []), 'client_read_tool':self.policy.get('client_read_tool'),
-                'child_tasks':child_aliases}
+                'child_tasks':child_aliases,**({'external_input':'1.0'} if 'external_input' in self.policy else {})}
         if self.session_id is None:raise RuntimeErrorCode('TOOL_SESSION_NOT_READY')
+        if method in {'input.ask','input.context'}:
+            from .external_input import register,context
+            async with self.request_lock:
+                return await register(self,params) if method=='input.ask' else await context(self)
+        if self.question_id:raise RuntimeErrorCode('INPUT_ALREADY_REQUESTED')
         if method.startswith('child.'):
             if 'children' not in self.policy:raise RuntimeErrorCode('CHILD_TASKS_NOT_GRANTED')
             from app.services.child_tasks import ChildTasks
@@ -222,6 +235,9 @@ class WorkerToolChannel:
                 request_key='channel:'+digest(key)
                 async with self.store.db.read(self.store.scope) as c:
                     await require(c)
+                    if 'external_input' in self.policy:
+                        from .external_input import guard
+                        await guard(self,c,run,request_key,reg,params['arguments'])
                     base=(invocations.c.scope==self.store.scope,invocations.c.attempt_id==a['id'])
                     count=(await c.execute(select(func.count()).select_from(invocations).where(*base))).scalar_one()
                     existing=(await c.execute(select(invocations.c.id).where(*base,invocations.c.request_key==request_key))).first()
@@ -235,15 +251,18 @@ class WorkerToolChannel:
         if item['state']=='prepared':
             # One actual tool at a time per independent Worker. Heartbeats remain in its main loop.
             if self.busy:return self.status(item)
-            self.busy=True
+            self.busy=True;self.dispatch_owner=asyncio.current_task()
             try:item=await self.gate.dispatch(run['id'],item['id'],item['version'])
-            finally:self.busy=False
+            finally:self.busy=False;self.dispatch_owner=None
         result=self.status(item)
         if item['state'] in {'succeeded','failed'} and item['result_key']:
-            blob=await asyncio.to_thread(self.gate.provider.verify,item['result_key'])
-            if blob.size>1048576:raise RuntimeErrorCode('TOOL_RESULT_TOO_LARGE')
-            result['result']=await asyncio.to_thread(lambda:json.loads(b''.join(self.gate.provider.read(item['result_key']))))
+            result['result']=await self.read_result(item)
         return result
+
+    async def read_result(self,item):
+        blob=await asyncio.to_thread(self.gate.provider.verify,item['result_key'])
+        if blob.size>1048576:raise RuntimeErrorCode('TOOL_RESULT_TOO_LARGE')
+        return await asyncio.to_thread(lambda:json.loads(b''.join(self.gate.provider.read(item['result_key']))))
 
     async def _own_call(self,item):
         if item['attempt_id']!=self.binding[1] or item['session_id']!=self.session_id:
@@ -265,6 +284,7 @@ class WorkerToolChannel:
             rows=(await c.execute(select(invocations).where(invocations.c.scope==self.store.scope,
                 invocations.c.run_id==self.binding[0],invocations.c.attempt_id==self.binding[1],
                 invocations.c.request_key.like('channel:%'),invocations.c.state=='succeeded').limit(129))).mappings().all()
+        prior=[x for x in (self.restored or {}).values() if x['state']=='succeeded']
         for item in requirements:
             if (not isinstance(item,dict) or set(item)!={'tool','arguments'} or
                     not isinstance(item['tool'],str) or item['tool'] not in self.registered or
@@ -272,7 +292,7 @@ class WorkerToolChannel:
                 raise RuntimeErrorCode('TOOL_REQUIREMENTS_INVALID')
             tool=self.registered[item['tool']]['id']
             if not any(row['tool_id']==tool and row['arguments_digest']==digest(item['arguments']) and
-                    row['binding']['session_id']==self.session_id for row in rows):
+                    (row['binding']['session_id']==self.session_id or row['id'] in (self.restored or {})) for row in [*rows,*prior]):
                 raise RuntimeErrorCode('EVIDENCE_INSUFFICIENT')
         return {'verified':True,'required_tool_count':len(requirements)}
 
@@ -321,10 +341,14 @@ class WorkerToolChannel:
 
     async def close(self):
         self.closing=True
-        if self.server:self.server.close();await self.server.wait_closed()
-        tasks=list(self.connections)
+        if self.server:self.server.close()
+        # Keep only a dispatch already committed before the handoff. Its existing
+        # channel and transport deadlines still apply after the peer has exited.
+        pending=self.dispatch_owner if self.question_id else None
+        tasks=[task for task in self.connections if task is not pending]
         for task in tasks:task.cancel()
         await asyncio.gather(*tasks,return_exceptions=True)
+        if self.server and not pending:await self.server.wait_closed()
         if self.directory:
             (self.directory/'channel.sock').unlink(missing_ok=True)
             self.directory.rmdir()
