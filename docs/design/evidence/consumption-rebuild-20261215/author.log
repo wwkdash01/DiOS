@@ -1,0 +1,3 @@
+test_native_e2ag_success_settlement_revocation_and_unsupported_cap (test_runtime_consumption.NativeConsumptionTests.test_native_e2ag_success_settlement_revocation_and_unsupported_cap) ... ok
+Ran 80 tests in 37.512s
+OK

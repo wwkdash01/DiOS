@@ -1,0 +1,7 @@
+sha256:03f15b0f681f8f8b8f147aa33b93fb7675b98f12a807c8a0df0705591495b0df linux/arm64
+No broken requirements found.
+usage: cli.py registry [-h]
+                       {catalog,detail,releases,show,lock,register,export,publish-profile}
+                       ...
+package runtime loaded
+138 backend files match registry evidence

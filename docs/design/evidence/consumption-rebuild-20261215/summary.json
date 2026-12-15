@@ -1,0 +1,52 @@
+{
+  "source_commit": "0e60d74d4e25f82e7b2e016593908e2f7793b8fa",
+  "backend_tree": "b179ec3faf8be1cf36353ad1feec1f7a842d8352",
+  "tested_commit_start": "0bfe2ba5971fa6fd7fe8e9792424724214e33be1",
+  "tested_commit_end": "0bfe2ba5971fa6fd7fe8e9792424724214e33be1",
+  "historical": {
+    "tag": "dios-backend:registry-acceptance-20261126",
+    "image": "sha256:a593c6a2076bcd86a6f1fe86c1e54b31710e21a0632dd6b4d618684c8cc7c2ba",
+    "base": "sha256:bf39bbe0839e675efa5a1b12dbd8a49a46353059f84613ac731ea654ade91906"
+  },
+  "rebuilt": {
+    "image": "sha256:03f15b0f681f8f8b8f147aa33b93fb7675b98f12a807c8a0df0705591495b0df",
+    "base": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "backend_sha256": {
+      ".dockerignore": "3f11e49f072f23fe57823bb8f2024a8c9943d9e07dc2b7bbe971b8f4ca0a5755",
+      "Dockerfile": "b11e04c71868d642549d1b39026b4133ac5d5e7e39c1ea881326a8bd3c80f520",
+      "requirements.txt": "179ab359652609a1720d31c156c28af9f96aea66dd9238f3d49c4940b8df42a4"
+    },
+    "matching_backend_files": 138
+  },
+  "unmodified_sha256": {
+    "scripts/qualify_consumption.py": "a14e4c56d050ab5c93c1fc5cfbe6b8f9675c674423dfea7d676b172993932d0f",
+    "backend/tests/test_runtime_consumption.py": "b451f4f241a4dac8d633075d72bad260ec2a7b5ee1c1261577fb501106aa58d3"
+  },
+  "qualification": {
+    "base_commit": "0bfe2ba5971fa6fd7fe8e9792424724214e33be1",
+    "complete": true,
+    "passed": true,
+    "suites": [
+      "test_runtime_consumption",
+      "test_runtime_capacity.SQLiteCapacityTests",
+      "test_runtime_execution_budgets.SQLiteBudgetTests",
+      "test_runtime_worker.WorkerTests",
+      "test_runtime_recovery.SQLiteDrain",
+      "test_runtime_recovery.RecoveryTests",
+      "test_backup_inventory",
+      "test_runtime_task_console.TaskConsoleTests"
+    ],
+    "tests": 80,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 37.541
+  },
+  "checked_files": 158,
+  "native": {
+    "image": "sha256:03f15b0f681f8f8b8f147aa33b93fb7675b98f12a807c8a0df0705591495b0df",
+    "state": "succeeded",
+    "settled": 2,
+    "strict_attempts": 0
+  }
+}
