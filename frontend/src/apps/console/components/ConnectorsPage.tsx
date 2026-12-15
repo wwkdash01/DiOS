@@ -1,14 +1,9 @@
+import "./operations.css";
 import { t as translateUI } from "../../../lib/i18n";
 import { useEffect, useState } from "react";
 import type { Connector, ConnectorConfigProperty, ConnectorType } from "../../../types";
 import { api } from "../../../api/os";
 import Drawer from "../../../components/Drawer";
-
-function findConnector(connectors: Connector[], manifest: ConnectorType): Connector | undefined {
-  return connectors.find(
-    (connector) => connector.type === manifest.type || manifest.aliases.includes(connector.type),
-  );
-}
 
 function defaultConfig(manifest: ConnectorType): Record<string, unknown> {
   const config: Record<string, unknown> = {};
@@ -92,6 +87,10 @@ function ConfigField({
 export default function ConnectorsPage() {
   const [connectors, setConnectors] = useState<Connector[]>([]);
   const [connectorTypes, setConnectorTypes] = useState<ConnectorType[]>([]);
+  const [filter, setFilter] = useState("");
+  const [source, setSource] = useState("");
+  const [editId, setEditId] = useState("");
+  const [opening, setOpening] = useState(false);
   const [editType, setEditType] = useState<string | null>(null);
   const [localConfig, setLocalConfig] = useState<Record<string, unknown>>({});
   const [error, setError] = useState("");
@@ -127,8 +126,20 @@ export default function ConnectorsPage() {
 
   const editManifest = connectorTypes.find((manifest) => manifest.type === editType);
 
-  const openConfig = (manifest: ConnectorType) => {
-    const existing = findConnector(connectors, manifest);
+  const openConfig = async (manifest: ConnectorType, id = "") => {
+    if (opening) return;
+    setOpening(true);
+    let existing: Connector | undefined;
+    try {
+      if (id) {
+        existing = await api.getConnector(id);
+        if (existing.type !== manifest.type && !manifest.aliases.includes(existing.type)) throw new Error();
+      }
+    } catch {
+      setError("连接器读取失败，请刷新。");
+      return;
+    } finally {setOpening(false);}
+    setEditId(id);
     const defaults = defaultConfig(manifest);
     if (existing && manifest.aliases.includes(existing.type) && "platform" in defaults) {
       defaults.platform = existing.type;
@@ -138,8 +149,7 @@ export default function ConnectorsPage() {
     setEditType(manifest.type);
   };
 
-  const toggleEnabled = async (manifest: ConnectorType) => {
-    const existing = findConnector(connectors, manifest);
+  const toggleEnabled = async (manifest: ConnectorType, existing?: Connector) => {
     const defaults = defaultConfig(manifest);
     if (!existing && needsConfiguration(manifest, defaults)) {
       openConfig(manifest);
@@ -165,9 +175,8 @@ export default function ConnectorsPage() {
   const saveConfig = async () => {
     if (!editManifest) return;
     try {
-      const existing = findConnector(connectors, editManifest);
-      if (existing) {
-        await api.updateConnector(existing.id, { config: localConfig });
+      if (editId) {
+        await api.updateConnector(editId, { config: localConfig });
       } else {
         await api.createConnector({
           type: editManifest.type,
@@ -183,6 +192,17 @@ export default function ConnectorsPage() {
     }
   };
 
+  async function remove(connector: Connector) {
+    if (!window.confirm(translateUI("删除此连接器？已有订阅不会自动删除。"))) return;
+    try { await api.deleteConnector(connector.id); await load(); }
+    catch {setError("连接器删除未确认，请刷新。");}
+  }
+
+  const rows = connectorTypes.flatMap(manifest => {
+    const instances = connectors.filter(item => item.type === manifest.type || manifest.aliases.includes(item.type));
+    return (instances.length ? instances : [undefined]).map(connector => ({manifest, connector}));
+  });
+
   const webhookSource = editManifest?.capabilities.includes("webhook")
     ? String(localConfig.platform || editManifest.type)
     : "";
@@ -193,26 +213,36 @@ export default function ConnectorsPage() {
 
       {error && <p style={{ color: "var(--color-danger)", marginBottom: 12 }}>{translateUI(error)}</p>}
 
+      <div className="ops-row">
+        <select aria-label={translateUI("连接器类型")} value={filter} onChange={event => setFilter(event.target.value)}>
+          <option value="">{translateUI("全部类型")}</option>
+          {connectorTypes.map(item => <option key={item.type} value={item.type}>{item.label}</option>)}
+        </select>
+        <input placeholder={translateUI("按来源筛选")} value={source} onChange={event => setSource(event.target.value)} />
+      </div>
       <div className="card-grid">
-        {connectorTypes.map((manifest) => {
-          const connector = findConnector(connectors, manifest);
+        {rows.filter(({manifest}) => (!filter || manifest.type === filter) && (!source.trim() ||
+          manifest.accepted_source_patterns.some(pattern => pattern.toLowerCase().includes(source.trim().toLowerCase())))).map(({manifest, connector}) => {
           const enabled = connector?.enabled ?? false;
           return (
-            <div key={manifest.type} className={`entity-card ${enabled ? "" : "connector-disabled"}`}>
+            <div key={connector?.id || manifest.type} className={`entity-card ${enabled ? "" : "connector-disabled"}`}>
               <div className="entity-card-header">
                 <span className="entity-card-name">{translateUI(manifest.label)}</span>
                 <label className="sub-toggle" onClick={(event) => event.stopPropagation()}>
                   <input
                     type="checkbox"
                     checked={enabled}
-                    onChange={() => { void toggleEnabled(manifest); }}
+                    onChange={() => { void toggleEnabled(manifest,connector); }}
                   />
                   <span>{translateUI(enabled ? "已启用" : "未启用")}</span>
                 </label>
               </div>
+              {connector && <code>{connector.name} · {connector.id}</code>}
               <p className="entity-card-desc">{manifest.description}</p>
+              <p className="entity-card-desc">{translateUI("支持的来源")} · {manifest.accepted_source_patterns.join(", ")}</p>
               <div className="entity-card-actions">
-                <button className="btn-sm btn-secondary" onClick={() => openConfig(manifest)}>{translateUI("配置")}</button>
+                {connector && <button className="btn-sm btn-danger" onClick={() => void remove(connector)}>{translateUI("删除")}</button>}
+                <button className="btn-sm btn-secondary" disabled={opening} onClick={() => void openConfig(manifest,connector?.id)}>{translateUI("配置")}</button>
               </div>
             </div>
           );
@@ -226,11 +256,12 @@ export default function ConnectorsPage() {
       >
         {editManifest && (
           <div className="drawer-form">
+            {error && <p role="alert">{translateUI(error)}</p>}
             {Object.entries(editManifest.config_schema.properties ?? {}).map(([name, property]) => (
               <ConfigField
                 key={name}
                 name={name}
-                property={property}
+                property={editManifest.secret_fields.includes(name) ? {...property, writeOnly:true} : property}
                 required={(editManifest.config_schema.required ?? []).includes(name)}
                 value={localConfig[name]}
                 onChange={(value) => setLocalConfig((current) => ({ ...current, [name]: value }))}

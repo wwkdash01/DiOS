@@ -1,3 +1,4 @@
+import CompatibilityPanel from "./CompatibilityPanel";
 import { t as translateUI } from "../../../lib/i18n";
 import { useEffect, useState } from "react";
 import type { Agent } from "../../../types";
@@ -171,6 +172,7 @@ export default function AgentList() {
 
   return (
     <div className="panel">
+      <CompatibilityPanel agents={agents} />
       <div className="panel-toolbar" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
         {groups.length > 0 && (
           <select value={filterGroup} onChange={(e) => setFilterGroup(e.target.value)} style={{ fontSize: 13, maxWidth: 160 }}>
@@ -178,7 +180,7 @@ export default function AgentList() {
             {groups.map((g) => <option key={g} value={g}>{translateUI(g)}</option>)}
           </select>
         )}
-        <select value={viewMode} onChange={(e) => setViewMode(e.target.value as any)} style={{ fontSize: 13, maxWidth: 120 }}>
+        <select value={viewMode} onChange={(e) => setViewMode(e.target.value === "grid" ? "grid" : "grouped")} style={{ fontSize: 13, maxWidth: 120 }}>
           <option value="grid">{translateUI("网格视图")}</option>
           <option value="grouped">{translateUI("分组视图")}</option>
         </select>

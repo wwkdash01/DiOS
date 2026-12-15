@@ -1,0 +1,6 @@
+.os-operations { color:var(--text); overflow-wrap:anywhere; border:1px solid var(--border); border-radius:12px; padding:16px; margin:12px 0; background:var(--bg-surface); font-size:13px; }
+.os-operations summary { font-weight:600; cursor:pointer; }
+.ops-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0; }
+.os-operations p { margin:10px 0; line-height:1.7; }
+.ops-row select,.ops-row input { min-width:0; max-width:100%; padding:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; }
+.os-operations [role=alert] { color:var(--color-danger); }

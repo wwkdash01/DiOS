@@ -33,6 +33,7 @@ export const api = {
     const qs = q.toString();
     return request<import("../types").Agent[]>(`/agents${qs ? `?${qs}` : ""}`);
   },
+  getAgent: (id: string) => request<import("../types").Agent>("/agents/" + encodeURIComponent(id)),
   createAgent: (data: Record<string, unknown>) =>
     request<import("../types").Agent>("/agents", { method: "POST", body: JSON.stringify(data) }),
   updateAgent: (agentId: string, data: Record<string, unknown>) =>
@@ -88,6 +89,7 @@ export const api = {
   listConnectorTypes: () => request<import("../types").ConnectorType[]>("/connectors/types"),
   listConnectorSourcePatterns: () =>
     request<import("../types").ConnectorSourcePattern[]>("/connectors/source-patterns"),
+  getConnector: (id: string) => request<import("../types").Connector>("/connectors/" + encodeURIComponent(id)),
   createConnector: (data: Record<string, unknown>) =>
     request<import("../types").Connector>("/connectors", { method: "POST", body: JSON.stringify(data) }),
   updateConnector: (id: string, data: Record<string, unknown>) =>
@@ -117,4 +119,42 @@ export const api = {
   updateMcpServer: (id: string, data: Record<string, unknown>) =>
     request<import("../types").McpServer>(`/mcp-servers/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   deleteMcpServer: (id: string) => request<void>(`/mcp-servers/${id}`, { method: "DELETE" }),
+};
+
+export interface PendingEvent { id: string; event_log_id: string; status: string; expires_at: string }
+interface Card {
+  name: string; version: string; protocolVersion?: string;
+  capabilities: { streaming?: boolean; pushNotifications?: boolean };
+  skills: {name: string}[];
+}
+export interface CompatTask { id: string; agent_id: string; status: string; context_id: string }
+export interface Recovery {
+  pending_executions: number; unresolved_executions: number; untracked_active_tasks: number;
+  executions_settled: boolean; items: {task_id: string; state: string; error: string}[];
+}
+interface TaskReply {
+  id: string; jsonrpc: string; result?: {id: string; status: {state: string}};
+  error?: {code: number};
+}
+export const operations = {
+  pending: () => request<PendingEvent[]>("/events/approvals/pending"),
+  decide: (id: string, decision: "approved" | "rejected", reason: string) =>
+    request<PendingEvent>(`/events/approvals/${encodeURIComponent(id)}/decision`, {
+      method: "POST", body: JSON.stringify({decision, actor: "console-operator", reason}),
+    }),
+  metrics: () => request<{counters: Record<string, number>}>("/events/system/metrics"),
+  recovery: () => request<Recovery>("/a2a/runtime/recovery"),
+  reconcile: () => request<{status: Recovery}>("/a2a/runtime/reconcile?limit=32", {method:"POST"}),
+  tasks: (offset: number) => request<{items: CompatTask[]; total: number}>(`/a2a/tasks?limit=10&offset=${offset}`),
+  task: (id: string) => request<CompatTask>("/a2a/tasks/" + encodeURIComponent(id)),
+  card: (path: string) => request<Card>(path + "/.well-known/agent-card.json"),
+  async query(path: string, task: string) {
+    const id = crypto.randomUUID();
+    const reply = await request<TaskReply>(path, {method:"POST",
+      body:JSON.stringify({jsonrpc:"2.0", id, method:"tasks/get", params:{id:task}})});
+    if (reply.jsonrpc !== "2.0" || reply.id !== id) throw new Error("RPC_RESPONSE_INVALID");
+    if (reply.error) return "RPC " + reply.error.code;
+    if (reply.result?.id !== task || !reply.result?.status?.state) throw new Error("RPC_RESPONSE_INVALID");
+    return reply.result.status.state;
+  },
 };

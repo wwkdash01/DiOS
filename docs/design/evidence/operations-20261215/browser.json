@@ -1,0 +1,202 @@
+{
+  "image": "sha256:99cac22eb195211970b984b833d1dfa510bd85ba094d1f372f9a4c8ba41176b6",
+  "desktop_relay": true,
+  "checks": [
+    "models-validated-created-reloaded",
+    "mcp-servers-validated-created-reloaded",
+    "skills-validated-created-reloaded",
+    "operator: create, edit, bind model, skill and MCP, reload",
+    "c: operator pages denied, service grants checked",
+    "b: direct configuration denied 403, target unchanged",
+    "b: operator pages denied, service grants checked",
+    "a: separate running Service health confirmed through Docker endpoint",
+    "a: operator pages denied, service grants checked",
+    "operator: type and source filters, create connector, change platform",
+    "operator: topology loaded all subscriptions",
+    "operator: subscribe git.push, narrow to one repository",
+    "invalid JSON blocked before dispatch",
+    "operator: rejected matched synthetic event by ID, tasks 0",
+    "operator: approved matched synthetic event by ID, tasks 1",
+    "loopback webhook: bad signature 403, signed delivery visible by event ID",
+    "operator: missing workspace, failed delivery, one retry failed",
+    "operator: activity timeline",
+    "operator: recovery status, reconcile, platform and Agent cards, task detail and tasks/get, profile card and RPC error",
+    "operator: delete subscription, Agent, connector"
+  ],
+  "errors": [],
+  "reads": {
+    "operator runtime/identity": 200,
+    "operator agents": 200,
+    "operator models": 200,
+    "operator mcp-servers": 200,
+    "operator skills/registry": 200,
+    "operator skills": 200,
+    "c runtime/identity": 200,
+    "c runtime/samples": 200,
+    "c runtime/profiles": 200,
+    "c runtime/runs": 200,
+    "c runtime/overview": 200,
+    "c runtime/agent-targets": 200,
+    "b runtime/identity": 200,
+    "b runtime/profiles": 200,
+    "b runtime/samples": 200,
+    "b runtime/runs": 200,
+    "b runtime/overview": 200,
+    "b runtime/agent-targets": 200,
+    "b runtime/agent-targets/sandbox-e8cc": 200,
+    "a runtime/identity": 200,
+    "a runtime/samples": 200,
+    "a runtime/profiles": 200,
+    "a runtime/runs": 200,
+    "a runtime/overview": 200,
+    "a runtime/agent-targets": 200,
+    "a runtime/agent-targets/sandbox-e8cc": 200,
+    "a runtime/agent-targets/4ee205b8f4b9": 200,
+    "operator connectors/types": 200,
+    "operator connectors": 200,
+    "operator connectors/acb9c792eebf": 200,
+    "operator connectors/source-patterns": 200,
+    "operator agents/02c38a1636f5/subscriptions": 200,
+    "operator events/catalog": 200,
+    "operator subscriptions": 200,
+    "operator events": 200,
+    "operator events/system/metrics": 200,
+    "operator events/approvals/pending": 200,
+    "operator events/a2bb4b4e207e": 200,
+    "operator events/f584d70f2ef5": 200,
+    "operator events/41f86d099e53/activity-overview": 200,
+    "operator events/activity-gantt": 200,
+    "operator a2a/runtime/recovery": 200,
+    "operator a2a/tasks": 200,
+    "operator runtime/profiles": 200,
+    "operator a2a/.well-known/agent-card.json": 200,
+    "operator agents/02c38a1636f5": 200,
+    "operator a2a/agents/02c38a1636f5/.well-known/agent-card.json": 200,
+    "operator a2a/tasks/e97495606fbf4c3594e39af414e24495": 200,
+    "operator a2a/agents/unready/.well-known/agent-card.json": 200,
+    "operator runtime/a2a/profiles/review/.well-known/agent-card.json": 200
+  },
+  "writes": [
+    [
+      "POST",
+      "models",
+      201
+    ],
+    [
+      "POST",
+      "mcp-servers",
+      201
+    ],
+    [
+      "POST",
+      "skills",
+      201
+    ],
+    [
+      "POST",
+      "agents",
+      201
+    ],
+    [
+      "PUT",
+      "agents/02c38a1636f5",
+      200
+    ],
+    [
+      "PUT",
+      "agents/02c38a1636f5",
+      200
+    ],
+    [
+      "PUT",
+      "agents/02c38a1636f5",
+      200
+    ],
+    [
+      "POST",
+      "runtime/agent-targets/sandbox-e8cc",
+      200
+    ],
+    [
+      "POST",
+      "connectors",
+      201
+    ],
+    [
+      "PUT",
+      "connectors/acb9c792eebf",
+      200
+    ],
+    [
+      "POST",
+      "agents/02c38a1636f5/subscriptions",
+      201
+    ],
+    [
+      "PUT",
+      "agents/02c38a1636f5/subscriptions/9a3922d09667",
+      200
+    ],
+    [
+      "POST",
+      "events/manual",
+      200
+    ],
+    [
+      "POST",
+      "events/approvals/2cca05899e4a4403bab08cbe6678ca8c/decision",
+      200
+    ],
+    [
+      "POST",
+      "events/manual",
+      200
+    ],
+    [
+      "POST",
+      "events/approvals/3d4e8dfe88c8402688883ce9a525c49c/decision",
+      200
+    ],
+    [
+      "POST",
+      "events/manual",
+      200
+    ],
+    [
+      "POST",
+      "events/41f86d099e53/retry",
+      200
+    ],
+    [
+      "POST",
+      "a2a/runtime/reconcile",
+      200
+    ],
+    [
+      "POST",
+      "a2a/agents/unready",
+      200
+    ],
+    [
+      "POST",
+      "runtime/a2a/profiles/review",
+      200
+    ],
+    [
+      "DELETE",
+      "agents/02c38a1636f5/subscriptions/9a3922d09667",
+      204
+    ],
+    [
+      "DELETE",
+      "agents/02c38a1636f5",
+      204
+    ],
+    [
+      "DELETE",
+      "connectors/acb9c792eebf",
+      204
+    ]
+  ],
+  "profile_rpc_error": -32001
+}

@@ -1,3 +1,4 @@
+import EventOperations, {EventActivity} from "./EventOperations";
 import { t as translateUI } from "../../../lib/i18n";
 import { useEffect, useState, useCallback } from "react";
 import type { EventLog, EventCatalog, EventCatalogType, ActivityGanttResponse } from "../../../types";
@@ -58,6 +59,7 @@ export default function EventLogList({ subTab, onSubTabChange }: { subTab: Activ
   const [triggerSource, setTriggerSource] = useState("manual/test");
   const [triggerSubject, setTriggerSubject] = useState("");
   const [triggerData, setTriggerData] = useState("{}");
+  const [triggerError, setTriggerError] = useState("");
   const [triggerLoading, setTriggerLoading] = useState(false);
 
   const loadLogs = useCallback(async () => {
@@ -136,12 +138,13 @@ export default function EventLogList({ subTab, onSubTabChange }: { subTab: Activ
       await api.retryEvent(eventId);
       alert('已重新加入重试队列');
       loadLogs();
-    } catch (err: any) {
-      alert('重试失败: ' + (err.message || '未知错误'));
+    } catch {
+      alert(translateUI("重试未确认，请刷新日志。"));
     }
   };
 
   const openTrigger = (et: EventCatalogType) => {
+    setTriggerError("");
     setTriggerType(et);
     setTriggerSource("manual/test");
     setTriggerSubject("");
@@ -152,8 +155,11 @@ export default function EventLogList({ subTab, onSubTabChange }: { subTab: Activ
     if (!triggerType) return;
     setTriggerLoading(true);
     try {
-      let parsed: Record<string, unknown> = {};
-      try { parsed = JSON.parse(triggerData); } catch { /* keep empty */ }
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(triggerData);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
+      } catch { setTriggerError("请输入有效的 JSON 对象。"); return; }
       await api.triggerManualEvent({
         event_type: triggerType.type,
         source: triggerSource,
@@ -163,7 +169,8 @@ export default function EventLogList({ subTab, onSubTabChange }: { subTab: Activ
       setTriggerType(null);
       loadLogs();
       onSubTabChange("logs");
-    } finally {
+    } catch {setTriggerError("事件提交未确认，请先查询日志。");}
+    finally {
       setTriggerLoading(false);
     }
   };
@@ -267,6 +274,7 @@ export default function EventLogList({ subTab, onSubTabChange }: { subTab: Activ
 
       {subTab === "logs" && (
         <>
+          <EventOperations reload={loadLogs} />
           <div className="event-filters">
             <input
               placeholder={translateUI("按来源过滤 (如 github)")}
@@ -278,6 +286,8 @@ export default function EventLogList({ subTab, onSubTabChange }: { subTab: Activ
               <option value="received">{translateUI("received")}</option>
               <option value="dispatching">{translateUI("dispatching")}</option>
               <option value="dispatched">{translateUI("dispatched")}</option>
+              <option value="approval_required">{translateUI("等待审批")}</option>
+              <option value="approval_rejected">{translateUI("审批已拒绝")}</option>
               <option value="failed">{translateUI("failed")}</option>
               <option value="dead_letter">{translateUI("dead_letter")}</option>
             </select>
@@ -295,7 +305,7 @@ export default function EventLogList({ subTab, onSubTabChange }: { subTab: Activ
           </div>
 
           <div className="webhook-hint">
-            Webhook URL: <code>POST /api/events/webhook/&#123;source&#125;</code>{translateUI("  支持 GitHub / GitLab / Gitea")}</div>
+            Webhook URL: <code>POST /api/os/events/webhook/&#123;source&#125;</code>{translateUI("  支持 GitHub / GitLab / Gitea")}</div>
 
           {loading && (
             <div style={{ textAlign: 'center', padding: '20px', color: 'var(--text-secondary)' }}>
@@ -335,9 +345,12 @@ export default function EventLogList({ subTab, onSubTabChange }: { subTab: Activ
                         {translateUI(ev.matched_agent_ids.length > 0 ? ev.matched_agent_ids.join(", ") : "无匹配")}
                       </div>
                       
+                      <code>{ev.id}</code>
+                      <EventActivity id={ev.id} />
                       {ev.status === 'failed' && (
                         <div style={{ background: '#fff3cd', padding: '8px', borderRadius: '4px', marginTop: '8px' }}>
                           <div><strong>{translateUI("状态:")}</strong>{translateUI("投递失败，等待重试")}</div>
+                          <button className="btn-sm" onClick={() => handleRetry(ev.id)}>{translateUI("手动重试")}</button>
                           <div><strong>{translateUI("重试:")}</strong> {translateUI(ev.retry_count || 0)} / {translateUI(ev.max_retries || 3)}</div>
                           {ev.next_retry_at && (
                             <div><strong>{translateUI("下次重试:")}</strong> {translateUI(new Date(ev.next_retry_at).toLocaleString())}</div>
@@ -457,6 +470,7 @@ export default function EventLogList({ subTab, onSubTabChange }: { subTab: Activ
       )}
       {subTab === "activity" && (
         <>
+          <EventOperations reload={loadLogs} />
           <div className="event-filters">
             <input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} />
             <input
@@ -511,7 +525,8 @@ export default function EventLogList({ subTab, onSubTabChange }: { subTab: Activ
             />
 
             <div className="drawer-actions">
-              <button onClick={doTrigger} disabled={triggerLoading}>
+              {triggerError && <p role="alert">{translateUI(triggerError)}</p>}
+              <button onClick={doTrigger} disabled={triggerLoading || !triggerSource.trim()}>
                 {translateUI(triggerLoading ? "发送中..." : "触发事件")}
               </button>
               <button className="btn-secondary" onClick={() => setTriggerType(null)}>{translateUI("取消")}</button>

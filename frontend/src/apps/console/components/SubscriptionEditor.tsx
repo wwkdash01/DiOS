@@ -1,5 +1,5 @@
 import { t as translateUI } from "../../../lib/i18n";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ConnectorSourcePattern, EventCatalogType, Subscription } from "../../../types";
 import { api } from "../../../api/os";
 
@@ -25,6 +25,7 @@ export default function SubscriptionEditor({ agentId }: Props) {
   const [subs, setSubs] = useState<Subscription[]>([]);
   const [sourceOptions, setSourceOptions] = useState<ConnectorSourcePattern[]>([]);
   const [allEventTypes, setAllEventTypes] = useState<EventCatalogType[]>([]);
+  const [editing, setEditing] = useState("");
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ ...EMPTY });
   const [error, setError] = useState("");
@@ -42,7 +43,7 @@ export default function SubscriptionEditor({ agentId }: Props) {
       .map((e) => ({ value: e.type, label: e.description || e.type }));
   };
 
-  const load = () =>
+  const load = useCallback(() =>
     Promise.all([api.listSubscriptions(agentId), api.listConnectorSourcePatterns(), api.getEventCatalog()]).then(([s, opts, catalog]) => {
       setSubs(s);
       setSourceOptions(opts);
@@ -51,17 +52,13 @@ export default function SubscriptionEditor({ agentId }: Props) {
         ...prev,
         source_pattern: prev.source_pattern || opts[0]?.source_pattern || "",
       }));
-    }).catch((err) => setError(err instanceof Error ? err.message : String(err)));
-  useEffect(() => { load(); }, [agentId]);
+    }).catch((err) => setError(err instanceof Error ? err.message : String(err))), [agentId]);
+  useEffect(() => { void load(); }, [load]);
 
-  useEffect(() => {
-    if (!adding) return;
-    const allowed = new Set(eventOptionsFor(draft.source_pattern).map((o) => o.value));
-    setDraft((d) => ({
-      ...d,
-      event_types: d.event_types.filter((e) => allowed.has(e)),
-    }));
-  }, [adding, draft.source_pattern, sourceOptions, allEventTypes]);
+  function changeSource(source: string) {
+    const allowed = new Set(eventOptionsFor(source).map(option => option.value));
+    setDraft(d => ({...d, source_pattern:source, event_types:d.event_types.filter(type => allowed.has(type))}));
+  }
 
   const isCron = draft.event_types.includes("cron.tick");
 
@@ -77,12 +74,15 @@ export default function SubscriptionEditor({ agentId }: Props) {
   const handleAdd = async () => {
     if (draft.event_types.length === 0) return;
     try {
-      await api.createSubscription(agentId, draft);
+      const data = {...draft, cron_expression: isCron ? draft.cron_expression : ""};
+      if (editing) await api.updateSubscription(agentId, editing, data);
+      else await api.createSubscription(agentId, data);
       setError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       return;
     }
+    setEditing("");
     setAdding(false);
     setDraft({ ...EMPTY, source_pattern: sourceOptions[0]?.source_pattern || "" });
     load();
@@ -96,6 +96,7 @@ export default function SubscriptionEditor({ agentId }: Props) {
   };
 
   const handleDelete = async (subId: string) => {
+    if (!window.confirm(translateUI("确认删除此订阅？"))) return;
     try {
       await api.deleteSubscription(agentId, subId);
       setError(""); load();
@@ -125,17 +126,22 @@ export default function SubscriptionEditor({ agentId }: Props) {
               <span className="event-type-badge" title={translateUI("CRON 表达式")}>{translateUI(s.cron_expression)}</span>
             )}
             <label className="sub-toggle">
-              <input type="checkbox" checked={s.enabled} onChange={() => handleToggle(s)} />
+              <input type="checkbox" checked={s.enabled} disabled={adding} onChange={() => handleToggle(s)} />
               <span>{translateUI(s.enabled ? "已启用" : "已停用")}</span>
             </label>
-            <button className="btn-sm btn-danger" onClick={() => handleDelete(s.id)}>{translateUI("删除")}</button>
+            <button className="btn-sm btn-secondary" disabled={adding} onClick={() => {
+              setEditing(s.id); setAdding(true); setError("");
+              setDraft({source_pattern:s.source_pattern,event_types:s.event_types,
+                filter_rules:s.filter_rules,cron_expression:s.cron_expression,enabled:s.enabled});
+            }}>{translateUI("编辑订阅")}</button>
+            <button disabled={adding} className="btn-sm btn-danger" onClick={() => handleDelete(s.id)}>{translateUI("删除")}</button>
           </div>
           <div className="sub-card-types">
             {s.event_types.map((t) => (
               <span key={t} className="event-type-badge">{translateUI(t)}</span>
             ))}
           </div>
-          {s.schedule && <div className="sub-schedule-status">
+          {s.schedule && s.event_types.includes("cron.tick") && <div className="sub-schedule-status">
             <p>{translateUI("定时规则：UTC · 运行中合并后续触发")}</p>
             <p>{translateUI("下次触发")}: {s.schedule.next_due ? formatScheduleTime(s.schedule.next_due) : translateUI("已停用")}</p>
             {s.schedule.active && <p>{translateUI("调度状态")}: {translateUI(SCHEDULE_STATES[s.schedule.active.state] || s.schedule.active.state)} · {s.schedule.active.event_id}</p>}
@@ -153,7 +159,7 @@ export default function SubscriptionEditor({ agentId }: Props) {
           <select
             value={sourceOptions.some((o) => o.source_pattern === draft.source_pattern) ? draft.source_pattern : "__custom"}
             onChange={(e) => {
-              if (e.target.value !== "__custom") setDraft({ ...draft, source_pattern: e.target.value });
+              changeSource(e.target.value === "__custom" ? "" : e.target.value);
             }}
           >
             {sourceOptions.map((o) => (
@@ -165,7 +171,7 @@ export default function SubscriptionEditor({ agentId }: Props) {
             <input
               placeholder={translateUI("如 github/my-org/my-repo")}
               value={draft.source_pattern}
-              onChange={(e) => setDraft({ ...draft, source_pattern: e.target.value })}
+              onChange={(e) => changeSource(e.target.value)}
             />
           )}
 
@@ -195,8 +201,8 @@ export default function SubscriptionEditor({ agentId }: Props) {
           )}
 
           <div className="drawer-actions">
-            <button onClick={handleAdd}>{translateUI("确认添加")}</button>
-            <button className="btn-secondary" onClick={() => { setAdding(false); setDraft({ ...EMPTY, source_pattern: sourceOptions[0]?.source_pattern || "" }); }}>{translateUI("取消")}</button>
+            <button disabled={!draft.source_pattern.trim() || !draft.event_types.length} onClick={handleAdd}>{translateUI(editing ? "保存订阅" : "确认添加")}</button>
+            <button className="btn-secondary" onClick={() => { setEditing(""); setAdding(false); setDraft({ ...EMPTY, source_pattern: sourceOptions[0]?.source_pattern || "" }); }}>{translateUI("取消")}</button>
           </div>
         </div>
       )}

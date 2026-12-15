@@ -175,8 +175,8 @@ export const capacityApi = {
 
 async function response(path: string, init?: RequestInit) {
   const headers = new Headers(authHeaders(init?.headers));
-  // Directory management requires the signed-in principal's explicit Bearer credential.
-  if (path.startsWith("/principals/") && headers.has("X-DiOS-Access-Token")) {
+  // Directory and target management require the signed-in principal's explicit Bearer credential.
+  if ((path.startsWith("/principals/") || path === "/agent-targets" || path.startsWith("/agent-targets/")) && headers.has("X-DiOS-Access-Token")) {
     headers.set("Authorization", "Bearer " + headers.get("X-DiOS-Access-Token"));
     headers.delete("X-DiOS-Access-Token");
   }
@@ -336,5 +336,17 @@ export const authorityApi = {
   show: (ref: string) => request<{ chain: DelegationLink[]; effective: boolean }>("/delegations/" + resourceSegment(ref)),
   revoke: (row: DelegationLink) => request<DelegationLink>(`/delegations/${resourceSegment(row.id)}/revoke`, {
     method: "POST", body: JSON.stringify({expected_version: row.version}),
+  }),
+};
+
+export interface ServiceTarget {
+  agent_id: string; version: string; profile_digest: string; can_configure: boolean; configured: boolean;
+  model: string; skills: string[]; tools: string[]; runtime_state: string; healthy: boolean | null;
+}
+export const serviceTargets = {
+  list: () => request<{items: Pick<ServiceTarget, "agent_id" | "can_configure">[]}>("/agent-targets"),
+  read: (id: string) => request<ServiceTarget>("/agent-targets/" + resourceSegment(id)),
+  align: (row: ServiceTarget) => request<ServiceTarget>("/agent-targets/" + resourceSegment(row.agent_id), {
+    method:"POST", body: JSON.stringify({expected_version:row.version, profile_digest:row.profile_digest}),
   }),
 };
