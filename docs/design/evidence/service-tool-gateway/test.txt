@@ -1,0 +1,12 @@
+test_binding_mismatch_and_tampering (test_service_tool_gateway.GatewayTests.test_binding_mismatch_and_tampering) ... ok
+test_direct_cancellation_and_expiry (test_service_tool_gateway.GatewayTests.test_direct_cancellation_and_expiry) ... ok
+test_no_route_when_unconfigured (test_service_tool_gateway.GatewayTests.test_no_route_when_unconfigured) ... ok
+test_recheck_after_initialization_and_approval_guard (test_service_tool_gateway.GatewayTests.test_recheck_after_initialization_and_approval_guard) ... ok
+test_revoke_one_in_flight (test_service_tool_gateway.GatewayTests.test_revoke_one_in_flight) ... ok
+test_scoped_discovery_and_denials (test_service_tool_gateway.GatewayTests.test_scoped_discovery_and_denials) ... ok
+test_write_race_and_unknown (test_service_tool_gateway.GatewayTests.test_write_race_and_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.326s
+
+OK

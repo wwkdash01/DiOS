@@ -1,0 +1,27 @@
+test_absolute_deadline_preempts_idle_wait (tests.test_service_runs.ServiceRuns.test_absolute_deadline_preempts_idle_wait) ... ok
+test_complete_receipt_and_late_cancel (tests.test_service_runs.ServiceRuns.test_complete_receipt_and_late_cancel) ... ok
+test_concurrent_stops_and_grant_isolation (tests.test_service_runs.ServiceRuns.test_concurrent_stops_and_grant_isolation) ... ok
+test_disconnected_caller_closes_only_its_stream (tests.test_service_runs.ServiceRuns.test_disconnected_caller_closes_only_its_stream) ... ok
+test_drain_denies_admission (tests.test_service_runs.ServiceRuns.test_drain_denies_admission) ... ok
+test_duplicate_owner_and_thread (tests.test_service_runs.ServiceRuns.test_duplicate_owner_and_thread) ... ok
+test_idle_cleanup (tests.test_service_runs.ServiceRuns.test_idle_cleanup) ... ok
+test_live_revocation_before_dispatch (tests.test_service_runs.ServiceRuns.test_live_revocation_before_dispatch) ... ok
+test_negative_identity (tests.test_service_runs.ServiceRuns.test_negative_identity) ... ok
+test_no_ambient_tool_configuration (tests.test_service_runs.ServiceRuns.test_no_ambient_tool_configuration) ... ok
+test_racing_duplicates_admit_only_once (tests.test_service_runs.ServiceRuns.test_racing_duplicates_admit_only_once) ... ok
+test_reflected_grant_is_never_forwarded (tests.test_service_runs.ServiceRuns.test_reflected_grant_is_never_forwarded) ... ok
+test_terminal_validation (tests.test_service_runs.ServiceRuns.test_terminal_validation) ... ok
+test_token_does_not_follow_replacement_instance (tests.test_service_runs.ServiceRuns.test_token_does_not_follow_replacement_instance) ... ok
+test_tool_events_are_forwarded_without_redispatch (tests.test_service_runs.ServiceRuns.test_tool_events_are_forwarded_without_redispatch) ... ok
+test_binding_mismatch_and_tampering (tests.test_service_tool_gateway.GatewayTests.test_binding_mismatch_and_tampering) ... ok
+test_direct_cancellation_and_expiry (tests.test_service_tool_gateway.GatewayTests.test_direct_cancellation_and_expiry) ... ok
+test_no_route_when_unconfigured (tests.test_service_tool_gateway.GatewayTests.test_no_route_when_unconfigured) ... ok
+test_recheck_after_initialization_and_approval_guard (tests.test_service_tool_gateway.GatewayTests.test_recheck_after_initialization_and_approval_guard) ... ok
+test_revoke_one_in_flight (tests.test_service_tool_gateway.GatewayTests.test_revoke_one_in_flight) ... ok
+test_scoped_discovery_and_denials (tests.test_service_tool_gateway.GatewayTests.test_scoped_discovery_and_denials) ... ok
+test_write_race_and_unknown (tests.test_service_tool_gateway.GatewayTests.test_write_race_and_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 5.309s
+
+OK

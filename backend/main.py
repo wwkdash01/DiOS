@@ -8,6 +8,8 @@ from fastapi import APIRouter
 from app.db.database import init_db
 from app.api.os import models, agents, events, subscriptions, connectors, mcp_servers, skills, mcp_registry, a2a, runtime_tasks
 from app.api.apps import chat as chat_app
+from app.api import service_runs
+from app.services.service_tool_gateway import install_gateway
 from app.api.internal import e2ag_mcp
 from app.services.cron_scheduler import cron_scheduler
 from app.services.connector_poller import connector_poller
@@ -45,6 +47,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="DiOS", description="DiFlow Intelligent Operation System", lifespan=lifespan)
 
+install_gateway(app)
 app.add_middleware(AccessTokenMiddleware)
 app.add_middleware(
     CORSMiddleware,
@@ -78,6 +81,7 @@ app.include_router(e2ag_mcp.router, prefix="/api")
 apps_router = APIRouter(prefix="/api/apps")
 apps_router.include_router(chat_app.router)
 app.include_router(apps_router)
+app.include_router(service_runs.router)
 
 
 @app.get("/health")
