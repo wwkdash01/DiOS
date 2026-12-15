@@ -45,3 +45,5 @@ dios-platform-mcp --config /run/private/bindings.json --port 13189
 可选的[独立工具审批](../../docs/design/independent-tool-decisions.md)需要单独加入 controls 并配置审批人映射和验签公钥。未配置时仍隐藏并拒绝这两项工具。签名私钥只留在已认证真人操作的业务应用后端。
 
 查询[已准入镜像及可见部署事实](../../docs/design/approved-images.md)时，在获权绑定的 controls 增加 dios_list_approved_images。[全量发现样例](../../docs/design/evidence/approved-images/tools.json)包含所有可选工具，实际权限按会话过滤。镜像成功结果的业务字段见 [approved-images.schema.json](approved-images.schema.json)。
+
+需要查询[授权执行时序](../../docs/design/run-traces.md)时，在指定主体绑定的 controls 显式加入 dios_get_run_trace。输入仅含 run_id。复用 run.read 和 tool.read，默认发现不变。未知模型时间不作推断。见[授权与撤销回执](../../docs/design/evidence/run-traces/task-mcp.json)。

@@ -4,7 +4,7 @@ import asyncio
 
 from dios_sdk import TaskClient, WorkloadError
 
-from . import approvals, controls, images
+from . import approvals, controls, images, traces
 from .common import ID, Denied, select, tool
 
 PAGE = dict(
@@ -46,6 +46,7 @@ TOOLS = [
         PAGE,
     ),
 ] + controls.TOOLS + approvals.TOOLS + [images.TOOL]
+TOOLS.append(traces.TOOL)
 
 IDENTITY = {"issuer", "audience", "scope", "id", "subject", "actor", "revision"}
 SUMMARY = "id state version attempt_id created_at updated_at cancel_requested sample_id task_kind profile_id revision_ref deployment_id observed_at"
@@ -171,7 +172,9 @@ async def execute(binding, name, args, check):
     try:
         profiles = await asyncio.to_thread(verify, client, row["principal"])
         check()
-        if name == images.NAME:
+        if name == traces.NAME:
+            value = await traces.execute(binding, client, args, check)
+        elif name == images.NAME:
             value = await images.execute(binding, client, args, profiles, check)
         elif name in approvals.NAMES:
             value = await approvals.execute(binding, client, name, args, check)

@@ -496,6 +496,9 @@ register_packages(router, service)
 from .image_admissions import register as register_image_admissions
 register_image_admissions(router, service)
 
+from .run_traces import register as register_traces
+register_traces(router, service)
+
 from .runtime_consumption import register as register_consumption
 register_consumption(router, service)
 

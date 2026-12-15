@@ -23,6 +23,7 @@ from app.services import (
 )
 from app.services.http_internal import internal_client
 from app.services.managed_service_recovery import CallOwner
+from app.services.run_traces import service as traces
 from app.services.service_runs import identity, protocol
 from app.services.service_runs.identity import Nonce, Thread, Turn
 
@@ -39,6 +40,7 @@ class OwnedResponse(StreamingResponse):
                     await self.body_iterator.aclose()
                 finally:
                     await self.owner.close("SERVICE_STREAM_INTERRUPTED")
+                    await self.recorder.persist()
 
 
 def nonce(claims, call_id):
@@ -96,7 +98,7 @@ async def admit(owner, app, claims, token):
 
 @router.post("", response_class=StreamingResponse)
 async def run(agentId: str, request: Request):
-    started = time.monotonic()
+    started, epoch = time.monotonic(), time.time()
     data = await protocol.body(request)
     config, app, claims = identity.authenticate(
         request, agentId, data["threadId"], data["runId"], "run"
@@ -112,8 +114,9 @@ async def run(agentId: str, request: Request):
     deadline = min(
         started + config.total_seconds, time.monotonic() + claims.exp - time.time()
     )
+    recorder = traces.Recorder(owner.id, started, epoch)
     response = OwnedResponse(
-        stream(turn, token, data, deadline, config.idle_seconds, owner),
+        stream(turn, token, data, deadline, config.idle_seconds, owner, recorder),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-store",
@@ -121,6 +124,7 @@ async def run(agentId: str, request: Request):
             "X-Call-Id": owner.id,
         },
     )
+    response.recorder = recorder
     response.owner = owner
     return response
 
@@ -181,7 +185,8 @@ async def monitor(call_id, closing):
             continue
 
 
-async def upstream(turn, token, data, idle):
+async def upstream(turn, token, data, idle, recorder):
+    recorder.mark("waiting")
     # Serialize only readiness, never the lifetime of concurrent conversations.
     async with (
         database.async_session() as db,
@@ -190,7 +195,9 @@ async def upstream(turn, token, data, idle):
             timeout=60,
         ),
     ):
+        recorder.mark("acquired")
         profile = await asyncio.to_thread(identity.profile_for, turn.agent_id)
+        recorder.model = profile.config.model
         if not identity.authorized(turn, profile):
             raise HTTPException(403, "SERVICE_ACCESS_REVOKED")
         url = await agent_runtime.ensure_running(
@@ -202,8 +209,14 @@ async def upstream(turn, token, data, idle):
             raise HTTPException(403, "SERVICE_ACCESS_REVOKED")
         active.instance = current
         await db.commit()
+    recorder.mark("ready")
     await managed_admission.dispatch(turn.call_id)
-    headers = {"Accept": "text/event-stream", "Authorization": "Bearer " + token}
+    recorder.mark("sent")
+    headers = {
+        "traceparent": recorder.traceparent,
+        "Accept": "text/event-stream",
+        "Authorization": "Bearer " + token,
+    }
     async with (
         internal_client(timeout=idle) as client,
         client.stream("POST", url + "/v1/runs", json=data, headers=headers) as response,
@@ -237,10 +250,10 @@ async def settle(turn, terminal, receipt_hash):
         await db.commit()
 
 
-async def stream(turn, token, data, deadline, idle, owner):
+async def stream(turn, token, data, deadline, idle, owner, recorder):
     receipt = hashlib.sha256()
     sequence = protocol.Sequence(turn)
-    source = upstream(turn, token, data, idle)
+    source = upstream(turn, token, data, idle, recorder)
     closing = asyncio.Event()
     watch = asyncio.create_task(monitor(turn.call_id, closing))
     frame = b""
@@ -267,6 +280,7 @@ async def stream(turn, token, data, deadline, idle, owner):
             event = pending.result()
             if event is None:
                 if sequence.terminal:
+                    recorder.mark("stream_end")
                     await settle(turn, sequence.terminal, receipt.hexdigest())
                     yield frame
                     return
@@ -276,6 +290,9 @@ async def stream(turn, token, data, deadline, idle, owner):
             if token.encode() in frame:
                 raise ValueError
             sequence.accept(event)
+            recorder.mark("event")
+            if event["type"] == "TEXT_MESSAGE_CONTENT" and event["delta"]:
+                recorder.mark("text")
             receipt.update(frame)
             if not sequence.terminal:
                 yield frame
@@ -283,6 +300,7 @@ async def stream(turn, token, data, deadline, idle, owner):
         error = "SERVICE_STREAM_INVALID"
     finally:
         with anyio.CancelScope(shield=True):
+            recorder.mark("stream_end")
             tasks = [task for task in (watch, pending) if task]
             # Let the monitor release its SQLite read transaction normally.
             closing.set()
@@ -300,3 +318,48 @@ async def stream(turn, token, data, deadline, idle, owner):
             "message": "Service interrupted. Verify any tool effects.",
         }
     )
+
+
+@router.post("/{runId}/trace")
+async def own_trace(agentId: str, runId: str, request: Request):
+    data = await protocol.body(request, cancel=True)
+    _, app, claims = identity.authenticate(
+        request, agentId, data["threadId"], runId, "trace"
+    )
+    try:
+        async with asyncio.timeout(5), database.async_session() as db:
+            await managed_admission.assert_not_restoring(db)
+            row = (
+                await db.execute(
+                    traces.calls().where(
+                        Turn.agent_id == agentId,
+                        Turn.run_id == runId,
+                        Turn.thread_id == claims.thread_id,
+                        Turn.app_id == claims.app_id,
+                        Turn.sub == claims.sub,
+                        Turn.iss == claims.iss,
+                    )
+                )
+            ).one_or_none()
+            if not row:
+                raise HTTPException(404, "RUN_NOT_FOUND")
+            turn, call = row
+            db.add(nonce(claims, turn.call_id))
+            value = await traces.trace(db, turn, call)
+            # Current authorization is required even for a cancelled or expired turn.
+            _, current, fresh = identity.authenticate(
+                request, agentId, turn.thread_id, runId, "trace"
+            )
+            if (
+                app != current
+                or claims != fresh
+                or turn.policy_hash
+                != await asyncio.to_thread(identity.fingerprint, current, turn)
+            ):
+                raise HTTPException(403, "SERVICE_ACCESS_REVOKED")
+            await db.commit()
+            return JSONResponse(value, headers={"Cache-Control": "no-store"})
+    except IntegrityError:
+        raise HTTPException(409, "DUPLICATE_SERVICE_REQUEST") from None
+    except (RuntimeErrorCode, TimeoutError):
+        raise HTTPException(503, "SERVICE_TRACE_UNAVAILABLE") from None

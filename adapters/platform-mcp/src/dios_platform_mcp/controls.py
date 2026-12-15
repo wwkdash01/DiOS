@@ -4,7 +4,7 @@ import re
 
 import httpx
 
-from . import approvals, images
+from . import approvals, images, traces
 from .common import ID, Denied, select, tool
 
 VERSION = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
@@ -35,7 +35,11 @@ NAMES = {t.name for t in TOOLS}
 def enabled(row, name):
     if name in approvals.NAMES and not isinstance(row.get("approval"), dict):
         return False
-    if name != images.NAME and name not in NAMES and name not in approvals.NAMES:
+    if (
+        name not in {images.NAME, traces.NAME}
+        and name not in NAMES
+        and name not in approvals.NAMES
+    ):
         return True
     allowed = row.get("controls", [])
     return isinstance(allowed, list) and name in allowed

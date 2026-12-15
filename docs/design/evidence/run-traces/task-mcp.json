@@ -1,0 +1,143 @@
+{
+  "before": {
+    "error": "TRACE_NOT_VISIBLE",
+    "status": 404
+  },
+  "granted": {
+    "run_id": "fd22c1e2-f3df-4c0f-8b22-3e56b3baf464",
+    "state": "succeeded",
+    "duration_ms": 568.011,
+    "spans": [
+      {
+        "id": "0",
+        "parent_id": null,
+        "phase": "run",
+        "source": "control",
+        "state": "succeeded",
+        "start_ms": 0,
+        "duration_ms": 568.011,
+        "attempt_id": null
+      },
+      {
+        "id": "1",
+        "parent_id": "0",
+        "phase": "queue",
+        "source": "runtime_ledger",
+        "state": "observed",
+        "start_ms": 0.0,
+        "duration_ms": 108.026,
+        "attempt_id": null
+      },
+      {
+        "id": "2",
+        "parent_id": "0",
+        "phase": "attempt",
+        "source": "runtime_ledger",
+        "state": "completed",
+        "start_ms": 108.026,
+        "duration_ms": 459.985,
+        "attempt_id": "61b3a878-7faa-4ccd-b12f-658a21f32ca6"
+      },
+      {
+        "id": "3",
+        "parent_id": "2",
+        "phase": "claimed",
+        "source": "phase_report",
+        "state": "observed",
+        "start_ms": 108.026,
+        "duration_ms": 130.999,
+        "attempt_id": "61b3a878-7faa-4ccd-b12f-658a21f32ca6"
+      },
+      {
+        "id": "4",
+        "parent_id": "2",
+        "phase": "preparing",
+        "source": "phase_report",
+        "state": "observed",
+        "start_ms": 239.025,
+        "duration_ms": 22.007,
+        "attempt_id": "61b3a878-7faa-4ccd-b12f-658a21f32ca6"
+      },
+      {
+        "id": "5",
+        "parent_id": "2",
+        "phase": "creating_session",
+        "source": "phase_report",
+        "state": "observed",
+        "start_ms": 261.033,
+        "duration_ms": 135.988,
+        "attempt_id": "61b3a878-7faa-4ccd-b12f-658a21f32ca6"
+      },
+      {
+        "id": "6",
+        "parent_id": "2",
+        "phase": "waiting_model",
+        "source": "phase_report",
+        "state": "observed",
+        "start_ms": 397.021,
+        "duration_ms": 31.985,
+        "attempt_id": "61b3a878-7faa-4ccd-b12f-658a21f32ca6"
+      },
+      {
+        "id": "7",
+        "parent_id": "2",
+        "phase": "streaming",
+        "source": "phase_report",
+        "state": "observed",
+        "start_ms": 429.006,
+        "duration_ms": 53.993,
+        "attempt_id": "61b3a878-7faa-4ccd-b12f-658a21f32ca6"
+      },
+      {
+        "id": "8",
+        "parent_id": "2",
+        "phase": "validating",
+        "source": "phase_report",
+        "state": "observed",
+        "start_ms": 482.999,
+        "duration_ms": 85.012,
+        "attempt_id": "61b3a878-7faa-4ccd-b12f-658a21f32ca6"
+      },
+      {
+        "id": "9",
+        "parent_id": "2",
+        "phase": "authorization",
+        "source": "monotonic",
+        "state": "allow",
+        "start_ms": null,
+        "duration_ms": 21.627,
+        "attempt_id": "61b3a878-7faa-4ccd-b12f-658a21f32ca6"
+      },
+      {
+        "id": "10",
+        "parent_id": "2",
+        "phase": "authorization",
+        "source": "monotonic",
+        "state": "allow",
+        "start_ms": null,
+        "duration_ms": 28.48,
+        "attempt_id": "61b3a878-7faa-4ccd-b12f-658a21f32ca6"
+      },
+      {
+        "id": "11",
+        "parent_id": "2",
+        "phase": "authorization",
+        "source": "monotonic",
+        "state": "allow",
+        "start_ms": null,
+        "duration_ms": 28.959,
+        "attempt_id": "61b3a878-7faa-4ccd-b12f-658a21f32ca6"
+      }
+    ],
+    "truncated": false,
+    "unknown": [
+      "model",
+      "model_queue",
+      "model_first_token"
+    ]
+  },
+  "revoked": {
+    "error": "TRACE_NOT_VISIBLE",
+    "status": 404
+  }
+}
