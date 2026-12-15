@@ -96,7 +96,7 @@ class Resource:
             headers = {"Cache-Control": "no-store"}
             if status in (401, 403):
                 headers["WWW-Authenticate"] = (
-                    f'Bearer resource_metadata="{self.config.origin}{self.path}", scope="dios.read"'
+                    f'Bearer resource_metadata="{self.config.origin}{self.path}"'
                 )
             return await JSONResponse({"error": exc.code}, status, headers=headers)(
                 scope, receive, send

@@ -1,6 +1,8 @@
 """Human-only OAuth bindings and subtractive permissions over runtime principals."""
 
 import asyncio
+import base64
+import json
 import os
 from pathlib import Path
 from urllib.parse import quote_plus, urlsplit
@@ -108,6 +110,31 @@ def deny(code="AUTH_ACTION_DENIED"):
     raise RuntimeErrorCode(code)
 
 
+def verify_resource(token, provider, claims):
+    """An active introspection may expand audiences. Narrow it with the same JWT."""
+    try:
+        header, payload, signature = token.split(".")
+        raw = json.loads(
+            base64.b64decode(
+                payload + "=" * (-len(payload) % 4), altchars=b"-_", validate=True
+            )
+        )
+        aud = raw.get("aud")
+        if (
+            not header
+            or not signature
+            or aud not in (provider["audience"], [provider["audience"]])
+            or raw.get("iss") != claims["issuer"]
+            or raw.get("sub") != claims["subject"]
+            or raw.get("azp", raw.get("client_id")) != claims["client_id"]
+        ):
+            deny("AUTH_UNAUTHENTICATED")
+        # The JWT can only narrow the server-verified scope, never add authority.
+        return [scope for scope in claims["scopes"] if scope in raw["scope"].split()]
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        deny("AUTH_UNAUTHENTICATED")
+
+
 class Identity:
     """Lives for one request. No operator fallback or bearer forwarding."""
 
@@ -144,6 +171,8 @@ class Identity:
             [provider["client_id"]] if web else config.clients
         ):
             deny("AUTH_UNAUTHENTICATED")
+        if not web:
+            claims["scopes"] = verify_resource(token, provider, claims)
         if not web and "dios.read" not in claims["scopes"]:
             deny("AUTH_SCOPE_DENIED")
         pid = next(

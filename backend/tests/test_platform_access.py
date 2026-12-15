@@ -1,5 +1,6 @@
 """In-process HTTP MCP, browser and real principal/target DB with fake IdP."""
 
+import base64
 import json
 import os
 import sys
@@ -59,7 +60,7 @@ class Access(unittest.IsolatedAsyncioTestCase):
         self.revoked = False
 
         def introspect(request):
-            token = parse_qs(request.content.decode())["token"][0]
+            token = parse_qs(request.content.decode())["token"][0].split(".")[0]
             if token == "down":
                 return httpx.Response(503)
             web = token.startswith("web-")
@@ -105,6 +106,28 @@ class Access(unittest.IsolatedAsyncioTestCase):
         )
 
     async def call(self, token="alice", name="dios_get_run", args=None, **headers):
+        resource = ORIGIN + "/dios" + MCP
+        aud = (
+            "wrong"
+            if token.startswith("jwt-")
+            else [resource, "other"]
+            if token.startswith("multi-")
+            else resource
+        )
+        payload = {
+            "aud": aud,
+            "iss": "https://idp",
+            "sub": token.split("-")[-1],
+            "azp": "direct",
+            "scope": "dios.read dios.configure",
+        }
+        token += (
+            "."
+            + base64.urlsafe_b64encode(json.dumps(payload).encode())
+            .decode()
+            .rstrip("=")
+            + ".fixture"
+        )
         return await self.f.client.post(
             MCP,
             headers={
@@ -134,6 +157,8 @@ class Access(unittest.IsolatedAsyncioTestCase):
         )
         for token, status in [
             ("wrong-alice", 401),
+            ("multi-alice", 401),
+            ("jwt-alice", 401),
             ("client-alice", 401),
             ("nobody", 403),
             ("scope-alice", 403),
@@ -249,3 +274,48 @@ class Access(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertTrue(result.json()["result"]["isError"])
         self.assertEqual(await self.body(), body)
+
+    @running
+    async def test_disconnect_cancel_mismatch_and_live_revocation(self):
+        import asyncio
+        from types import SimpleNamespace
+
+        from app.services import platform_follow as follow
+        from app.services.platform_access import directory, limits
+
+        body = await self.body()
+        ref, _, _ = await limits(directory(), "a")
+        user = SimpleNamespace(snapshot=(None, ref))
+        for case in ("disconnect", "cancel", "mismatch", "revoke"):
+            call = "page_workbench_" + case
+            task = asyncio.create_task(
+                self.call(
+                    "alice",
+                    "dios_configure_agent",
+                    dict(agent_id="target", **body),
+                    **{"X-Workbench-Page-Call": call},
+                )
+            )
+            async with asyncio.timeout(3):
+                while not follow.pending:
+                    await asyncio.sleep(0.01)
+            async with follow.claim(user, call, "target") as intent:
+                if case != "disconnect":
+                    values = None if case == "cancel" else body
+                    if case == "mismatch":
+                        values = dict(body, profile_digest="1" * 64)
+                    if case == "revoke":
+                        self.grant["configure"] = False
+                        self.save()
+                    ack = await self.web(
+                        "/targets/target/follow/" + call,
+                        "alice",
+                        "POST",
+                        {"nonce": intent["nonce"], "values": values},
+                    )
+                    self.assertEqual(ack.status_code, 200 if case == "revoke" else 409)
+                    self.assertTrue((await task).json()["result"]["isError"])
+            self.assertTrue((await task).json()["result"]["isError"])
+            self.grant["configure"] = True
+            self.save()
+            self.assertEqual(await self.body(), body)
