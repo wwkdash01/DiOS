@@ -1,0 +1,21 @@
+test_controls_explicit_and_closed (test_platform.PlatformTests.test_controls_explicit_and_closed) ... ok
+test_invalid_inputs_and_identity (test_platform.PlatformTests.test_invalid_inputs_and_identity) ... ok
+test_no_access_and_bad_credential (test_platform.PlatformTests.test_no_access_and_bad_credential) ... ok
+test_revocation (test_platform.PlatformTests.test_revocation) ... ok
+test_visible_views_and_pagination (test_platform.PlatformTests.test_visible_views_and_pagination) ... ok
+test_object_grant_and_revocation (runtime_integration.Integration.test_object_grant_and_revocation) ... <site-packages>/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+ok
+test_opt_in_controls (control_integration.ControlIntegration.test_opt_in_controls) ... ok
+test_approve_deny_replay_readback (approval_integration.ApprovalIntegration.test_approve_deny_replay_readback) ... ok
+test_independent_identity_object_and_expiry (approval_integration.ApprovalIntegration.test_independent_identity_object_and_expiry) ... ok
+test_wrong_invocation_or_approver_token (approval_integration.ApprovalIntegration.test_wrong_invocation_or_approver_token) ... ok
+test_closed_inputs_revocation_and_recheck (test_images.ImageTests.test_closed_inputs_revocation_and_recheck) ... ok
+test_full_discovery (test_images.ImageTests.test_full_discovery) ... ok
+test_visible_pointer_and_page (test_images.ImageTests.test_visible_pointer_and_page) ... ok
+test_public_admissions_filter_and_revocation (image_integration.ImageIntegration.test_public_admissions_filter_and_revocation) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 9.981s
+
+OK

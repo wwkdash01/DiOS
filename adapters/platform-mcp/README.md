@@ -43,3 +43,5 @@ dios-platform-mcp --config /run/private/bindings.json --port 13189
 [设计与限制](../../docs/design/platform-mcp.md) · [集成验证](../../docs/design/evidence/platform-mcp/README.md)
 
 可选的[独立工具审批](../../docs/design/independent-tool-decisions.md)需要单独加入 controls 并配置审批人映射和验签公钥。未配置时仍隐藏并拒绝这两项工具。签名私钥只留在已认证真人操作的业务应用后端。
+
+查询[已准入镜像及可见部署事实](../../docs/design/approved-images.md)时，在获权绑定的 controls 增加 dios_list_approved_images。[全量发现样例](../../docs/design/evidence/approved-images/tools.json)包含所有可选工具，实际权限按会话过滤。镜像成功结果的业务字段见 [approved-images.schema.json](approved-images.schema.json)。

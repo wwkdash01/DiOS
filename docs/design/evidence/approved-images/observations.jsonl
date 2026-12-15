@@ -1,0 +1,6 @@
+{"stage": "available", "count": 0, "observations": []}
+{"stage": "running", "count": 0, "observations": []}
+{"stage": "passed", "count": 1, "observations": [{"version": 3, "state": "passed", "activation": "separate_approval_required", "deployment_observation": {"reason": "DEPLOYMENT_NOT_VISIBLE"}}]}
+{"stage": "no_deployment", "count": 1, "observations": [{"version": 3, "state": "passed", "activation": "separate_approval_required", "deployment_observation": {"reason": "NO_VISIBLE_DEPLOYMENT_BINDING"}}]}
+{"stage": "no_read", "count": 0, "observations": []}
+{"stage": "revoked", "count": 0, "observations": []}

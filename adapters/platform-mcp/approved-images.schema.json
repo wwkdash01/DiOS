@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["items", "next_after"],
+  "$defs": {
+    "id": {"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$"},
+    "item": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["id","profile_id","revision_ref","image","profile_digest","version","state","platform","finished_at","activation","deployment_observation"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},
+        "profile_id":{"$ref":"#/$defs/id"},
+        "revision_ref":{"$ref":"#/$defs/id"},
+        "image":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+        "profile_digest":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+        "version":{"type":"integer","minimum":1},
+        "state":{"const":"passed"},
+        "platform":{"type":"string","pattern":"^[a-zA-Z0-9_.-]{1,64}/[a-zA-Z0-9_.-]{1,64}$"},
+        "finished_at":{"type":"number"},
+        "activation":{"const":"separate_approval_required"},
+        "deployment_observation":{
+          "type":"object","additionalProperties":false,"required":["reason"],
+          "properties":{
+            "state":{"enum":["ready","draining","pending","failed"]},
+            "reason":{"enum":["DEPLOYMENT_NOT_VISIBLE","PROFILE_LOOKUP_UNAVAILABLE","NO_VISIBLE_DEPLOYMENT_BINDING","DEPLOYMENT_STATE_UNCONFIRMED","DEPLOYMENT_BINDING_UNCONFIRMED","DIFFERENT_ACTIVE_REVISION","PROFILE_DIGEST_MISMATCH","ACTIVE_BINDING_MATCHES"]}
+          }
+        }
+      }
+    }
+  },
+  "properties":{
+    "items":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/item"}},
+    "next_after":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]}
+  }
+}
