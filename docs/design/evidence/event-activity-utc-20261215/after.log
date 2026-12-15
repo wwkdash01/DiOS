@@ -1,0 +1,17 @@
+test_aware_offset_preserves_instant (test_event_activity_time.ActivityTimes.test_aware_offset_preserves_instant) ... ok
+test_sqlite_event_overview (test_event_activity_time.ActivityTimes.test_sqlite_event_overview) ... ok
+test_sqlite_gantt (test_event_activity_time.ActivityTimes.test_sqlite_gantt) ... ok
+test_approval_resumes_same_trace_exactly_once (test_e2ag_approval.E2AGApprovalTests.test_approval_resumes_same_trace_exactly_once) ... ok
+test_expired_approval_cannot_resume (test_e2ag_approval.E2AGApprovalTests.test_expired_approval_cannot_resume) ... ok
+test_pending_approval_is_created_and_rejection_is_final (test_e2ag_approval.E2AGApprovalTests.test_pending_approval_is_created_and_rejection_is_final) ... ok
+test_ablation_modes_change_effective_enforcement (test_e2ag_dispatcher.DispatcherGovernanceTests.test_ablation_modes_change_effective_enforcement) ... ok
+test_approval_event_is_held_without_a2a_task (test_e2ag_dispatcher.DispatcherGovernanceTests.test_approval_event_is_held_without_a2a_task) ... ok
+test_denied_event_is_audited_without_a2a_task (test_e2ag_dispatcher.DispatcherGovernanceTests.test_denied_event_is_audited_without_a2a_task) ... ok
+test_replayed_event_is_deduplicated_without_second_log (test_e2ag_dispatcher.DispatcherGovernanceTests.test_replayed_event_is_deduplicated_without_second_log) ... ok
+test_trace_id_is_persisted_on_a2a_task (test_e2ag_dispatcher.DispatcherGovernanceTests.test_trace_id_is_persisted_on_a2a_task) ... ok
+test_valid_unmatched_event_is_audited_as_dispatched (test_e2ag_dispatcher.DispatcherGovernanceTests.test_valid_unmatched_event_is_audited_as_dispatched) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.511s
+
+OK

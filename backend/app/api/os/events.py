@@ -213,6 +213,13 @@ async def list_events(
     }
 
 
+def _activity_utc(value: datetime) -> datetime:
+    """SQLite drops offsets when reading timestamps stored by the UTC task writer."""
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 @router.get("/activity-gantt", response_model=dict)
 async def get_activity_gantt(
     since_minutes: int = Query(60, ge=1, le=7 * 24 * 60),
@@ -252,10 +259,10 @@ async def get_activity_gantt(
     timeline_end: datetime | None = None
 
     for task, agent_name, event_id, event_type, event_source in rows:
-        start_at = task.created_at
+        start_at = _activity_utc(task.created_at)
         running = task.status in ("submitted", "working")
-        end_at = None if running else task.updated_at
-        effective_end = now if running else (task.updated_at or task.created_at)
+        end_at = None if running else _activity_utc(task.updated_at or task.created_at)
+        effective_end = end_at or now
         duration_ms = max(0, int((effective_end - start_at).total_seconds() * 1000))
 
         behaviors = [{"type": "start", "at": start_at.isoformat(), "label": "开始"}]
@@ -336,15 +343,14 @@ async def get_event_activity_overview(event_id: str, db: AsyncSession = Depends(
             agent_name_map = {a.id: a.name for a in agents}
 
     now = datetime.now(timezone.utc)
-    timeline_start = event_log.created_at
-    timeline_end = event_log.created_at
+    timeline_start = timeline_end = _activity_utc(event_log.created_at)
     items: list[EventActivityItemOut] = []
 
     for t in tasks:
-        started_at = t.created_at
+        started_at = _activity_utc(t.created_at)
         is_running = t.status in ("submitted", "working")
-        ended_at = None if is_running else t.updated_at
-        effective_end = now if is_running else (t.updated_at or t.created_at)
+        ended_at = None if is_running else _activity_utc(t.updated_at or t.created_at)
+        effective_end = ended_at or now
         duration_ms = max(0, int((effective_end - started_at).total_seconds() * 1000))
 
         if started_at < timeline_start:

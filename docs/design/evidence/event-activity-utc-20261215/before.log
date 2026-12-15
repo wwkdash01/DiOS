@@ -1,0 +1,5 @@
+test_sqlite_gantt (test_event_activity_time.ActivityTimes.test_sqlite_gantt) ... ERROR
+test_sqlite_event_overview (test_event_activity_time.ActivityTimes.test_sqlite_event_overview) ... ERROR
+TypeError: can't subtract offset-naive and offset-aware datetimes
+TypeError: can't subtract offset-naive and offset-aware datetimes
+FAILED (errors=2)
