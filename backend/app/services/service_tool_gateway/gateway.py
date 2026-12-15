@@ -20,6 +20,9 @@ from app.runtime.store import digest, encoded
 from app.services.service_runs import identity
 
 from .audit import ServiceToolEvent
+from .connections import ALIASES
+from app.db import database
+from sqlalchemy import update
 from .policy import authorize, load
 
 
@@ -44,6 +47,29 @@ def verify_result(target, token, result):
     ):
         raise RuntimeErrorCode("TOOL_RESULT_INVALID")
     return types.CallToolResult.model_validate(result)
+
+
+async def claim_page(turn, event):
+    # A second write must not silently fall back to direct handling.
+    async with database.async_session() as db:
+        intent = await db.get(identity.FollowIntent, turn.call_id)
+        if not intent:
+            return {}
+        if ALIASES[intent.audience] != event.audience:
+            raise RuntimeErrorCode("FOLLOW_RESOURCE_MISMATCH")
+        claim = await db.execute(
+            update(identity.FollowIntent)
+            .where(
+                identity.FollowIntent.call_id == turn.call_id,
+                identity.FollowIntent.dispatch_id.is_(None),
+            )
+            .values(dispatch_id=event.id)
+        )
+        if claim.rowcount != 1:
+            raise RuntimeErrorCode("FOLLOW_ALREADY_CLAIMED")
+        page = intent.page_call
+        await db.commit()
+        return {"X-Workbench-Page-Call": page}
 
 
 class Gateway:
@@ -190,6 +216,8 @@ class Gateway:
                     raise RuntimeErrorCode("SERVICE_GRANT_CHANGED")
 
             headers = {"Authorization": "Bearer " + target.credential}
+            if not target.read_only:
+                headers.update(await claim_page(turn, event))
             async with self.transport.open(reg, headers) as channel:
                 await recheck()
                 # A crash after this commit may have reached the provider.
@@ -224,6 +252,10 @@ class Gateway:
             if isinstance(exc, RuntimeErrorCode) and exc.code in {
                 "INVALID_ARGUMENTS",
                 "WRITE_ALREADY_CLAIMED",
+                "MCP_CONNECTION_REQUIRED",
+                "MCP_CONNECTION_UNAVAILABLE",
+                "FOLLOW_RESOURCE_MISMATCH",
+                "FOLLOW_ALREADY_CLAIMED",
             }:
                 code = exc.code
             if code == "WRITE_ALREADY_CLAIMED":

@@ -247,6 +247,49 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue((await client.call_tool("lookup", {})).isError)
         self.assertIn("denied", [row.outcome for row in await self.events()])
 
+    async def test_signed_follow_is_single_use_and_never_falls_back(self):
+        async with database.async_session() as db:
+            db.add(
+                identity.FollowIntent(
+                    call_id="call-a", audience="non1", page_call="bound-page-000001"
+                )
+            )
+            await db.commit()
+        with patch.dict(
+            "app.services.service_tool_gateway.gateway.ALIASES", non1="provider"
+        ):
+            async with (
+                self.app.router.lifespan_context(self.app),
+                self.client("a") as client,
+            ):
+                self.assertFalse((await client.call_tool("lookup", {})).isError)
+                self.assertFalse(
+                    (await client.call_tool("submit", {"text": "one"})).isError
+                )
+                self.assertTrue(
+                    (await client.call_tool("submit", {"text": "two"})).isError
+                )
+        self.assertEqual(len(self.upstream.calls), 2)
+        self.assertNotIn("X-Workbench-Page-Call", self.upstream.calls[0][0])
+        self.assertEqual(
+            self.upstream.calls[1][0]["X-Workbench-Page-Call"], "bound-page-000001"
+        )
+
+    async def test_signed_follow_rejects_another_target(self):
+        async with database.async_session() as db:
+            db.add(
+                identity.FollowIntent(
+                    call_id="call-a", audience="dios", page_call="bound-page-000002"
+                )
+            )
+            await db.commit()
+        async with (
+            self.app.router.lifespan_context(self.app),
+            self.client("a") as client,
+        ):
+            self.assertTrue((await client.call_tool("submit", {})).isError)
+        self.assertFalse(self.upstream.calls)
+
     async def test_write_race_and_unknown(self):
         async with (
             self.app.router.lifespan_context(self.app),

@@ -42,6 +42,20 @@ class Policy(BaseModel):
     idle_seconds: int = Field(default=100, ge=1, le=900)
 
 
+class Follow(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    audience: str = Field(pattern="^(non1|dios)$")
+    page_call: str = Field(pattern="^[a-zA-Z0-9_-]{16,96}$")
+
+
+class FollowIntent(database.Base):
+    __tablename__ = "service_follow_intents"
+    call_id: Mapped[str] = mapped_column(primary_key=True)
+    audience: Mapped[str]
+    page_call: Mapped[str] = mapped_column(unique=True)
+    dispatch_id: Mapped[str | None]
+
+
 class Claims(BaseModel):
     model_config = ConfigDict(strict=True)
     app_id: Identifier
@@ -56,6 +70,7 @@ class Claims(BaseModel):
     exp: int
     jti: Identifier
     action: str = "run"
+    follow: Follow | None = None
 
 
 class Thread(database.Base):
