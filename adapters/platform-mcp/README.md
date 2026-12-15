@@ -41,3 +41,5 @@ dios-platform-mcp --config /run/private/bindings.json --port 13189
 默认工具及输入见 [tools/list 实录](../../docs/design/evidence/platform-mcp/tools.json)，[result.schema.json](result.schema.json) 校验完整工具回执。成功读取 structuredContent 或解码 content[0].text，失败检查 isError 和 JSON 文本中的 error、可选 status。access 为 restricted 表示权限不足。授权页的 next_cursor 需按原运行、原区段传回 cursor。旧游标失效时重新从首页查。
 
 [设计与限制](../../docs/design/platform-mcp.md) · [集成验证](../../docs/design/evidence/platform-mcp/README.md)
+
+可选的[独立工具审批](../../docs/design/independent-tool-decisions.md)需要单独加入 controls 并配置审批人映射和验签公钥。未配置时仍隐藏并拒绝这两项工具。签名私钥只留在已认证真人操作的业务应用后端。

@@ -4,7 +4,7 @@ import asyncio
 
 from dios_sdk import TaskClient, WorkloadError
 
-from . import controls
+from . import approvals, controls
 from .common import ID, Denied, select, tool
 
 PAGE = dict(
@@ -45,7 +45,7 @@ TOOLS = [
         ),
         PAGE,
     ),
-] + controls.TOOLS
+] + controls.TOOLS + approvals.TOOLS
 
 IDENTITY = {"issuer", "audience", "scope", "id", "subject", "actor", "revision"}
 SUMMARY = "id state version attempt_id created_at updated_at cancel_requested sample_id task_kind profile_id revision_ref deployment_id observed_at"
@@ -171,7 +171,9 @@ async def execute(binding, name, args, check):
     try:
         profiles = await asyncio.to_thread(verify, client, row["principal"])
         check()
-        if name in controls.NAMES and name != "dios_cancel_task":
+        if name in approvals.NAMES:
+            value = await approvals.execute(binding, client, name, args, check)
+        elif name in controls.NAMES and name != "dios_cancel_task":
             value = await controls.agent_request(binding, name, args)
         else:
             value = await asyncio.to_thread(query, client, name, args, profiles)
