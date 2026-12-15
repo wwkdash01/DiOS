@@ -283,3 +283,31 @@ class PlatformTests(unittest.IsolatedAsyncioTestCase):
                 401,
             )
             self.assertFalse(self.requests)
+
+    async def test_controls_explicit_and_closed(self):
+        async with self.session() as client:
+            await self.call("list_agent_targets", error="CONTROL_NOT_GRANTED")
+            self.binding["controls"] = [
+                "dios_configure_agent",
+                "dios_list_agent_targets",
+                "dios_cancel_task",
+            ]
+            self.save()
+            tools = {t.name: t for t in (await client.list_tools()).tools}
+            self.assertEqual(len(tools), 9)
+            self.assertTrue(tools["dios_list_agent_targets"].annotations.readOnlyHint)
+            self.assertFalse(tools["dios_configure_agent"].annotations.readOnlyHint)
+            self.assertFalse(tools["dios_cancel_task"].annotations.readOnlyHint)
+            change = dict(
+                agent_id="target", profile_digest="a" * 64, expected_version="b" * 64
+            )
+            for key in ["actor", "model", "skills", "tools", "url", "env", "token"]:
+                await self.call(
+                    "configure_agent",
+                    dict(change, **{key: "test-only"}),
+                    "INVALID_ARGUMENTS",
+                )
+            self.binding["controls"] = []
+            self.save()
+            await self.call("configure_agent", change, "CONTROL_NOT_GRANTED")
+            self.assertFalse(self.requests)

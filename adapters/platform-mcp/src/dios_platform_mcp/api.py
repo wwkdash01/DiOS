@@ -1,9 +1,10 @@
-"""Read projections of principal-authorized TaskClient responses."""
+"""Principal-authorized runtime tools and opt-in controls."""
 
 import asyncio
 
 from dios_sdk import TaskClient, WorkloadError
 
+from . import controls
 from .common import ID, Denied, select, tool
 
 PAGE = dict(
@@ -44,7 +45,7 @@ TOOLS = [
         ),
         PAGE,
     ),
-]
+] + controls.TOOLS
 
 IDENTITY = {"issuer", "audience", "scope", "id", "subject", "actor", "revision"}
 SUMMARY = "id state version attempt_id created_at updated_at cancel_requested sample_id task_kind profile_id revision_ref deployment_id observed_at"
@@ -123,8 +124,12 @@ def query(client, name, args, profiles):
             items=[select(x, SUMMARY) for x in page["items"]],
         )
     run_id = args.pop("run_id")
-    if name == "dios_get_run":
-        run = client.get(run_id)
+    if name in ("dios_get_run", "dios_cancel_task"):
+        run = (
+            client.get(run_id)
+            if name == "dios_get_run"
+            else client.cancel(run_id, expected_version=args["expected_version"])
+        )
         if run["id"] != run_id or "run.read" not in run["access"]:
             raise Denied("RUN_NOT_VISIBLE")
         return select(run, SUMMARY)
@@ -160,11 +165,16 @@ def query(client, name, args, profiles):
 
 async def execute(binding, name, args, check):
     url, row, token = binding
+    if not controls.enabled(row, name):
+        raise Denied("CONTROL_NOT_GRANTED")
     client = TaskClient(url, token, timeout=10, max_bytes=2 * 1024 * 1024)
     try:
         profiles = await asyncio.to_thread(verify, client, row["principal"])
         check()
-        value = await asyncio.to_thread(query, client, name, args, profiles)
+        if name in controls.NAMES and name != "dios_cancel_task":
+            value = await controls.agent_request(binding, name, args)
+        else:
+            value = await asyncio.to_thread(query, client, name, args, profiles)
         check()
         if await asyncio.to_thread(verify, client, row["principal"]) != profiles:
             raise Denied("PERMISSIONS_CHANGED")

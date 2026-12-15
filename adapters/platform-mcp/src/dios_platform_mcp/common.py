@@ -7,7 +7,7 @@ from mcp import types
 ID = dict(type="string", pattern="^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,199}$")
 
 
-def tool(name, description, required, optional=None):
+def tool(name, description, required, optional=None, *, read=True):
     schema = dict(
         type="object",
         properties={**required, **(optional or {})},
@@ -18,7 +18,7 @@ def tool(name, description, required, optional=None):
         name=name,
         description=description,
         inputSchema=schema,
-        annotations=types.ToolAnnotations(readOnlyHint=True),
+        annotations=types.ToolAnnotations(readOnlyHint=read),
     )
 
 

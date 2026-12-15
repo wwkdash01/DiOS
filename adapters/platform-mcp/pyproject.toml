@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dios-platform-mcp"
 version = "0.1.0"
-description = "MCP adapter for the DiOS runtime read API"
+description = "MCP adapter for the DiOS runtime API"
 requires-python = ">=3.11"
-dependencies = ["mcp==1.30.0", "dios-sdk>=0.1.23,<0.2", "jsonschema>=4.20", "uvicorn>=0.31"]
+dependencies = ["mcp==1.30.0", "dios-sdk>=0.1.23,<0.2", "jsonschema>=4.20", "httpx>=0.28,<1", "uvicorn>=0.31"]
 
 [project.scripts]
 dios-platform-mcp = "dios_platform_mcp.server:main"

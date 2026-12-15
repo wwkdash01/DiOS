@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import APIRouter
 
 from app.db.database import init_db
+from app.api.os import agent_targets
 from app.api.os import models, agents, events, subscriptions, connectors, mcp_servers, skills, mcp_registry, a2a, runtime_tasks
 from app.api.apps import chat as chat_app
 from app.api import service_runs
@@ -67,6 +68,7 @@ os_router.include_router(skills.router)
 os_router.include_router(mcp_registry.router)
 os_router.include_router(a2a.router)
 os_router.include_router(runtime_tasks.router)
+os_router.include_router(agent_targets.router)
 os_router.include_router(runtime_a2a.router)
 os_router.include_router(upgrade.router)
 os_router.include_router(runtime_adoption.router)

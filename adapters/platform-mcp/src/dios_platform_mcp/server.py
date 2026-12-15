@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
+from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
@@ -21,6 +22,7 @@ from starlette.routing import Route
 
 from .api import TOOLS, execute
 from .common import Denied, result
+from .controls import enabled
 
 NAME = "dios-platform"
 VALIDATORS = {t.name: Draft202012Validator(t.inputSchema) for t in TOOLS}
@@ -67,9 +69,12 @@ def make_server(config, token_file=None):
 
     @server.list_tools()
     async def tools():
-        return TOOLS
+        if token_file is None:
+            _, binding = server.request_context.request.scope["mcp_binding"]
+        else:
+            binding = resolve(config, read(token_file).decode().strip())
+        return [t for t in TOOLS if enabled(binding[1], t.name)]
 
-    @server.call_tool(validate_input=False)
     async def call(name, arguments):
         try:
             if name not in VALIDATORS or not VALIDATORS[name].is_valid(arguments):
@@ -98,6 +103,12 @@ def make_server(config, token_file=None):
             # Never include validation payloads, upstream bodies, URLs or exceptions.
             return result({"error": "UPSTREAM_UNCONFIRMED"}, True)
 
+    # Discovery depends on the current binding; avoid a process-wide tool cache.
+    async def dispatch(request):
+        value = await call(request.params.name, request.params.arguments or {})
+        return types.ServerResult(value)
+
+    server.request_handlers[types.CallToolRequest] = dispatch
     return server
 
 

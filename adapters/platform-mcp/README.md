@@ -1,6 +1,6 @@
 # DiOS Platform MCP
 
-独立的只读运行时适配器，使用官方 MCP SDK 和 DiOS TaskClient，支持 Streamable HTTP 和受信宿主启动的 stdio。安装与测试在仓库根目录执行，使用独立 Python 3.11+ 环境。
+独立的运行时适配器，默认只读，使用官方 MCP SDK 和 DiOS TaskClient，支持 Streamable HTTP 和受信宿主启动的 stdio。安装与测试在仓库根目录执行，使用独立 Python 3.11+ 环境。
 
 ```sh
 python -m pip install ./sdk/python ./adapters/platform-mcp
@@ -36,6 +36,8 @@ dios-platform-mcp --config /run/private/bindings.json --port 13189
 
 每个身份用独立绑定，expires_at 为 Unix 秒。原子替换映射完成轮换、停用和撤销。下游固定使用专用 principal，禁止管理员凭据。不得复用入站凭据，日志禁止记录认证头、请求正文和工具结果。远端入口需受控 TLS 代理及固定上游 Host。禁止浏览器直连。
 
-工具及输入见 [tools/list 实录](../../docs/design/evidence/platform-mcp/tools.json)，[result.schema.json](result.schema.json) 校验完整工具回执。成功读取 structuredContent 或解码 content[0].text，失败检查 isError 和 JSON 文本中的 error、可选 status。access 为 restricted 表示权限不足。授权页的 next_cursor 需按原运行、原区段传回 cursor。旧游标失效时重新从首页查。
+启用目标 Agent 配置、就绪检查或 Task 取消时，先按[受限控制说明](../../docs/design/agent-targets.md)设置主体与工具授权。已有绑定保持只读。
+
+默认工具及输入见 [tools/list 实录](../../docs/design/evidence/platform-mcp/tools.json)，[result.schema.json](result.schema.json) 校验完整工具回执。成功读取 structuredContent 或解码 content[0].text，失败检查 isError 和 JSON 文本中的 error、可选 status。access 为 restricted 表示权限不足。授权页的 next_cursor 需按原运行、原区段传回 cursor。旧游标失效时重新从首页查。
 
 [设计与限制](../../docs/design/platform-mcp.md) · [集成验证](../../docs/design/evidence/platform-mcp/README.md)
