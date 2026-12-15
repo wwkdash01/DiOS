@@ -1,0 +1,13 @@
+{
+  "kind": "summarized_observations",
+  "authentication": {"wrong_subject": 403, "bound_callback": 303, "connected_after_disconnect": false},
+  "read": {"tools": ["non1_list_work", "dios_list_agent_targets", "gdw_review_batch"], "succeeded": 3, "terminal": "RUN_FINISHED"},
+  "work": [
+    {"version": 1, "status": "draft", "runs": 0},
+    {"version": 2, "status": "assigned", "runs": 0, "page_receipt": 200},
+    {"version": 3, "status": "in_progress", "runs": 1},
+    {"version": 4, "status": "awaiting_confirmation", "runs": 1, "artifacts": 2, "human_decision": null}
+  ],
+  "cross_resource_http": [401, 401],
+  "browser": {"public_login": 200, "matching_run": true, "execution": "succeeded", "read_tool": "dios_list_agent_targets", "terminal": "RUN_FINISHED"}
+}
