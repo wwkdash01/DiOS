@@ -1,0 +1,36 @@
+{
+  "image": "sha256:99cac22eb195211970b984b833d1dfa510bd85ba094d1f372f9a4c8ba41176b6",
+  "checks": {
+    "unregistered_candidate": "TOOL_NOT_AVAILABLE",
+    "model": "AGENT_CHANGED",
+    "base_url": "AGENT_CHANGED",
+    "tools": "AGENT_CHANGED",
+    "skills": "AGENT_CHANGED",
+    "instruction": "SKILL_CHANGED",
+    "extra_directory": "SKILL_SET_CHANGED",
+    "symlink": "UNEXPECTED_FILE",
+    "secret_bytes": "SECRET_CONTENT_CHANGED",
+    "secret_scope": "SECRET_ACCESS_DENIED",
+    "disabled": "TOOL_NOT_AVAILABLE",
+    "source": "TOOL_VERSION_NOT_PINNED",
+    "new_version_without_grant": "TOOL_NOT_GRANTED",
+    "expanded_channel": "PROFILE_CHANGED",
+    "writable_console_mount": "PROFILE_REQUIRES_READ_ONLY_MOUNTS",
+    "isolation_and_model_network": "EXECUTION_ISOLATION_CONFLICT",
+    "isolation_and_opt_bind": "EXECUTION_ISOLATION_MOUNT_DENIED"
+  },
+  "profile": "7f7aac47e9a6dc389a8d35dc8ee58afa81e7a8085cfd7ac72db3eea307244115",
+  "agent_sha256": "36cc8b93ffa61a060565d023fd97a0907c7f99a7b35a396e7e05f000ed2657df",
+  "skill_sha256": "4e68ab97e533bb0237ac9eea0586885b188590d822c6c7aa1d301518d84fdeb0",
+  "probe": {
+    "uid": 10001,
+    "write_denied": 3,
+    "proxy": false,
+    "writable": {
+      "/opt/dios/agent.json": false,
+      "/opt/dios/skills": false,
+      "/run/secrets/model_key": false
+    },
+    "network": "none"
+  }
+}
