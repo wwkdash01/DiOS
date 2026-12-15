@@ -1,0 +1,44 @@
+{
+  "result": "PASS",
+  "boundary": "customer HTTP -> No.N+1 API -> public DiOS HTTP/SDK -> real E2AG -> Worker Unix channel -> MCP HTTP",
+  "identity": "existing DiOS FilePrincipals/FileApprovers mechanisms; isolated synthetic human c and employee a",
+  "cases": [
+    {
+      "name": "changed session/arguments rejected before decision",
+      "result": "PASS"
+    },
+    {
+      "name": "employee identity cannot act as independent human",
+      "result": "PASS"
+    },
+    {
+      "name": "human approves, Worker executes MCP once, reply replay safe",
+      "result": "PASS",
+      "invocation_id": "427e6936-9981-4b6d-8fa8-67b554a3c734",
+      "approver": "subject:c"
+    },
+    {
+      "name": "human rejection prevents tool execution",
+      "result": "PASS",
+      "invocation_id": "3ef4f546-5fd1-4aaa-9d66-9ffe6e6d33a3",
+      "outcome": "denied"
+    },
+    {
+      "name": "revoked human approval blocked by E2AG at execution and observed by No.N+1",
+      "result": "PASS",
+      "invocation_id": "fe51f949-9384-48a6-a795-4979e50b9af7",
+      "outcome": "APPROVER_FORBIDDEN"
+    }
+  ],
+  "transport": "real TCP HTTP and Linux Unix socket; no mocked authentication, approval, policy or tool transport",
+  "work_id": "work-95474e4f2921ff40ee56cdcb3ea027c6",
+  "run_id": "e383a399-eb61-466b-8d87-a7f578535d3f",
+  "tool_executions": 1,
+  "work_state": "running",
+  "business_confirmation": null,
+  "not_qualified": [
+    "customer workflow or named business approver",
+    "IdP login (unchanged)",
+    "native agent/model process (unchanged)"
+  ]
+}

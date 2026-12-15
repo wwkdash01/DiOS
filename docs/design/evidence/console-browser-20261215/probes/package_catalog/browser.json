@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "checks": [
+    "real-api-login",
+    "browser-locale-default",
+    "auto-theme-default",
+    "catalog-pagination",
+    "filter-version-normalization",
+    "api-console-parity",
+    "detail-evidence-and-conditions",
+    "language-switch",
+    "dark-theme",
+    "deep-link-reload",
+    "mobile-layout",
+    "invalid-evidence-visible",
+    "empty-state",
+    "error-and-retry",
+    "auto-theme-follows-system",
+    "english-browser-locale-default"
+  ],
+  "pageErrors": []
+}

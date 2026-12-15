@@ -1,0 +1,8 @@
+test_new_round_still_rechecks_live_e2ag_at_dispatch (test_rework.ReworkIntegrationTests.test_new_round_still_rechecks_live_e2ag_at_dispatch) ... ok
+test_revoked_review_access_and_disabled_employee_block_rework (test_rework.ReworkIntegrationTests.test_revoked_review_access_and_disabled_employee_block_rework) ... ok
+test_two_real_runs_have_separate_authority_and_preserved_decisions (test_rework.ReworkIntegrationTests.test_two_real_runs_have_separate_authority_and_preserved_decisions) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 20.340s
+
+OK

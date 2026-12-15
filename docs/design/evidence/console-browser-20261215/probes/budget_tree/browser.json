@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "parent-tree-total",
+    "child-parent-ceiling",
+    "english",
+    "dark-mobile"
+  ],
+  "page_errors": []
+}

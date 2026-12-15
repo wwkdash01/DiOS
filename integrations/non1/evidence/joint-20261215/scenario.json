@@ -1,0 +1,80 @@
+{
+  "employee": "employee-b975733e6ca40ea4b27fcebb2e2dbc0e",
+  "principal": "subject:a",
+  "profile_digest": "0b616b75526d76182585c8f866bce7efc3e9a6cf698a3f6e261ed187917c6c13",
+  "work": "work-6d89cff76e8ae6f060e57bb6f5e534a2",
+  "reader_dispatch": 403,
+  "distinct_authorizations": true,
+  "trial": {
+    "run": "957c9fc9-6c0c-4b53-a20a-276f74e5585f",
+    "attempt": "5980916b-8876-4ce5-a380-10f7dbd7bfa1",
+    "artifacts": [
+      [
+        "9276373b-f45b-4204-b1d7-5364f77e6f13",
+        "68a2012835845c140e4fc32bef6c7d84d6590fa871c3d875d0e5b5211e7c1a8f"
+      ],
+      [
+        "5727fe15-5959-42ed-83f7-372af0080ae1",
+        "c7e41fc72d1b95a11f2c3ccec76f7eb8585bc66ef08d6feaa1212f3eb015aeba"
+      ],
+      [
+        "dede8181-b62d-4b31-9cf1-4cf03dc25173",
+        "5417df7cba2f6a0b6e48c7aeaf301e5cf7e9860e21b31653ec449ad7cb8a356a"
+      ]
+    ]
+  },
+  "rounds": [
+    {
+      "run": "62b179e8-5bf2-40e4-9866-47a935ab5a91",
+      "attempt": "bc6fd6e3-fed2-45f6-89cb-6087339a602c",
+      "artifacts": [
+        [
+          "efad240e-2503-437e-be18-cb524d2088a1",
+          "68a2012835845c140e4fc32bef6c7d84d6590fa871c3d875d0e5b5211e7c1a8f"
+        ],
+        [
+          "edb9d902-a43f-4c92-aa97-ca08e5c58279",
+          "c7e41fc72d1b95a11f2c3ccec76f7eb8585bc66ef08d6feaa1212f3eb015aeba"
+        ],
+        [
+          "8aa757d8-c9d1-4262-8e8a-78cbca6342e9",
+          "5417df7cba2f6a0b6e48c7aeaf301e5cf7e9860e21b31653ec449ad7cb8a356a"
+        ]
+      ],
+      "number": 1,
+      "state": "needs_revision",
+      "decision": {
+        "actor": "admin",
+        "decision": "reject",
+        "mode": "manual",
+        "note": "补充来源"
+      }
+    },
+    {
+      "run": "585b33ff-4e40-43bf-bfb3-2d282a51d3bb",
+      "attempt": "98d50931-3e64-436d-9bb8-203ed37972de",
+      "artifacts": [
+        [
+          "176ece21-4099-4f03-affb-7dbcc856f5cd",
+          "68a2012835845c140e4fc32bef6c7d84d6590fa871c3d875d0e5b5211e7c1a8f"
+        ],
+        [
+          "29add1c9-94bd-4137-bbc4-b316f864e7f9",
+          "c7e41fc72d1b95a11f2c3ccec76f7eb8585bc66ef08d6feaa1212f3eb015aeba"
+        ],
+        [
+          "51ba8358-2fae-42af-84e7-096e03898e89",
+          "5417df7cba2f6a0b6e48c7aeaf301e5cf7e9860e21b31653ec449ad7cb8a356a"
+        ]
+      ],
+      "number": 2,
+      "state": "confirmed",
+      "decision": {
+        "actor": "admin",
+        "decision": "accept",
+        "mode": "manual",
+        "note": "确认测试结果"
+      }
+    }
+  ]
+}

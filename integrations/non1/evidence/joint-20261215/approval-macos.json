@@ -1,0 +1,9 @@
+{
+  "result": "FAIL",
+  "boundary": "customer HTTP -> No.N+1 API -> public DiOS HTTP/SDK -> real E2AG -> Worker Unix channel -> MCP HTTP",
+  "identity": "existing DiOS FilePrincipals/FileApprovers mechanisms; isolated synthetic human c and employee a",
+  "cases": [],
+  "transport": "real TCP HTTP and Linux Unix socket; no mocked authentication, approval, policy or tool transport",
+  "work_id": "work-95474e4f2921ff40ee56cdcb3ea027c6",
+  "run_id": "c9fa8642-355a-41bf-ba47-abf39616e4f9"
+}

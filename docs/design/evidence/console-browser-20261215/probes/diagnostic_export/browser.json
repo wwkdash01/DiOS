@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "actual-zip-download",
+    "export-failure-visible-and-retryable",
+    "english",
+    "dark-mobile"
+  ],
+  "page_errors": []
+}

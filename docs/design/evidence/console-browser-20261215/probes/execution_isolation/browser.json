@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "legacy-profile-no-isolation-claim",
+    "strict-profile-declaration",
+    "english",
+    "dark-mobile"
+  ],
+  "page_errors": []
+}

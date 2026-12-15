@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "attempt-session",
+    "approval-unknown-separated",
+    "pinned-source-version",
+    "follow-source",
+    "english",
+    "dark-mobile"
+  ],
+  "page_errors": []
+}

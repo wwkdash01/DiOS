@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "real-api-settlement-visible",
+    "uncertain-cost-retained",
+    "unsupported-cap-blocked",
+    "budget-exhaustion-visible",
+    "english-dark",
+    "mobile-layout"
+  ],
+  "page_errors": []
+}

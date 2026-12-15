@@ -1,0 +1,1479 @@
+{
+  "version": "ec93881b8f556b5124d97acbcb02df5dac65380e",
+  "branch": "fix/tool-result-reference-27",
+  "repository": "HQIT/DiOS",
+  "review": "2026-12-15",
+  "basis": "author snapshot / source + isolated browser + upstream fixtures",
+  "verdict": "partial",
+  "product_acceptance": "pending",
+  "route_declarations": 153,
+  "groups": 18,
+  "by_category": {
+    "页面已请求": 37,
+    "待实测": 50,
+    "系统／协议": 8,
+    "核对等价操作": 8,
+    "未见操作": 32,
+    "样例覆盖": 7,
+    "待核职责": 11
+  },
+  "details": [
+    {
+      "group": "WD01",
+      "method": "GET",
+      "path": "/api/os/runtime/contracts",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/application_contracts.py#L28",
+      "handler": "contracts",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD01",
+      "method": "GET",
+      "path": "/api/os/runtime/applications",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/application_contracts.py#L33",
+      "handler": "applications",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD01",
+      "method": "POST",
+      "path": "/api/os/runtime/applications/compatibility",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/application_contracts.py#L42",
+      "handler": "check",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD01",
+      "method": "POST",
+      "path": "/api/os/runtime/identity/logout/{provider_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L117",
+      "handler": "backchannel_logout",
+      "state": "系统／协议",
+      "observed_status": []
+    },
+    {
+      "group": "WD01",
+      "method": "GET",
+      "path": "/api/os/runtime/identity",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L204",
+      "handler": "identity",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD01",
+      "method": "GET",
+      "path": "/api/os/runtime/profiles",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L210",
+      "handler": "profiles",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD01",
+      "method": "GET",
+      "path": "/api/os/runtime/samples",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L284",
+      "handler": "samples",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD02",
+      "method": "GET",
+      "path": "/api/os/models",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/models.py#L12",
+      "handler": "list_models",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD02",
+      "method": "POST",
+      "path": "/api/os/models",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/models.py#L18",
+      "handler": "create_model",
+      "state": "页面已请求",
+      "observed_status": [
+        201
+      ]
+    },
+    {
+      "group": "WD02",
+      "method": "GET",
+      "path": "/api/os/models/{model_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/models.py#L32",
+      "handler": "get_model",
+      "state": "核对等价操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD02",
+      "method": "PUT",
+      "path": "/api/os/models/{model_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/models.py#L40",
+      "handler": "update_model",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD02",
+      "method": "DELETE",
+      "path": "/api/os/models/{model_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/models.py#L52",
+      "handler": "delete_model",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD02",
+      "method": "GET",
+      "path": "/api/os/mcp-registry/search",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/mcp_registry.py#L118",
+      "handler": "search_registry",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD02",
+      "method": "GET",
+      "path": "/api/os/mcp-servers",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/mcp_servers.py#L34",
+      "handler": "list_mcp_servers",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD02",
+      "method": "POST",
+      "path": "/api/os/mcp-servers",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/mcp_servers.py#L40",
+      "handler": "create_mcp_server",
+      "state": "页面已请求",
+      "observed_status": [
+        201
+      ]
+    },
+    {
+      "group": "WD02",
+      "method": "GET",
+      "path": "/api/os/mcp-servers/{server_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/mcp_servers.py#L64",
+      "handler": "get_mcp_server",
+      "state": "核对等价操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD02",
+      "method": "PUT",
+      "path": "/api/os/mcp-servers/{server_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/mcp_servers.py#L72",
+      "handler": "update_mcp_server",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD02",
+      "method": "DELETE",
+      "path": "/api/os/mcp-servers/{server_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/mcp_servers.py#L96",
+      "handler": "delete_mcp_server",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD02",
+      "method": "GET",
+      "path": "/api/os/skills",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/skills.py#L45",
+      "handler": "list_skills",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD02",
+      "method": "POST",
+      "path": "/api/os/skills",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/skills.py#L51",
+      "handler": "create_skill",
+      "state": "页面已请求",
+      "observed_status": [
+        201
+      ]
+    },
+    {
+      "group": "WD02",
+      "method": "GET",
+      "path": "/api/os/skills/registry",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/skills.py#L65",
+      "handler": "search_registry",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD02",
+      "method": "POST",
+      "path": "/api/os/skills/import-git",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/skills.py#L78",
+      "handler": "import_from_git",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD02",
+      "method": "GET",
+      "path": "/api/os/skills/{skill_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/skills.py#L121",
+      "handler": "get_skill",
+      "state": "核对等价操作",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD02",
+      "method": "PUT",
+      "path": "/api/os/skills/{skill_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/skills.py#L129",
+      "handler": "update_skill",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD02",
+      "method": "DELETE",
+      "path": "/api/os/skills/{skill_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/skills.py#L141",
+      "handler": "delete_skill",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD03",
+      "method": "GET",
+      "path": "/api/os/runtime/principals/{id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_principals.py#L32",
+      "handler": "read",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD03",
+      "method": "PUT",
+      "path": "/api/os/runtime/principals/{id}/enabled",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_principals.py#L37",
+      "handler": "enabled",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD03",
+      "method": "POST",
+      "path": "/api/os/runtime/delegations",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L192",
+      "handler": "delegation_issue",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD03",
+      "method": "GET",
+      "path": "/api/os/runtime/delegations/{reference}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L196",
+      "handler": "delegation_show",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD03",
+      "method": "POST",
+      "path": "/api/os/runtime/delegations/{reference}/revoke",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L200",
+      "handler": "delegation_revoke",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD04",
+      "method": "GET",
+      "path": "/api/os/runtime/runs",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L293",
+      "handler": "listing",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD04",
+      "method": "POST",
+      "path": "/api/os/runtime/runs",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L355",
+      "handler": "submit",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD04",
+      "method": "GET",
+      "path": "/api/os/runtime/runs/{run_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L361",
+      "handler": "detail",
+      "state": "样例覆盖",
+      "observed_status": []
+    },
+    {
+      "group": "WD04",
+      "method": "GET",
+      "path": "/api/os/runtime/runs/{run_id}/evidence",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L365",
+      "handler": "evidence",
+      "state": "样例覆盖",
+      "observed_status": []
+    },
+    {
+      "group": "WD04",
+      "method": "POST",
+      "path": "/api/os/runtime/runs/{run_id}/cancel",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L370",
+      "handler": "cancel",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD04",
+      "method": "POST",
+      "path": "/api/os/runtime/runs/{run_id}/revoke",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L377",
+      "handler": "revoke",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD04",
+      "method": "GET",
+      "path": "/api/os/runtime/runs/{run_id}/artifacts/{artifact_id}/preview",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L384",
+      "handler": "preview",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD04",
+      "method": "GET",
+      "path": "/api/os/runtime/runs/{run_id}/artifacts/{artifact_id}/download",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L397",
+      "handler": "download",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD05",
+      "method": "GET",
+      "path": "/api/os/agents",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/agents.py#L54",
+      "handler": "list_agents",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD05",
+      "method": "POST",
+      "path": "/api/os/agents",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/agents.py#L69",
+      "handler": "create_agent",
+      "state": "页面已请求",
+      "observed_status": [
+        201
+      ]
+    },
+    {
+      "group": "WD05",
+      "method": "GET",
+      "path": "/api/os/agents/{agent_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/agents.py#L104",
+      "handler": "get_agent",
+      "state": "核对等价操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD05",
+      "method": "PUT",
+      "path": "/api/os/agents/{agent_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/agents.py#L116",
+      "handler": "update_agent",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD05",
+      "method": "DELETE",
+      "path": "/api/os/agents/{agent_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/agents.py#L145",
+      "handler": "delete_agent",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD06",
+      "method": "GET",
+      "path": "/api/os/a2a/runtime/recovery",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/a2a.py#L32",
+      "handler": "managed_recovery_status",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD06",
+      "method": "POST",
+      "path": "/api/os/a2a/runtime/reconcile",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/a2a.py#L38",
+      "handler": "managed_recovery_tick",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD06",
+      "method": "GET",
+      "path": "/api/os/a2a/.well-known/agent-card.json",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/a2a.py#L54",
+      "handler": "platform_agent_card",
+      "state": "系统／协议",
+      "observed_status": []
+    },
+    {
+      "group": "WD06",
+      "method": "GET",
+      "path": "/api/os/a2a/agents/{agent_id}/.well-known/agent-card.json",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/a2a.py#L59",
+      "handler": "agent_card",
+      "state": "系统／协议",
+      "observed_status": []
+    },
+    {
+      "group": "WD06",
+      "method": "POST",
+      "path": "/api/os/a2a/agents/{agent_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/a2a.py#L81",
+      "handler": "agent_jsonrpc",
+      "state": "系统／协议",
+      "observed_status": []
+    },
+    {
+      "group": "WD06",
+      "method": "GET",
+      "path": "/api/os/a2a/tasks",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/a2a.py#L155",
+      "handler": "list_tasks",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD06",
+      "method": "GET",
+      "path": "/api/os/a2a/tasks/{task_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/a2a.py#L191",
+      "handler": "get_task",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD06",
+      "method": "GET",
+      "path": "/api/os/runtime/a2a/profiles/{profile_id}/.well-known/agent-card.json",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_a2a.py#L121",
+      "handler": "card",
+      "state": "系统／协议",
+      "observed_status": []
+    },
+    {
+      "group": "WD06",
+      "method": "POST",
+      "path": "/api/os/runtime/a2a/profiles/{profile_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_a2a.py#L128",
+      "handler": "rpc",
+      "state": "系统／协议",
+      "observed_status": []
+    },
+    {
+      "group": "WD07",
+      "method": "GET",
+      "path": "/api/os/connectors",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/connectors.py#L34",
+      "handler": "list_connectors",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD07",
+      "method": "GET",
+      "path": "/api/os/connectors/source-patterns",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/connectors.py#L40",
+      "handler": "list_connector_source_patterns",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD07",
+      "method": "GET",
+      "path": "/api/os/connectors/types",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/connectors.py#L60",
+      "handler": "list_connector_types",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD07",
+      "method": "POST",
+      "path": "/api/os/connectors",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/connectors.py#L66",
+      "handler": "create_connector",
+      "state": "页面已请求",
+      "observed_status": [
+        201
+      ]
+    },
+    {
+      "group": "WD07",
+      "method": "GET",
+      "path": "/api/os/connectors/{connector_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/connectors.py#L77",
+      "handler": "get_connector",
+      "state": "核对等价操作",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD07",
+      "method": "PUT",
+      "path": "/api/os/connectors/{connector_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/connectors.py#L85",
+      "handler": "update_connector",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD07",
+      "method": "DELETE",
+      "path": "/api/os/connectors/{connector_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/connectors.py#L106",
+      "handler": "delete_connector",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD07",
+      "method": "GET",
+      "path": "/api/os/subscriptions",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/subscriptions.py#L83",
+      "handler": "list_all_subscriptions",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD07",
+      "method": "GET",
+      "path": "/api/os/agents/{agent_id}/subscriptions",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/subscriptions.py#L101",
+      "handler": "list_subscriptions",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD07",
+      "method": "POST",
+      "path": "/api/os/agents/{agent_id}/subscriptions",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/subscriptions.py#L115",
+      "handler": "create_subscription",
+      "state": "页面已请求",
+      "observed_status": [
+        201
+      ]
+    },
+    {
+      "group": "WD07",
+      "method": "PUT",
+      "path": "/api/os/agents/{agent_id}/subscriptions/{sub_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/subscriptions.py#L144",
+      "handler": "update_subscription",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD07",
+      "method": "DELETE",
+      "path": "/api/os/agents/{agent_id}/subscriptions/{sub_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/subscriptions.py#L175",
+      "handler": "delete_subscription",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD08",
+      "method": "POST",
+      "path": "/api/os/events/webhook/{source}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L49",
+      "handler": "receive_webhook",
+      "state": "系统／协议",
+      "observed_status": []
+    },
+    {
+      "group": "WD08",
+      "method": "GET",
+      "path": "/api/os/events/catalog",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L101",
+      "handler": "event_catalog",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD08",
+      "method": "POST",
+      "path": "/api/os/events/manual",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L127",
+      "handler": "trigger_manual_event",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD08",
+      "method": "GET",
+      "path": "/api/os/events",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L171",
+      "handler": "list_events",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD08",
+      "method": "GET",
+      "path": "/api/os/events/activity-gantt",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L216",
+      "handler": "get_activity_gantt",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD08",
+      "method": "GET",
+      "path": "/api/os/events/{event_id}/activity-overview",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L314",
+      "handler": "get_event_activity_overview",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD08",
+      "method": "GET",
+      "path": "/api/os/events/approvals/pending",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L383",
+      "handler": "list_pending_approvals",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD08",
+      "method": "POST",
+      "path": "/api/os/events/approvals/{approval_id}/decision",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L393",
+      "handler": "decide_event_approval",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD08",
+      "method": "GET",
+      "path": "/api/os/events/{event_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L415",
+      "handler": "get_event",
+      "state": "核对等价操作",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD08",
+      "method": "POST",
+      "path": "/api/os/events/{event_id}/retry",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L423",
+      "handler": "retry_event_manually",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD08",
+      "method": "GET",
+      "path": "/api/os/events/system/metrics",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/events.py#L448",
+      "handler": "get_metrics",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD09",
+      "method": "GET",
+      "path": "/api/os/runtime/runs/{run_id}/tools",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L431",
+      "handler": "tool_list",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD09",
+      "method": "POST",
+      "path": "/api/os/runtime/runs/{run_id}/tools",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L436",
+      "handler": "tool_request",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD09",
+      "method": "GET",
+      "path": "/api/os/runtime/runs/{run_id}/tools/{invocation_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L441",
+      "handler": "tool_detail",
+      "state": "核对等价操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD09",
+      "method": "POST",
+      "path": "/api/os/runtime/runs/{run_id}/tools/{invocation_id}/approval",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L446",
+      "handler": "tool_approval",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD09",
+      "method": "POST",
+      "path": "/api/os/runtime/runs/{run_id}/tools/{invocation_id}/dispatch",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L455",
+      "handler": "tool_dispatch",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD09",
+      "method": "POST",
+      "path": "/api/os/runtime/runs/{run_id}/tools/{invocation_id}/reconcile",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L460",
+      "handler": "tool_reconcile",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD09",
+      "method": "POST",
+      "path": "/api/os/runtime/runs/{run_id}/tools/{invocation_id}/receipt-recover",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L465",
+      "handler": "tool_receipt_recover",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD10",
+      "method": "GET",
+      "path": "/api/os/runtime/run-schedules",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/run_schedules.py#L56",
+      "handler": "listing",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD10",
+      "method": "POST",
+      "path": "/api/os/runtime/run-schedules",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/run_schedules.py#L68",
+      "handler": "create",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD10",
+      "method": "POST",
+      "path": "/api/os/runtime/run-schedules/{identity}/control",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/run_schedules.py#L76",
+      "handler": "control",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD10",
+      "method": "POST",
+      "path": "/api/os/runtime/run-schedules/{identity}/reauthorize",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/run_schedules.py#L83",
+      "handler": "reauthorize",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD10",
+      "method": "GET",
+      "path": "/api/os/runtime/run-schedules/{identity}/occurrences",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/run_schedules.py#L88",
+      "handler": "history",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD10",
+      "method": "POST",
+      "path": "/api/os/runtime/run-schedules/{identity}/occurrences/{item_id}/resolve",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/run_schedules.py#L98",
+      "handler": "resolve",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD10",
+      "method": "GET",
+      "path": "/api/os/runtime/schedules",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_schedules.py#L28",
+      "handler": "list_schedules",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD10",
+      "method": "GET",
+      "path": "/api/os/runtime/schedules/{subscription_id}/occurrences",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_schedules.py#L33",
+      "handler": "history",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD10",
+      "method": "POST",
+      "path": "/api/os/runtime/schedules/occurrences/{occurrence_id}/resolve",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_schedules.py#L45",
+      "handler": "resolve",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD11",
+      "method": "GET",
+      "path": "/api/os/runtime/studio/profiles/{profile_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/configuration_studio.py#L42",
+      "handler": "source",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD11",
+      "method": "POST",
+      "path": "/api/os/runtime/studio/compare",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/configuration_studio.py#L47",
+      "handler": "compare",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD11",
+      "method": "POST",
+      "path": "/api/os/runtime/studio/suggestions",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/configuration_studio.py#L52",
+      "handler": "suggest",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD11",
+      "method": "POST",
+      "path": "/api/os/runtime/studio/suggestions/{run_id}/review",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/configuration_studio.py#L59",
+      "handler": "proposal",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD11",
+      "method": "GET",
+      "path": "/api/os/runtime/studio/releases",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/configuration_studio.py#L91",
+      "handler": "release_list",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD11",
+      "method": "GET",
+      "path": "/api/os/runtime/studio/releases/{release_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/configuration_studio.py#L96",
+      "handler": "release_detail",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD11",
+      "method": "POST",
+      "path": "/api/os/runtime/studio/releases",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/configuration_studio.py#L101",
+      "handler": "release_request",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD11",
+      "method": "GET",
+      "path": "/api/os/runtime/studio/releases/{release_id}/probe",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/configuration_studio.py#L115",
+      "handler": "release_probe",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD11",
+      "method": "POST",
+      "path": "/api/os/runtime/studio/releases/{release_id}/approval",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/configuration_studio.py#L120",
+      "handler": "release_approval",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD11",
+      "method": "POST",
+      "path": "/api/os/runtime/studio/releases/{release_id}/publish",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/configuration_studio.py#L133",
+      "handler": "release_publish",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD12",
+      "method": "GET",
+      "path": "/api/os/runtime/packages",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_packages.py#L17",
+      "handler": "packages",
+      "state": "样例覆盖",
+      "observed_status": []
+    },
+    {
+      "group": "WD12",
+      "method": "GET",
+      "path": "/api/os/runtime/packages/{checksum}/releases",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_packages.py#L36",
+      "handler": "releases",
+      "state": "样例覆盖",
+      "observed_status": []
+    },
+    {
+      "group": "WD12",
+      "method": "GET",
+      "path": "/api/os/runtime/packages/{checksum}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_packages.py#L40",
+      "handler": "detail",
+      "state": "样例覆盖",
+      "observed_status": []
+    },
+    {
+      "group": "WD12",
+      "method": "POST",
+      "path": "/api/os/runtime/adoptions/preview",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_adoption.py#L40",
+      "handler": "preview",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD12",
+      "method": "POST",
+      "path": "/api/os/runtime/adoptions",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_adoption.py#L45",
+      "handler": "adopt",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD12",
+      "method": "GET",
+      "path": "/api/os/runtime/revisions/{revision_ref}/compatibility",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L249",
+      "handler": "compatibility_detail",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD12",
+      "method": "POST",
+      "path": "/api/os/runtime/revisions/{revision_ref}/compatibility/observe",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L254",
+      "handler": "compatibility_observe",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD12",
+      "method": "POST",
+      "path": "/api/os/runtime/revisions/{revision_ref}/compatibility/accept",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L259",
+      "handler": "compatibility_accept",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "GET",
+      "path": "/api/os/runtime/technical/records/{kind}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L78",
+      "handler": "listing",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD13",
+      "method": "GET",
+      "path": "/api/os/runtime/technical/records/{kind}/{record_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L88",
+      "handler": "detail",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "PUT",
+      "path": "/api/os/runtime/technical/suites/{suite_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L97",
+      "handler": "put_suite",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "PUT",
+      "path": "/api/os/runtime/technical/environments/{environment_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L104",
+      "handler": "put_environment",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "PUT",
+      "path": "/api/os/runtime/technical/bindings/{deployment_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L111",
+      "handler": "bind",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "POST",
+      "path": "/api/os/runtime/technical/evaluations",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L118",
+      "handler": "evaluate",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "POST",
+      "path": "/api/os/runtime/technical/evaluations/{evaluation_id}/reconcile",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L125",
+      "handler": "reconcile",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "GET",
+      "path": "/api/os/runtime/technical/comparison",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L130",
+      "handler": "comparison",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "POST",
+      "path": "/api/os/runtime/technical/promotions",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L139",
+      "handler": "promote",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "POST",
+      "path": "/api/os/runtime/technical/promotions/{promotion_id}/approval",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L153",
+      "handler": "decide",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "POST",
+      "path": "/api/os/runtime/technical/promotions/{promotion_id}/publish",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/technical_releases.py#L166",
+      "handler": "publish",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "GET",
+      "path": "/api/os/runtime/deployments",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L264",
+      "handler": "deployments",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD13",
+      "method": "GET",
+      "path": "/api/os/runtime/deployments/{deployment_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L269",
+      "handler": "deployment_detail",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "POST",
+      "path": "/api/os/runtime/deployments",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L274",
+      "handler": "deployment_request",
+      "state": "核对等价操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD13",
+      "method": "POST",
+      "path": "/api/os/runtime/deployments/{deployment_id}/reconcile",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L280",
+      "handler": "deployment_reconcile",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD14",
+      "method": "GET",
+      "path": "/api/os/upgrade/status",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/upgrade.py#L41",
+      "handler": "status",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD14",
+      "method": "POST",
+      "path": "/api/os/upgrade/drain",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/upgrade.py#L46",
+      "handler": "drain",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD14",
+      "method": "POST",
+      "path": "/api/os/upgrade/settle-services",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/upgrade.py#L51",
+      "handler": "settle_services",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD14",
+      "method": "POST",
+      "path": "/api/os/upgrade/resume",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/upgrade.py#L61",
+      "handler": "resume",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "GET",
+      "path": "/api/os/runtime/objects/{kind}/{object_id}/versions/{version}/lifecycle",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L74",
+      "handler": "object_lifecycle",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "PUT",
+      "path": "/api/os/runtime/objects/{kind}/{object_id}/versions/{version}/retention",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L81",
+      "handler": "object_retention",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "POST",
+      "path": "/api/os/runtime/objects/{kind}/{object_id}/versions/{version}/delete",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L95",
+      "handler": "object_delete",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "POST",
+      "path": "/api/os/runtime/objects/files",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L109",
+      "handler": "publish_file",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "GET",
+      "path": "/api/os/runtime/objects/{kind}/{object_id}/versions",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L148",
+      "handler": "object_versions",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "GET",
+      "path": "/api/os/runtime/objects/{kind}/{object_id}/versions/{version}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L154",
+      "handler": "object_version",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "GET",
+      "path": "/api/os/runtime/objects/{kind}/{object_id}/versions/{version}/relations",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L158",
+      "handler": "object_relations",
+      "state": "样例覆盖",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "GET",
+      "path": "/api/os/runtime/objects/{kind}/{object_id}/versions/{version}/download",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L171",
+      "handler": "object_download",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "GET",
+      "path": "/api/os/runtime/objects/{kind}/{object_id}/versions/{version}/policy",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L186",
+      "handler": "object_policy",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "PUT",
+      "path": "/api/os/runtime/objects/{kind}/{object_id}/versions/{version}/policy",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L193",
+      "handler": "object_policy_change",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD16",
+      "method": "POST",
+      "path": "/api/os/runtime/objects/relations",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_objects.py#L209",
+      "handler": "object_link",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD17",
+      "method": "GET",
+      "path": "/api/os/runtime/knowledge/capabilities",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_knowledge.py#L26",
+      "handler": "capabilities",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD17",
+      "method": "POST",
+      "path": "/api/os/runtime/knowledge/search",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_knowledge.py#L30",
+      "handler": "search",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD17",
+      "method": "GET",
+      "path": "/api/os/runtime/knowledge/sources/{source_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_knowledge.py#L34",
+      "handler": "source",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD17",
+      "method": "PUT",
+      "path": "/api/os/runtime/knowledge/sources/{source_id}",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_knowledge.py#L38",
+      "handler": "change",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD18",
+      "method": "GET",
+      "path": "/api/os/runtime/workers",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L288",
+      "handler": "workers",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD18",
+      "method": "GET",
+      "path": "/api/os/runtime/overview",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L297",
+      "handler": "overview",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD18",
+      "method": "GET",
+      "path": "/api/os/runtime/scheduler-health",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L302",
+      "handler": "scheduler_health",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD18",
+      "method": "GET",
+      "path": "/api/os/runtime/scheduler-metrics",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L323",
+      "handler": "scheduler_metrics",
+      "state": "系统／协议",
+      "observed_status": []
+    },
+    {
+      "group": "WD18",
+      "method": "GET",
+      "path": "/api/os/runtime/capacity",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L341",
+      "handler": "capacity_status",
+      "state": "页面已请求",
+      "observed_status": [
+        200
+      ]
+    },
+    {
+      "group": "WD18",
+      "method": "PUT",
+      "path": "/api/os/runtime/capacity",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L348",
+      "handler": "capacity_update",
+      "state": "待实测",
+      "observed_status": []
+    },
+    {
+      "group": "WD18",
+      "method": "GET",
+      "path": "/api/os/runtime/runs/{run_id}/diagnostic-export",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_tasks.py#L388",
+      "handler": "diagnostic_export",
+      "state": "样例覆盖",
+      "observed_status": []
+    },
+    {
+      "group": "WD18",
+      "method": "GET",
+      "path": "/api/os/runtime/consumption",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_consumption.py#L18",
+      "handler": "status",
+      "state": "待核职责",
+      "observed_status": []
+    },
+    {
+      "group": "WD18",
+      "method": "PUT",
+      "path": "/api/os/runtime/consumption/accounts",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_consumption.py#L22",
+      "handler": "account",
+      "state": "未见操作",
+      "observed_status": []
+    },
+    {
+      "group": "WD18",
+      "method": "POST",
+      "path": "/api/os/runtime/consumption/settlements",
+      "source": "https://github.com/HQIT/DiOS/blob/ec93881b8f556b5124d97acbcb02df5dac65380e/backend/app/api/os/runtime_consumption.py#L26",
+      "handler": "settle",
+      "state": "未见操作",
+      "observed_status": []
+    }
+  ]
+}
