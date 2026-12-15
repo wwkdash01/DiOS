@@ -149,7 +149,12 @@ class WorkerToolChannel:
                 value=await self.handle(message)
                 result={'ok':True,'value':value}
                 if len(encoded(result))>2*1024*1024:raise RuntimeErrorCode('TOOL_RESULT_TOO_LARGE')
-                writer.write(encoded(result)+b'\n');await writer.drain()
+                # A client can detach after observing dispatch. Failure to deliver
+                # the reply is not an authorization failure or a new tool outcome.
+                try:
+                    writer.write(encoded(result)+b'\n');await writer.drain()
+                except ConnectionError:
+                    if 'external_input' not in self.policy or message['method']!='advance':raise
         except asyncio.CancelledError:raise
         except Exception as exc:
             code=exc.code if isinstance(exc,RuntimeErrorCode) else 'TOOL_CHANNEL_UNAVAILABLE'
@@ -172,7 +177,8 @@ class WorkerToolChannel:
             'advance':{'invocation_id'},'verify_activity':{'activity'},'verify_required':{'requirements'},'permit_proxy':{'name','arguments'},'deny_native':{'method'},
             'child.submit':{'profile','sample_id','input_payload','goal','key'},'child.get':{'run_id','wait_seconds'},'child.list':{'wait_seconds'}}
         if 'external_input' in self.policy:
-            allowed.update({'input.ask':{'question','call_id','history'},'input.context':set()})
+            allowed.update({'input.ask':{'question','call_id','history'},'input.context':set(),
+                            'input.observe':{'invocation_id'}})
         if set(message)!={'method','params'} or method not in allowed or not isinstance(params,dict) or set(params)!=allowed[method]:
             raise RuntimeErrorCode('TOOL_CHANNEL_METHOD_DENIED')
         run,a=await self._owner(wait=True)
@@ -181,7 +187,7 @@ class WorkerToolChannel:
             child_aliases=list(self.policy.get('children',{}).get('profiles',{}))
             return {'tools':[{'name':alias,'description':'E2AG governed tool: '+alias,'inputSchema':reg['input_schema']}
                 for alias,reg in self.registered.items()]+(tool_schemas(child_aliases) if child_aliases else []), 'client_read_tool':self.policy.get('client_read_tool'),
-                'child_tasks':child_aliases,**({'external_input':'1.0'} if 'external_input' in self.policy else {})}
+                'child_tasks':child_aliases,**({'external_input':'1.0','input_observe':True} if 'external_input' in self.policy else {})}
         if self.session_id is None:raise RuntimeErrorCode('TOOL_SESSION_NOT_READY')
         if method in {'input.ask','input.context'}:
             from .external_input import register,context
@@ -248,6 +254,7 @@ class WorkerToolChannel:
         item=await self.gate.get(run['id'],params['invocation_id'])
         await self._own_call(item)
         if item['expired'] and item['state'] in {'prepared','awaiting_approval'}:raise RuntimeErrorCode('TOOL_AUTHORIZATION_EXPIRED')
+        if method=='input.observe':return self.status(item)
         if item['state']=='prepared':
             # One actual tool at a time per independent Worker. Heartbeats remain in its main loop.
             if self.busy:return self.status(item)

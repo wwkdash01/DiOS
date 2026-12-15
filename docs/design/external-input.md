@@ -16,6 +16,8 @@ Runtime v1 的 contracts 接口公布 external-input 1.0。仅本地 local-docke
 
 ## 执行器
 
+若 describe 同时返回 `input_observe: true`，可在另一个连接发出 `{"method":"input.observe","params":{"invocation_id":"<id>"}}` 只读检查本 Run 的调用状态。返回 id、state、version、approval_state、expired 和 reason。查到 dispatched 才能确认已派发，不代表有结果。观察操作不发起调用，原 advance 的客户端断开不会覆盖已落盘的工具事实。求助接续仍需等完整工具回执。见[在途工具联验](../../integrations/dual-mode/handoff/README.md)。
+
 [SDK 0.1.24](../../sdk/python/README.md) 保留旧方法。channel 为 ToolChannelClient，发出原 JSONL session 后调用 ready(session_id)。仅当 `await channel.request("describe",{})` 返回 external_input 为 1.0 时启用。先取 `await channel.resume_context()`。首次为空，接续时必须成功取得历史才能使用新工具或完成。历史如下。
 
 ```json

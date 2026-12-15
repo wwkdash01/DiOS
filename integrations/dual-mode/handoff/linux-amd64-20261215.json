@@ -1,0 +1,29 @@
+{
+  "result": "PASS",
+  "image": "sha256:5451ddffe40156eda9ff9b90eb6d69ccb67a395161e7e49ebaf25dcbc7edde77",
+  "fixture_image": "sha256:1916a85d47271e77db41c9367cc15d9b8bb37bfe58bf3516c3a01e05c22100ee",
+  "profile_digest": "d2ef429131d23e29e5bdb979b1eb75d9c2cec229f581af4d4fbdc3538ae5cef6",
+  "work_id": "work-c101effbf09bc137f3fe89beaa148784",
+  "work_round": 1,
+  "work_state": "awaiting_confirmation",
+  "run": "278978d7-7e86-488b-aeac-1436ee515970",
+  "attempts": [
+    {
+      "id": "c477ae56-279a-4e25-b40b-f66c718c692c",
+      "session_id": "61032302-3fca-4070-a8e7-ec4fe11184b0",
+      "exit_code": 0
+    },
+    {
+      "id": "f3098975-6f61-423b-b23d-51114b34d168",
+      "session_id": "f5a825de-7b1d-4731-b567-25027fff3187",
+      "exit_code": 0
+    }
+  ],
+  "tool_calls": 1,
+  "invocation": "32a53e7e-b261-42ce-b057-77856e0fb0e6",
+  "question": "9c9977a7-0b16-4c4c-a914-d78dca7384b0",
+  "reply_count": 1,
+  "answer": "B: 200 x 10 = 2000",
+  "pending_at_reply": true,
+  "receipt_digest": "e8002eb721029f09ba2ca2fb399deabde96f59ee38d22521f9e79451d513cda0"
+}

@@ -44,7 +44,7 @@ def dump(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
 
 
-def model_service(stack, client, image, root):
+def model_service(stack, client, image, root, *, script=HERE / "model.py"):
     group = "dual-" + secrets.token_hex(6)
     network = client.networks.create(group, internal=True, check_duplicate=False)
     stack.callback(network.remove)
@@ -52,7 +52,7 @@ def model_service(stack, client, image, root):
     config_path.write_text(secrets.token_hex(24))
     config_path.chmod(0o444)
     server = client.containers.run(
-        image, ["python", "-c", (HERE / "model.py").read_text()], name=group, network=group,
+        image, ["python", "-c", script.read_text()], name=group, network=group,
         volumes={str(config_path): {"bind": "/run/secrets/model_key", "mode": "ro"}},
         detach=True, user="10001:10001", read_only=True, cap_drop=["ALL"],
         security_opt=["no-new-privileges:true"], use_config_proxy=False,
@@ -61,7 +61,7 @@ def model_service(stack, client, image, root):
     return group, config_path
 
 
-def mcp_service(calls):
+def mcp_service(calls, *, respond=None):
     app = FastAPI()
 
     @app.post("/mcp")
@@ -76,7 +76,8 @@ def mcp_service(calls):
             params = body["params"]
             check(params["name"] == "tool-a", "Unexpected tool")
             calls.append(params["arguments"])
-            value = {"content": [{"type": "text", "text": params["arguments"]["query"] + ": OK"}],
+            text = await respond() if respond else params["arguments"]["query"] + ": OK"
+            value = {"content": [{"type": "text", "text": text}],
                      "isError": False}
         else:
             return Response(status_code=400)
@@ -85,7 +86,7 @@ def mcp_service(calls):
     return app
 
 
-def configure(f, image, group, key, mcp, approval):
+def configure(f, image, group, key, mcp, approval, *, external_input=False):
     root = f.root
     config = root / "agent.json"
     dump(config, dict(provider="openai", model="demo", base_url=f"http://{group}:8080/v1",
@@ -111,6 +112,9 @@ def configure(f, image, group, key, mcp, approval):
                           dict(source=str(skills), target="/opt/dios/skills", read_only=True)])
     f.profile.update(launch=launch, secrets=[ref],
                      tool_channel=dict(tools={"tool-a": "tool-a"}, worker_secret_refs=[ref["ref"]]))
+    if external_input:
+        f.profile["tool_channel"]["external_input"] = {"timeout_seconds": 300}
+        f.directory["principals"]["a"]["profiles"]["review"]["actions"].append("run.reply")
     path = f.profiles / "review.json"
     dump(path, f.profile)
     _, spec = read_profile(path)
