@@ -15,7 +15,9 @@ from app.runtime.tool_catalog import FileToolCatalog, document
 from app.services import e2ag
 from app.services.e2ag_tool_gateway import authorize_mcp_request
 from app.services.service_runs import identity
-from .connections import ResourceClient, credential as delegated_credential
+
+from .connections import ResourceClient
+from .connections import credential as delegated_credential
 
 Name = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_.-]{1,128}$")]
 Fingerprint = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
@@ -108,6 +110,7 @@ class Target:
     registration: dict
     resource: Resource
     credential: str = field(repr=False)
+    gateway_secret_file: str | None = field(default=None, repr=False)
 
     @property
     def read_only(self):
@@ -169,4 +172,10 @@ def authorize(policy, grant, name, token):
     value = (
         delegated_credential(row, reg["url"]) if row.oauth else credential(row, token)
     )
-    return Target(grant, reg, resource, value)
+    return Target(
+        grant,
+        reg,
+        resource,
+        value,
+        row.oauth.gateway_secret_file if row.oauth else None,
+    )

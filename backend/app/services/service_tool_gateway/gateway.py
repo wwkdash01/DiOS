@@ -11,18 +11,19 @@ from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
+from sqlalchemy import update
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from app.db import database
 from app.runtime.database import RuntimeErrorCode
 from app.runtime.mcp_tool_transport import McpHttpTransport
+from app.runtime.oauth_source import private_value
 from app.runtime.store import digest, encoded
 from app.services.service_runs import identity
 
 from .audit import ServiceToolEvent
 from .connections import ALIASES
-from app.db import database
-from sqlalchemy import update
 from .policy import authorize, load
 
 
@@ -173,7 +174,7 @@ class Gateway:
                 )
             if turn != await identity.resolve_grant(token) or policy != load(self.path):
                 raise RuntimeErrorCode("SERVICE_GRANT_CHANGED")
-        except Exception:
+        except Exception:  # noqa: BLE001 - fail closed on discovery errors
             await event.record("discovery", "denied", "SERVICE_GRANT_UNAVAILABLE")
             return []
         await event.record(
@@ -218,6 +219,10 @@ class Gateway:
             headers = {"Authorization": "Bearer " + target.credential}
             if not target.read_only:
                 headers.update(await claim_page(turn, event))
+                if "X-Workbench-Page-Call" in headers and target.gateway_secret_file:
+                    headers["X-Workbench-Gateway-Secret"] = private_value(
+                        target.gateway_secret_file
+                    )
             async with self.transport.open(reg, headers) as channel:
                 await recheck()
                 # A crash after this commit may have reached the provider.
@@ -233,6 +238,9 @@ class Gateway:
                 result = await monitored(
                     channel.call(reg["name"], args, event.id), recheck
                 )
+                proof = headers.get("X-Workbench-Gateway-Secret")
+                if proof and proof.encode() in encoded(result):
+                    raise RuntimeErrorCode("TOOL_RESULT_INVALID")
                 response = verify_result(target, token, result)
                 await recheck()
         except asyncio.CancelledError:
@@ -241,7 +249,7 @@ class Gateway:
                     "cancel", "result_unknown" if sent else "denied", "LOCAL_CANCELLED"
                 )
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - redact upstream errors
             code = "TOOL_RESULT_UNKNOWN" if sent else "MCP_TOOL_NOT_GRANTED"
             if isinstance(exc, HTTPException):
                 cause = "GRANT_RECHECK_FAILED"

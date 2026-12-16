@@ -8,13 +8,12 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 from urllib.parse import parse_qs, urlsplit
 
-from cryptography.fernet import Fernet
-from fastapi import HTTPException
-
 from app.runtime.database import RuntimeErrorCode
 from app.services.service_runs.identity import Claims
-from app.services.service_tool_gateway import connections as connections
+from app.services.service_tool_gateway import connections
 from app.services.service_tool_gateway.policy import Binding
+from cryptography.fernet import Fernet
+from fastapi import HTTPException
 
 
 class UserConnectionTests(unittest.TestCase):
@@ -39,16 +38,21 @@ class UserConnectionTests(unittest.TestCase):
             iss="app",
             audience="non1-workforce",
             allow=[],
-            oauth=dict(
-                issuer="https://id.invalid/realms/test",
-                client_id="gateway",
-                resource="https://n.invalid/mcp",
-                subject="mapped-a",
-                scope="openid non1.read",
-                secret_file=str(root / "secret"),
-                callback="https://d.invalid/callback",
-                return_url="https://demo.invalid/",
-            ),
+            oauth={
+                "issuer": "https://id.invalid",
+                "introspection_client_id": "verifier",
+                "endpoints": {
+                    k: "https://id.invalid/oauth/" + k
+                    for k in ["authorization", "token", "revocation", "introspection"]
+                },
+                "client_id": "gateway",
+                "resource": "https://n.invalid/mcp",
+                "subject": "mapped-a",
+                "scope": "non1.read",
+                "secret_file": str(root / "secret"),
+                "callback": "https://d.invalid/callback",
+                "return_url": "https://demo.invalid/",
+            },
         )
         self.claims = Claims(
             app_id="demo",
@@ -67,14 +71,28 @@ class UserConnectionTests(unittest.TestCase):
         self.addCleanup(select.stop)
         self.client = MagicMock()
         self.client.__enter__.return_value = self.client
-        self.client.fetch_token.return_value = dict(
-            token_type="Bearer",
-            access_token="private-access",
-            expires_in=300,
-            expires_at=int(time.time()) + 300,
-            refresh_token="private-refresh",
+        self.client.fetch_token.return_value = {
+            "token_type": "Bearer",
+            "access_token": "private-access",
+            "expires_in": 300,
+            "expires_at": int(time.time()) + 300,
+            "refresh_token": "private-refresh",
+        }
+        self.claims_doc = {
+            "active": True,
+            "sub": "mapped-a",
+            "iss": self.row.oauth.issuer,
+            "client_id": "gateway",
+            "aud": self.row.oauth.resource,
+            "exp": int(time.time()) + 300,
+            "scope": "non1.read",
+        }
+        request = patch.object(connections.httpx.Client, "post")
+        self.inspect = request.start()
+        self.addCleanup(request.stop)
+        self.inspect.return_value.raise_for_status.return_value.json.return_value = (
+            self.claims_doc
         )
-        self.client.get.return_value.json.return_value = {"sub": "mapped-a"}
 
     def op(self, op):
         return connections.operation("unused", self.claims, self.row.audience, op)
@@ -126,7 +144,7 @@ class UserConnectionTests(unittest.TestCase):
 
     def test_wrong_user_never_connects(self):
         state = self.start()
-        self.client.get.return_value.json.return_value = {"sub": "other"}
+        self.claims_doc["sub"] = "other"
         with self.assertRaises(HTTPException) as denied:
             self.finish(state)
         self.assertEqual(denied.exception.status_code, 403)
@@ -153,9 +171,11 @@ class UserConnectionTests(unittest.TestCase):
             connections.complete("unused", state, "code", "https://untrusted.invalid")
         self.claims.jti = "two"
         state = self.start()
-        with patch.object(connections.time, "time", return_value=time.time() + 200):
-            with self.assertRaises(HTTPException):
-                self.finish(state)
+        with (
+            patch.object(connections.time, "time", return_value=time.time() + 200),
+            self.assertRaises(HTTPException),
+        ):
+            self.finish(state)
 
     def test_mixed_credentials_denied(self):
         with self.assertRaises(ValueError):
@@ -166,3 +186,227 @@ class UserConnectionTests(unittest.TestCase):
                     "token_sha256": "0" * 64,
                 }
             )
+
+    def test_public_client_never_sends_verifier_credentials(self):
+        with self.row.oauth.client() as client:
+            self.assertEqual(client.token_endpoint_auth_method, "none")
+            self.assertIsNone(client.client_secret)
+
+    def test_revocation_invalidates_status(self):
+        self.finish(self.start())
+        self.claims.jti = "two"
+        self.claims_doc["active"] = False
+        self.assertFalse(self.op("status")["connected"])
+        with self.assertRaises(RuntimeErrorCode):
+            connections.credential(self.row, self.row.oauth.resource)
+
+    def test_cross_resource_and_bad_scope(self):
+        for name, value in [
+            ("aud", [self.row.oauth.resource, "other"]),
+            ("scope", "other"),
+            ("client_id", "other"),
+            ("exp", 0),
+        ]:
+            with (
+                self.subTest(name=name),
+                patch.dict(self.claims_doc, {name: value}),
+                self.assertRaises(HTTPException),
+            ):
+                self.row.oauth.verify(self.client.fetch_token.return_value)
+
+    def test_rotation_is_not_bounded_by_first_access_expiry(self):
+        self.finish(self.start())
+        now = time.time() + 301
+        self.claims_doc["exp"] = now + 300
+        self.client.refresh_token.return_value = {
+            "token_type": "Bearer",
+            "access_token": "new",
+            "refresh_token": "rotated",
+            "expires_at": now + 300,
+        }
+        with (
+            patch.object(connections.time, "time", return_value=now),
+            patch.object(
+                connections.ResourceClient, "client", return_value=self.client
+            ),
+        ):
+            for _ in range(2):
+                self.assertEqual(
+                    connections.credential(self.row, self.row.oauth.resource), "new"
+                )
+        self.client.refresh_token.assert_called_once()
+
+    def test_lost_refresh_not_replayed(self):
+        self.finish(self.start())
+        self.client.refresh_token.side_effect = TimeoutError
+        with (
+            patch.object(connections.time, "time", return_value=time.time() + 301),
+            patch.object(
+                connections.ResourceClient, "client", return_value=self.client
+            ),
+        ):
+            for _ in range(2):
+                with self.assertRaises(RuntimeErrorCode):
+                    connections.credential(self.row, self.row.oauth.resource)
+        self.client.refresh_token.assert_called_once()
+
+    def test_status_rotates_once_with_parallel_readers(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        self.finish(self.start())
+        now = time.time() + 301
+        self.claims.jti = "rotate"
+        self.claims_doc["exp"] = now + 300
+        self.client.refresh_token.return_value = {
+            "token_type": "Bearer",
+            "access_token": "new",
+            "refresh_token": "rotated",
+            "expires_at": now + 300,
+        }
+        with (
+            patch.object(connections.time, "time", return_value=now),
+            patch.object(
+                connections.ResourceClient, "client", return_value=self.client
+            ),
+            ThreadPoolExecutor(4) as executor,
+        ):
+            status = executor.submit(self.op, "status")
+            readers = [
+                executor.submit(
+                    connections.credential, self.row, self.row.oauth.resource
+                )
+                for _ in range(4)
+            ]
+            self.assertEqual(status.result(), {"connected": True})
+            self.assertEqual([r.result() for r in readers], ["new"] * 4)
+        self.client.refresh_token.assert_called_once_with(
+            self.row.oauth.endpoint("token"),
+            refresh_token="private-refresh",
+            resource=self.row.oauth.resource,
+        )
+        self.assertLessEqual(self.inspect.call_count, 3)
+        with connections.store() as db:
+            self.assertEqual(
+                connections.read(db, connections.key(self.row))["refresh_token"],
+                "rotated",
+            )
+
+    def test_reused_refresh_token_is_retired(self):
+        self.finish(self.start())
+        self.client.refresh_token.return_value = self.client.fetch_token.return_value
+        with (
+            patch.object(connections.time, "time", return_value=time.time() + 301),
+            patch.object(
+                connections.ResourceClient, "client", return_value=self.client
+            ),
+        ):
+            with self.assertRaises(RuntimeErrorCode):
+                connections.credential(self.row, self.row.oauth.resource)
+            self.claims.jti = "retired"
+            self.assertEqual(self.op("status"), {"connected": False})
+        self.client.refresh_token.assert_called_once()
+
+    def test_incomplete_status_does_not_delete_grant(self):
+        self.finish(self.start())
+        self.claims.jti = "outage"
+        with patch.dict(self.claims_doc, exp=None), self.assertRaises(ValueError):
+            self.op("status")
+        self.claims.jti = "recover"
+        self.assertEqual(self.op("status"), {"connected": True})
+
+    def test_reconnect_revokes_previous_grant(self):
+        self.finish(self.start())
+        self.claims.jti = "again"
+        self.client.fetch_token.return_value.update(
+            access_token="next", refresh_token="next-refresh"
+        )
+        self.finish(self.start())
+        self.assertEqual(
+            self.client.revoke_token.call_args.kwargs["token"], "private-refresh"
+        )
+        self.assertEqual(
+            connections.credential(self.row, self.row.oauth.resource), "next"
+        )
+
+    def test_revocation_timeout_can_retry_but_never_use(self):
+        self.finish(self.start())
+        self.claims.jti = "disconnect"
+        self.client.revoke_token.side_effect = [TimeoutError, MagicMock()]
+        with patch.object(
+            connections.ResourceClient, "client", return_value=self.client
+        ):
+            with self.assertRaises(TimeoutError):
+                self.op("disconnect")
+            with self.assertRaises(RuntimeErrorCode):
+                connections.credential(self.row, self.row.oauth.resource)
+            self.claims.jti = "query"
+            self.assertFalse(self.op("status")["connected"])
+            for jti in ("retry", "done"):
+                self.claims.jti = jti
+                self.assertFalse(self.op("disconnect")["connected"])
+        self.assertEqual(self.client.revoke_token.call_count, 2)
+
+
+class RegistrationTests(unittest.TestCase):
+    def setUp(self):
+        from app.services.service_tool_gateway import registration
+
+        root = self.enterContext(tempfile.TemporaryDirectory())
+        self.output = Path(root) / "registration.json"
+        issuer = "https://id.invalid"
+        callback = "https://gateway.invalid/callback"
+        self.register = lambda: registration.provision(issuer, callback, self.output)
+        self.http = self.enterContext(
+            patch.object(registration.httpx, "Client")
+        ).return_value.__enter__.return_value
+        self.metadata = {
+            "issuer": issuer,
+            "code_challenge_methods_supported": ["S256"],
+            "token_endpoint_auth_methods_supported": ["none"],
+        }
+        for name in (
+            "authorization",
+            "token",
+            "revocation",
+            "introspection",
+            "registration",
+        ):
+            self.metadata[name + "_endpoint"] = issuer + "/oauth/" + name
+        self.http.get.return_value.raise_for_status.return_value.json.return_value = (
+            self.metadata
+        )
+        self.http.post.return_value.raise_for_status.return_value.json.return_value = {
+            "client_id": "dynamic",
+            "token_endpoint_auth_method": "none",
+            "redirect_uris": [callback],
+            "registration_access_token": "never-store",
+        }
+
+    def test_restart_reuses_public_client(self):
+        self.assertEqual(self.register()["client_id"], "dynamic")
+        self.assertEqual(self.register()["client_id"], "dynamic")
+        self.http.post.assert_called_once()
+        self.http.get.assert_called_once()
+        self.assertNotIn("never-store", self.output.read_text())
+        self.assertEqual(self.output.stat().st_mode & 0o077, 0)
+
+    def test_registration_uncertain_requires_review(self):
+        self.http.post.side_effect = TimeoutError
+        with self.assertRaises(TimeoutError):
+            self.register()
+        with self.assertRaises(ValueError):
+            self.register()
+        self.http.post.assert_called_once()
+
+    def test_untrusted_metadata(self):
+        for field, value in [
+            ("issuer", "https://other.invalid"),
+            ("token_endpoint", "https://other.invalid/token"),
+            ("code_challenge_methods_supported", []),
+        ]:
+            with (
+                patch.dict(self.metadata, {field: value}),
+                self.assertRaises(ValueError),
+            ):
+                self.register()
+        self.http.post.assert_not_called()

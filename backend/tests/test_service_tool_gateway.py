@@ -49,6 +49,15 @@ class Upstream:
                         await asyncio.sleep(20)
                     finally:
                         owner.cancelled.set()
+                if getattr(owner, "echo", False):
+                    return {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": headers["X-Workbench-Gateway-Secret"],
+                            }
+                        ]
+                    }
                 if owner.bad:
                     return {"content": "wrong"}
                 return {"isError": False, "content": [{"type": "text", "text": "done"}]}
@@ -195,16 +204,18 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
 
     @asynccontextmanager
     async def client(self, user):
-        async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=self.app),
-            headers={"Authorization": "Bearer opaque-" + user},
-        ) as http:
-            async with streamable_http_client(
+        async with (
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=self.app),
+                headers={"Authorization": "Bearer opaque-" + user},
+            ) as http,
+            streamable_http_client(
                 "http://127.0.0.1:9911/v1/service-tools/mcp", http_client=http
-            ) as (r, w, _):
-                async with ClientSession(r, w) as client:
-                    await client.initialize()
-                    yield client
+            ) as (r, w, _),
+            ClientSession(r, w) as client,
+        ):
+            await client.initialize()
+            yield client
 
     async def events(self):
         async with database.async_session() as db:
@@ -274,6 +285,55 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             self.upstream.calls[1][0]["X-Workbench-Page-Call"], "bound-page-000001"
         )
+
+    async def test_oauth_gateway_proof_is_scoped_and_not_returned(self):
+        proof = "ab" * 32
+        path = self.root / "channel"
+        path.write_text(proof)
+        path.chmod(0o600)
+        binding = self.policy["bindings"]["ref-a"]
+        del binding["token_sha256"], binding["token_file"]
+        binding["oauth"] = {
+            "issuer": "https://id.invalid",
+            "resource": "http://localhost:11111/mcp",
+            "client_id": "public",
+            "introspection_client_id": "check",
+            "secret_file": str(self.root / "unused"),
+            "gateway_secret_file": str(path),
+            "endpoints": {},
+            "callback": "https://gateway.invalid/callback",
+            "return_url": "https://app.invalid",
+            "subject": "a",
+            "scope": "read write",
+        }
+        self.save()
+        async with database.async_session() as db:
+            db.add(
+                identity.FollowIntent(
+                    call_id="call-a", audience="non1", page_call="bound-page-000001"
+                )
+            )
+            await db.commit()
+        with (
+            patch.dict(
+                "app.services.service_tool_gateway.gateway.ALIASES", non1="provider"
+            ),
+            patch(
+                "app.services.service_tool_gateway.policy.delegated_credential",
+                return_value="delegated",
+            ),
+        ):
+            async with (
+                self.app.router.lifespan_context(self.app),
+                self.client("a") as client,
+            ):
+                self.assertFalse((await client.call_tool("lookup", {})).isError)
+                self.upstream.echo = True
+                result = await client.call_tool("submit", {"text": "one"})
+                self.assertTrue(result.isError)
+                self.assertNotIn(proof, str(result))
+        self.assertNotIn("X-Workbench-Gateway-Secret", self.upstream.calls[0][0])
+        self.assertEqual(self.upstream.calls[1][0]["X-Workbench-Gateway-Secret"], proof)
 
     async def test_signed_follow_rejects_another_target(self):
         async with database.async_session() as db:
