@@ -15,7 +15,7 @@ type Intent = {nonce: string, expected_version: string, profile_digest: string}
 type Data = Target | Run | {items: (Run | Target | Grant)[]}
 
 async function request(route: string, method = 'GET', value?: unknown) {
-  const response = await fetch(api + route, { method, headers: {'Content-Type': 'application/json'},
+  const response = await fetch(api + route, { method, headers: {'Content-Type': 'application/json', 'X-CSRF-Token': '1'},
     body: JSON.stringify(value), redirect: 'error', cache: 'no-store' })
   const body = await response.json()
   if (!response.ok) throw new Error(typeof body.detail === 'string' ? body.detail : '请求未完成')

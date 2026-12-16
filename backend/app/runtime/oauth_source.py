@@ -122,11 +122,11 @@ class OAuthSource:
         if not isinstance(token,str) or not 1<=len(token)<=16384 or not token.isascii() or any(c.isspace() for c in token):raise RuntimeErrorCode('AUTH_UNAUTHENTICATED')
         try:
             async with asyncio.timeout(self.provider.get('timeout_seconds',2)):
-                return await self._introspect(token,await self._client_secret())
+                return await self._introspect(token,await self._client_secret(),require_scope=True)
         except TimeoutError:raise RuntimeErrorCode('AUTH_PROVIDER_UNAVAILABLE') from None
 
     async def _check(self,reference,token,secret):
-        value=await self._introspect(token,secret)
+        value=await self._introspect(token,secret,require_scope=bool(reference.get('required_scopes')))
         if (value['issuer']!=reference['issuer'] or value['subject']!=reference['subject'] or value['client_id']!=reference['client_id']
                 or value['expires_at']<reference['expires_at'] or not set(reference.get('required_scopes',[]))<=set(value['scopes'])):
             raise RuntimeErrorCode('AUTH_PRINCIPAL_REVOKED')
@@ -134,7 +134,7 @@ class OAuthSource:
             raise RuntimeErrorCode('AUTH_PRINCIPAL_REVOKED')
         return {k:(reference['expires_at'] if k=='expires_at' else value[k]) for k in ('issuer','subject','client_id','expires_at')}
 
-    async def _introspect(self,token,secret):
+    async def _introspect(self,token,secret,*,require_scope):
         timeout=self.provider.get('timeout_seconds',2)
         try:
             async with asyncio.timeout(timeout),AsyncOAuth2Client(self.provider['client_id'],secret,
@@ -150,18 +150,21 @@ class OAuthSource:
                         if len(raw)>LIMIT:raise RuntimeErrorCode('AUTH_PROVIDER_UNAVAILABLE')
         except (TimeoutError,httpx.HTTPError):raise RuntimeErrorCode('AUTH_PROVIDER_UNAVAILABLE') from None
         try:value=json.loads(raw)
-        except (ValueError,UnicodeError):raise RuntimeErrorCode('AUTH_PROVIDER_UNAVAILABLE') from None
+        except (ValueError,UnicodeError,RecursionError):raise RuntimeErrorCode('AUTH_PROVIDER_UNAVAILABLE') from None
         if not isinstance(value,dict) or type(value.get('active')) is not bool:raise RuntimeErrorCode('AUTH_PROVIDER_UNAVAILABLE')
         if not value['active']:raise RuntimeErrorCode('AUTH_PRINCIPAL_REVOKED')
         now=time.time();exp=value.get('exp');nbf=value.get('nbf',0)
         audience=value.get('aud');audience=[audience] if isinstance(audience,str) else audience
-        if (value.get('iss')!=self.provider['issuer'] or not isinstance(audience,list)
-                or self.provider['audience'] not in audience or type(exp) not in (int,float) or not math.isfinite(exp)
-                or exp<=now or type(nbf) not in (int,float) or not math.isfinite(nbf) or nbf>now):
+        if (not isinstance(value.get('iss'),str) or not value['iss'] or not isinstance(audience,list)
+                or not audience or any(not isinstance(a,str) or not a for a in audience)
+                or any(type(t) not in (int,float) or not 0<=t<2**63 for t in (exp,nbf))):
+            raise RuntimeErrorCode('AUTH_PROVIDER_UNAVAILABLE')
+        if (value['iss']!=self.provider['issuer'] or audience!=[self.provider['audience']]
+                or exp<=now or nbf>now):
             raise RuntimeErrorCode('AUTH_PRINCIPAL_REVOKED')
         try:
             identifier(value.get('sub'));identifier(value.get('client_id'))
-            scope=value.get('scope','')
+            scope=value.get('scope',None if require_scope else '')
             if not isinstance(scope,str):raise TypeError('scope')
             scopes=scope.split(' ') if scope else []
             validate_scopes(scopes)

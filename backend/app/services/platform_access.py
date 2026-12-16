@@ -30,6 +30,7 @@ class Person(Strict):
 
 
 class Directory(Strict):
+    login_client_id: str = Field(min_length=1)
     web: dict
     mcp: dict
     clients: list[str]
@@ -43,7 +44,8 @@ class Directory(Strict):
         if (
             self.web["issuer"] != self.mcp["issuer"]
             or self.web["audience"] == self.mcp["audience"]
-            or self.web["client_id"] in self.clients
+            or self.login_client_id in self.clients
+            or self.login_client_id in (self.web["client_id"], self.mcp["client_id"])
             or resource.scheme != "https"
             or not resource.hostname
             or resource.username
@@ -168,9 +170,11 @@ class Identity:
         wire = dict(provider, client_id=quote_plus(provider["client_id"]))
         claims = await OAuthSource(wire).inspect_async(token)
         if claims["client_id"] not in (
-            [provider["client_id"]] if web else config.clients
+            [config.login_client_id] if web else config.clients
         ):
             deny("AUTH_UNAUTHENTICATED")
+        if web and "dios.console" not in claims["scopes"]:
+            deny("AUTH_SCOPE_DENIED")
         if not web:
             claims["scopes"] = verify_resource(token, provider, claims)
         if not web and "dios.read" not in claims["scopes"]:

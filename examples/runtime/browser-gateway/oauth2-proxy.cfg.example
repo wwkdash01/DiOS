@@ -2,12 +2,13 @@
 # Browser ingress: nginx.conf.template; IdP: dedicated confidential OIDC client.
 http_address = "127.0.0.1:4180"
 provider = "oidc"
-oidc_issuer_url = "https://identity.example.invalid/realms/enterprise"
+oidc_issuer_url = "https://identity.example.invalid"
 client_id = "dios-console"
 client_secret_file = "/run/secrets/oidc-client-secret"
 redirect_url = "https://dios.example.invalid/oauth2/callback"
-scope = "openid email profile"
-email_domains = ["example.invalid"]
+scope = "openid profile dios.console"
+oidc_email_claim = "sub"
+email_domains = ["*"]
 code_challenge_method = "S256"
 insecure_oidc_skip_nonce = false
 cookie_secret_file = "/run/secrets/oauth-cookie-secret"
@@ -31,5 +32,4 @@ skip_provider_button = true
 auth_logging = false
 request_logging = false
 standard_logging = false
-# Enable only after qualifying this provider's logout semantics:
-backend_logout_url = "https://identity.example.invalid/realms/enterprise/protocol/openid-connect/logout?id_token_hint={id_token}"
+# Local sign_out clears only this application. Use the IdP end-session flow separately.

@@ -35,7 +35,7 @@ class OAuthSourceTests(SourceFixture,unittest.TestCase):
         request=self.requests[0];self.assertEqual(parse_qs(request.content.decode())['token'],[self.access]);self.assertTrue(request.headers['authorization'].startswith('Basic '))
         self.assertNotIn(self.access,json.dumps(result));self.assertNotIn(self.secret,json.dumps(result))
     def test_claim_mismatch_and_inactive_source_are_revocations(self):
-        for changes in ({'active':False},{'iss':'https://other'},{'sub':'other'},{'aud':['other']},{'client_id':'other'},{'exp':self.expiry-1},{'nbf':time.time()+60}):
+        for changes in ({'active':False},{'iss':'https://other'},{'sub':'other'},{'aud':['other']},{'aud':['dios-api','other']},{'client_id':'other'},{'exp':self.expiry-1},{'nbf':time.time()+60}):
             original=self.response;self.response=dict(original,**changes)
             with self.assertRaisesRegex(RuntimeErrorCode,'AUTH_PRINCIPAL_REVOKED'):self.source.current(self.reference)
             self.response=original
@@ -49,6 +49,15 @@ class OAuthSourceTests(SourceFixture,unittest.TestCase):
             with self.assertRaisesRegex(RuntimeErrorCode,'AUTH_PROVIDER_UNAVAILABLE'):self.source.current(self.reference)
         self.delay=.3
         with self.assertRaisesRegex(RuntimeErrorCode,'AUTH_PROVIDER_UNAVAILABLE'):self.source.current(self.reference)
+    def test_missing_active_claims_pause_scoped_source(self):
+        self.reference['required_scopes']=['dios.console']
+        original=dict(self.response,scope='dios.console')
+        for field in ('iss','aud','exp','client_id','sub','scope'):
+            self.response=original.copy()
+            del self.response[field]
+            with self.assertRaisesRegex(RuntimeErrorCode,'AUTH_PROVIDER_UNAVAILABLE'):self.source.current(self.reference)
+        self.response=original
+        self.source.current(self.reference)
     def test_expired_changed_and_unprotected_reference_denied(self):
         self.reference['expires_at']=time.time()-1
         with self.assertRaisesRegex(RuntimeErrorCode,'AUTH_PRINCIPAL_EXPIRED'):self.source.current(self.reference)

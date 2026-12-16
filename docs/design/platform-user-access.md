@@ -15,15 +15,16 @@
 
 ```json
 {
+  "login_client_id": "dios-console",
   "web": {
-    "issuer": "https://id.example/realms/team",
-    "endpoint": "https://id.example/realms/team/protocol/openid-connect/token/introspect",
-    "client_id": "dios-web", "audience": "dios-web",
+    "issuer": "https://id.example",
+    "endpoint": "https://id.example/introspect",
+    "client_id": "dios-web-resource", "audience": "dios-console-api",
     "client_secret_file": "/run/secrets/browser"
   },
   "mcp": {
-    "issuer": "https://id.example/realms/team",
-    "endpoint": "https://id.example/realms/team/protocol/openid-connect/token/introspect",
+    "issuer": "https://id.example",
+    "endpoint": "https://id.example/protocol/openid-connect/token/introspect",
     "client_id": "https://platform.example/dios/api/os/runtime/mcp",
     "audience": "https://platform.example/dios/api/os/runtime/mcp",
     "client_secret_file": "/run/secrets/resource"
@@ -39,7 +40,7 @@
 
 密钥文件归后端用户所有，权限 0600。两个客户端沿用同一发行方和稳定 subject。不同 pairwise subject 需要先完成身份目录映射。people 键是本地主体 ID，人员授权初值取登记上限，targets 的 false 仅允许读。授权管理页可启停已登记绑定，在上限内撤销或恢复对象动作。版本冲突须重新加载。管理权限本身不授予执行权，不能修改自己或其他管理员。授权与原业务策略取交集。人员修订历史在 platform_access_revisions 中。原内部调用不使用这些附加权限。
 
-浏览器通过 OAuth2 Proxy 顶层登录。仅将 /dios/access/ 子路径映射到前端 index.html，资产从 /dios/assets/ 加载。反代为 /dios/api/os/runtime/access/ 注入经认证会话的 Bearer Access Token，覆盖外部传入头，保留 Origin，在 auth_request 子请求关闭请求体转发并清空 Content-Length，关闭响应缓冲，剥离 /dios 前缀。写入核验与 MCP 资源同源。仅对受信宿主在入口配置 CSP frame-ancestors。不要注册任意来源，不在地址传令牌。
+按[控制台身份设计](hqit-console.md)登记登录客户端和独立的内省凭据。浏览器通过 OAuth2 Proxy 顶层登录。仅将 /dios/access/ 子路径映射到前端 index.html，资产从 /dios/assets/ 加载。反代为 /dios/api/os/runtime/access/ 注入经认证会话的 Bearer Access Token，覆盖外部传入头，保留 Origin，在 auth_request 子请求关闭请求体转发并清空 Content-Length，关闭响应缓冲，剥离 /dios 前缀。写入核验与 MCP 资源同源。仅对受信宿主在入口配置 CSP frame-ancestors。不要注册任意来源，不在地址传令牌。
 
 MCP 保留外部 Host，反代剥离 /dios 前缀。GET /.well-known/oauth-protected-resource/dios/api/os/runtime/mcp 原路径转发。这两个入口绕过浏览器会话层。预注册客户端配置授权码、精确回调、PKCE S256、RFC 8707 资源 URL、dios.read 和可选 dios.configure。身份服务须返回包含 sub、client_id、aud、iss、exp、scope 的有效内省结果。MCP 仅接受内省通过的 JWT，另检查原始令牌的单目标 aud、iss、sub、azp 或 client_id，范围取原始 scope 与内省结果的交集。为避免 SDK 1.30.0 使用固定 challenge scope 覆盖资源元数据，401 仅提供受保护资源发现地址。只读客户端在身份源侧限制获授范围。令牌无效返回 401，范围不足和未映射返回 403，内省服务不可用返回 503。工具调用拒绝检查 isError。
 

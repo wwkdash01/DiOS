@@ -45,7 +45,8 @@ class Access(unittest.IsolatedAsyncioTestCase):
         }
         resource = ORIGIN + "/dios" + MCP
         config = {
-            "web": dict(provider, audience="browser", client_id="browser"),
+            "login_client_id": "browser",
+            "web": dict(provider, audience="browser", client_id="api"),
             "mcp": dict(provider, audience=resource, client_id=resource),
             "clients": ["direct"],
             "people": {
@@ -64,6 +65,13 @@ class Access(unittest.IsolatedAsyncioTestCase):
             if token == "down":
                 return httpx.Response(503)
             web = token.startswith("web-")
+            if web:
+                self.assertEqual(
+                    base64.b64decode(request.headers["authorization"][6:]),
+                    b"api:temporary",
+                )
+            if token.startswith("web-down"):
+                return httpx.Response(200, json={"active": True})
             return httpx.Response(
                 200,
                 json={
@@ -72,12 +80,16 @@ class Access(unittest.IsolatedAsyncioTestCase):
                     "exp": time.time() + 60,
                     "sub": token.split("-")[-1],
                     "aud": "browser" if web or token.startswith("wrong") else resource,
-                    "client_id": "browser"
+                    "client_id": "api"
+                    if token.startswith("web-api")
+                    else "browser"
                     if web
                     else "other"
                     if token.startswith("client")
                     else "direct",
-                    "scope": "none"
+                    "scope": "dios.console"
+                    if web and not token.startswith("web-read")
+                    else "none"
                     if token.startswith("scope")
                     else "dios.read"
                     if token.startswith("read")
@@ -145,6 +157,19 @@ class Access(unittest.IsolatedAsyncioTestCase):
                 },
             },
         )
+
+    @running
+    async def test_console_source(self):
+        for who, status in [
+            ("alice", 200),
+            ("read-alice", 403),
+            ("api-alice", 401),
+            ("down-alice", 503),
+            ("alice", 200),
+        ]:
+            self.assertEqual((await self.web("/runs", who)).status_code, status)
+        self.revoked = True
+        self.assertEqual((await self.web("/runs")).status_code, 403)
 
     @running
     async def test_discovery_and_authority(self):

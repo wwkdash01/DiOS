@@ -63,6 +63,8 @@ http {
       error_page 500 502 504 = @unavailable;
       proxy_pass_request_headers off;
       proxy_set_header Authorization "Bearer $dios_access";
+      proxy_buffering off;
+      proxy_set_header Origin $http_origin;
       proxy_set_header X-DiOS-Approver-Token $http_x_dios_approver_token;
       proxy_set_header Content-Type $http_content_type;
       proxy_set_header Host ${DIOS_API_HOST};
