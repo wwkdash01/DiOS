@@ -130,7 +130,10 @@ class OAuthSource:
         if (value['issuer']!=reference['issuer'] or value['subject']!=reference['subject'] or value['client_id']!=reference['client_id']
                 or value['expires_at']<reference['expires_at'] or not set(reference.get('required_scopes',[]))<=set(value['scopes'])):
             raise RuntimeErrorCode('AUTH_PRINCIPAL_REVOKED')
-        if any(k in reference and reference[k]!=value.get(k) for k in ('session_id','session_started_at')):
+        session_fields=('session_id','session_started_at')
+        if any(k in reference and k not in value for k in session_fields):
+            raise RuntimeErrorCode('AUTH_PROVIDER_UNAVAILABLE')
+        if any(k in reference and reference[k]!=value[k] for k in session_fields):
             raise RuntimeErrorCode('AUTH_PRINCIPAL_REVOKED')
         return {k:(reference['expires_at'] if k=='expires_at' else value[k]) for k in ('issuer','subject','client_id','expires_at')}
 

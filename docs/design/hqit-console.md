@@ -17,3 +17,5 @@
 切换前备份目录、来源及代理配置，隔离新旧 Valkey 和 Cookie，按发行方重新核验 subject，停止旧入口后启用新配置。旧多受众凭据须重新授权。回退时恢复匹配的代码、目录、代理和身份源快照，重新登录，不混用旧令牌。无业务表迁移。
 
 2026-12-16 隔离复测，Python 3.12、Authlib 1.9.10、MCP 1.30.0，从 backend 执行 `PYTHONPATH=.:tests python -m unittest test_platform_access test_runtime_oauth_source test_runtime_source_intake test_runtime_oauth_sessions test_agent_targets`，55 项通过。模拟内省，覆盖同票据失效、错误客户端、范围不足、字段缺失、多受众、审批后撤权、外发前撤权与故障恢复。Authlib 提示 httpx 适配器弃用。真实代理刷新、自然到期、换人和统一登出仍需部署联验。
+
+补测绑定会话的来源。active 为真但缺少已绑定的 sid 或 auth_time 时保留来源并暂停，字段补齐后恢复，明确不匹配时撤销。test_runtime_oauth_source 和 test_runtime_oauth_sessions 共 33 项通过。

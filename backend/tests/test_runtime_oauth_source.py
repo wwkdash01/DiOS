@@ -58,6 +58,17 @@ class OAuthSourceTests(SourceFixture,unittest.TestCase):
             with self.assertRaisesRegex(RuntimeErrorCode,'AUTH_PROVIDER_UNAVAILABLE'):self.source.current(self.reference)
         self.response=original
         self.source.current(self.reference)
+    def test_incomplete_session_is_not_revocation(self):
+        start=int(time.time())-60
+        self.reference.update(session_id='bound',session_started_at=start)
+        for missing in ('sid','auth_time'):
+            self.response.update(sid='bound',auth_time=start)
+            del self.response[missing]
+            with self.assertRaisesRegex(RuntimeErrorCode,'AUTH_PROVIDER_UNAVAILABLE'):self.source.current(self.reference)
+        self.response.update(sid='bound',auth_time=start)
+        self.source.current(self.reference)
+        self.response['sid']='different'
+        with self.assertRaisesRegex(RuntimeErrorCode,'AUTH_PRINCIPAL_REVOKED'):self.source.current(self.reference)
     def test_expired_changed_and_unprotected_reference_denied(self):
         self.reference['expires_at']=time.time()-1
         with self.assertRaisesRegex(RuntimeErrorCode,'AUTH_PRINCIPAL_EXPIRED'):self.source.current(self.reference)
