@@ -142,6 +142,62 @@ class UserConnectionTests(unittest.TestCase):
         with self.assertRaises(RuntimeErrorCode):
             connections.credential(self.row, self.row.oauth.resource)
 
+    def callback_client(self):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+
+        app = FastAPI()
+        app.state.service_tools_path = "unused"
+        app.include_router(connections.router)
+        return self.enterContext(TestClient(app, follow_redirects=False))
+
+    def test_declined_renewal_consumes_state_without_replacing_grant(self):
+        self.finish(self.start())
+        self.claims.jti = "renew"
+        state = self.start()
+        client = self.callback_client()
+        path = "/v1/service-tools/callback"
+        params = {
+            "state": state,
+            "error": "access_denied",
+            "return_url": "https://untrusted.invalid/",
+        }
+        result = client.get(path, params=params)
+        self.assertEqual(result.status_code, 303)
+        self.assertEqual(result.headers["location"], self.row.oauth.return_url)
+        self.assertEqual(result.headers["referrer-policy"], "no-referrer")
+        self.assertEqual(client.get(path, params=params).status_code, 400)
+        self.assertEqual(
+            client.get(path, params={"state": state, "code": "retry"}).status_code, 400
+        )
+        self.assertEqual(
+            connections.credential(self.row, self.row.oauth.resource), "private-access"
+        )
+        self.client.revoke_token.assert_not_called()
+
+    def test_invalid_callbacks_cannot_redirect(self):
+        client = self.callback_client()
+        path = "/v1/service-tools/callback"
+        for i, (query, status) in enumerate(
+            [
+                ("error=access_denied&iss=other", 403),
+                ("error=access_denied&code=ambiguous", 400),
+                ("error=server_error&error_description=private-text", 502),
+                ("error=access_denied&error=other", 400),
+                ("state=other&error=access_denied", 400),
+                ("code=", 400),
+            ]
+        ):
+            self.claims.jti = str(i)
+            state = self.start()
+            response = client.get(f"{path}?state={state}&{query}")
+            self.assertEqual(response.status_code, status)
+            self.assertNotIn("location", response.headers)
+            self.assertNotIn("private-text", response.text)
+        response = client.get(path + "?error=access_denied&state=unknown")
+        self.assertEqual(response.status_code, 400)
+        self.assertNotIn("location", response.headers)
+
     def test_wrong_user_never_connects(self):
         state = self.start()
         self.claims_doc["sub"] = "other"

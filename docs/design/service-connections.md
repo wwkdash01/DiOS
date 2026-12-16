@@ -133,3 +133,7 @@ python -m app.services.service_tool_gateway.registration \
 ### 隔离验收
 
 Python 3.12、MCP 1.30.0、Authlib 1.9.10。在 backend 执行 `PYTHONPATH=.:tests:../sdk/python/src python -m unittest test_service_connections test_service_tool_gateway test_runtime_mcp_tool_transport`，34 项通过。真实 SQLite、文件锁和 SDK 入站，模拟授权服务与工具上游，覆盖 DCR 重启及不确定结果、跨账号回调、并发刷新、旧票重用拒绝、撤销重试、跟随凭据隔离和返回值拦截、工具写入结果未知。既有 MCP HTTP transport 透传请求头，未增加自动重发。真实网关与双资源联验另行记录。
+
+### 拒绝授权回调
+
+用户拒绝时，网关对仅含 error=access_denied 的授权结果复核一次性 state、当前绑定和可选 iss。通过后只消费待处理事务，保留已有连接，303 返回配置的 return_url。调用方返回后按 status 显示实际连接状态。重复参数、同时携带 code 和 error、无效事务或来源不符均拒绝跳转。其他授权错误返回 CONNECTION_AUTHORIZATION_FAILED，不转述上游描述。加入 FastAPI 回调回归后，上述三组共 36 项通过。

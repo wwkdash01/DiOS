@@ -335,7 +335,7 @@ def operation(path, claims, audience, op):
         return {"connected": False}
 
 
-def complete(path, state, code, issuer):
+def complete(path, state, code, issuer, error=None):
     name = "pending:" + digest(state)
     with store() as db:
         pending = read(db, name)
@@ -352,6 +352,16 @@ def complete(path, state, code, issuer):
             issuer is not None and issuer != cfg.issuer
         ):
             raise HTTPException(403, "CONNECTION_DENIED")
+        if error is not None:
+            if code is not None or not error:
+                raise HTTPException(400, "CONNECTION_CALLBACK_INVALID")
+            if error != "access_denied":
+                raise HTTPException(502, "CONNECTION_AUTHORIZATION_FAILED")
+            # A denied renewal consumes only its pending request.
+            validate_url(cfg.return_url)
+            return cfg.return_url
+        if not code or not code.strip():
+            raise HTTPException(400, "CONNECTION_CALLBACK_INVALID")
         with cfg.client() as client:
             token = client.fetch_token(
                 cfg.endpoint("token"),
@@ -409,9 +419,20 @@ def connection(request: Request, agent_id: str, audience: str, op: str, body: In
 
 
 @router.get("/callback")
-def callback(request: Request, state: str, code: str, iss: str | None = None):
+def callback(
+    request: Request,
+    state: str | None = None,
+    code: str | None = None,
+    iss: str | None = None,
+    error: str | None = None,
+):
     try:
-        url = complete(request.app.state.service_tools_path, state, code, iss)
+        if not state or any(
+            len(request.query_params.getlist(k)) > 1
+            for k in ("state", "code", "iss", "error")
+        ):
+            raise HTTPException(400, "CONNECTION_CALLBACK_INVALID")
+        url = complete(request.app.state.service_tools_path, state, code, iss, error)
         return RedirectResponse(
             url,
             303,
