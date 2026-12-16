@@ -44,7 +44,11 @@ class Access(unittest.IsolatedAsyncioTestCase):
             "client_secret_file": str(secret),
         }
         resource = ORIGIN + "/dios" + MCP
+        gateway = self.root / "gateway"
+        gateway.write_text("x" * 32)
+        gateway.chmod(0o600)
         config = {
+            "gateway_secret_file": str(gateway),
             "login_client_id": "browser",
             "web": dict(provider, audience="browser", client_id="api"),
             "mcp": dict(provider, audience=resource, client_id=resource),
@@ -61,7 +65,7 @@ class Access(unittest.IsolatedAsyncioTestCase):
         self.revoked = False
 
         def introspect(request):
-            token = parse_qs(request.content.decode())["token"][0].split(".")[0]
+            token = parse_qs(request.content.decode())["token"][0]
             if token == "down":
                 return httpx.Response(503)
             web = token.startswith("web-")
@@ -77,9 +81,13 @@ class Access(unittest.IsolatedAsyncioTestCase):
                 json={
                     "active": not self.revoked,
                     "iss": "https://idp",
-                    "exp": time.time() + 60,
+                    "exp": time.time() + (-1 if token.startswith("expired") else 60),
                     "sub": token.split("-")[-1],
-                    "aud": "browser" if web or token.startswith("wrong") else resource,
+                    "aud": [resource, "other"]
+                    if token.startswith("multi")
+                    else "browser"
+                    if web or token.startswith("wrong")
+                    else resource,
                     "client_id": "api"
                     if token.startswith("web-api")
                     else "browser"
@@ -118,28 +126,6 @@ class Access(unittest.IsolatedAsyncioTestCase):
         )
 
     async def call(self, token="alice", name="dios_get_run", args=None, **headers):
-        resource = ORIGIN + "/dios" + MCP
-        aud = (
-            "wrong"
-            if token.startswith("jwt-")
-            else [resource, "other"]
-            if token.startswith("multi-")
-            else resource
-        )
-        payload = {
-            "aud": aud,
-            "iss": "https://idp",
-            "sub": token.split("-")[-1],
-            "azp": "direct",
-            "scope": "dios.read dios.configure",
-        }
-        token += (
-            "."
-            + base64.urlsafe_b64encode(json.dumps(payload).encode())
-            .decode()
-            .rstrip("=")
-            + ".fixture"
-        )
         return await self.f.client.post(
             MCP,
             headers={
@@ -183,7 +169,7 @@ class Access(unittest.IsolatedAsyncioTestCase):
         for token, status in [
             ("wrong-alice", 401),
             ("multi-alice", 401),
-            ("jwt-alice", 401),
+            ("expired-alice", 401),
             ("client-alice", 401),
             ("nobody", 403),
             ("scope-alice", 403),
@@ -241,6 +227,18 @@ class Access(unittest.IsolatedAsyncioTestCase):
         )
 
     @running
+    async def test_public_client_cannot_follow(self):
+        body = await self.body()
+        args = dict(agent_id="target", **body)
+        headers = {"X-Workbench-Page-Call": "public_client_12345"}
+        for extra in ({}, {"X-Workbench-Gateway-Secret": "y" * 32}):
+            response = await self.call(
+                "alice", "dios_configure_agent", args, **headers, **extra
+            )
+            self.assertEqual(response.status_code, 403)
+        self.assertEqual(await self.body(), body)
+
+    @running
     async def test_follow_and_replay(self):
         import asyncio
         from types import SimpleNamespace
@@ -250,7 +248,10 @@ class Access(unittest.IsolatedAsyncioTestCase):
         body = await self.body()
         args = dict(agent_id="target", **body)
         call = "test_workbench_page_1"
-        headers = {"X-Workbench-Page-Call": call}
+        headers = {
+            "X-Workbench-Page-Call": call,
+            "X-Workbench-Gateway-Secret": "x" * 32,
+        }
 
         async def invoke():
             return (
@@ -295,7 +296,10 @@ class Access(unittest.IsolatedAsyncioTestCase):
                     "alice",
                     "dios_configure_agent",
                     dict(agent_id="target", **body),
-                    **{"X-Workbench-Page-Call": call},
+                    **{
+                        "X-Workbench-Page-Call": call,
+                        "X-Workbench-Gateway-Secret": "x" * 32,
+                    },
                 )
                 self.assertTrue(result.json()["result"]["isError"])
         self.assertEqual(await self.body(), body)
@@ -318,7 +322,10 @@ class Access(unittest.IsolatedAsyncioTestCase):
                     "alice",
                     "dios_configure_agent",
                     dict(agent_id="target", **body),
-                    **{"X-Workbench-Page-Call": call},
+                    **{
+                        "X-Workbench-Page-Call": call,
+                        "X-Workbench-Gateway-Secret": "x" * 32,
+                    },
                 )
             )
             async with asyncio.timeout(3):

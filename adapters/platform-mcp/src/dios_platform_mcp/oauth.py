@@ -91,7 +91,11 @@ class Resource:
             status = 401
             if exc.code == "AUTH_PROVIDER_UNAVAILABLE":
                 status = 503
-            elif exc.code in {"AUTH_SCOPE_DENIED", "AUTH_UNMAPPED"}:
+            elif exc.code in {
+                "AUTH_SCOPE_DENIED",
+                "AUTH_UNMAPPED",
+                "AUTH_ACTION_DENIED",
+            }:
                 status = 403
             headers = {"Cache-Control": "no-store"}
             if status in (401, 403):

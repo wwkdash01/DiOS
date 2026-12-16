@@ -1,9 +1,8 @@
 """Human-only OAuth bindings and subtractive permissions over runtime principals."""
 
 import asyncio
-import base64
-import json
 import os
+import secrets
 from pathlib import Path
 from urllib.parse import quote_plus, urlsplit
 
@@ -14,7 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import database
 from app.runtime.database import RuntimeErrorCode
-from app.runtime.oauth_source import OAuthSource, validate_provider
+from app.runtime.oauth_source import OAuthSource, private_value, validate_provider
 from app.runtime.store import digest
 
 
@@ -34,6 +33,7 @@ class Directory(Strict):
     web: dict
     mcp: dict
     clients: list[str]
+    gateway_secret_file: str | None = None
     people: dict[str, Person]
 
     @model_validator(mode="after")
@@ -112,31 +112,6 @@ def deny(code="AUTH_ACTION_DENIED"):
     raise RuntimeErrorCode(code)
 
 
-def verify_resource(token, provider, claims):
-    """An active introspection may expand audiences. Narrow it with the same JWT."""
-    try:
-        header, payload, signature = token.split(".")
-        raw = json.loads(
-            base64.b64decode(
-                payload + "=" * (-len(payload) % 4), altchars=b"-_", validate=True
-            )
-        )
-        aud = raw.get("aud")
-        if (
-            not header
-            or not signature
-            or aud not in (provider["audience"], [provider["audience"]])
-            or raw.get("iss") != claims["issuer"]
-            or raw.get("sub") != claims["subject"]
-            or raw.get("azp", raw.get("client_id")) != claims["client_id"]
-        ):
-            deny("AUTH_UNAUTHENTICATED")
-        # The JWT can only narrow the server-verified scope, never add authority.
-        return [scope for scope in claims["scopes"] if scope in raw["scope"].split()]
-    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
-        deny("AUTH_UNAUTHENTICATED")
-
-
 class Identity:
     """Lives for one request. No operator fallback or bearer forwarding."""
 
@@ -175,10 +150,17 @@ class Identity:
             deny("AUTH_UNAUTHENTICATED")
         if web and "dios.console" not in claims["scopes"]:
             deny("AUTH_SCOPE_DENIED")
-        if not web:
-            claims["scopes"] = verify_resource(token, provider, claims)
         if not web and "dios.read" not in claims["scopes"]:
             deny("AUTH_SCOPE_DENIED")
+        if "x-workbench-page-call" in headers:
+            credentials = headers.getlist("x-workbench-gateway-secret")
+            if web or not config.gateway_secret_file or len(credentials) != 1:
+                deny()
+            secret = private_value(config.gateway_secret_file)
+            if len(secret) < 32 or not secrets.compare_digest(
+                credentials[0].encode(), secret.encode()
+            ):
+                deny()
         pid = next(
             (k for k, p in config.people.items() if p.subject == claims["subject"]),
             None,

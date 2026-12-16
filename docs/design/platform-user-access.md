@@ -24,11 +24,12 @@
   },
   "mcp": {
     "issuer": "https://id.example",
-    "endpoint": "https://id.example/protocol/openid-connect/token/introspect",
-    "client_id": "https://platform.example/dios/api/os/runtime/mcp",
+    "endpoint": "https://id.example/oauth/introspect",
+    "client_id": "dios-resource",
     "audience": "https://platform.example/dios/api/os/runtime/mcp",
     "client_secret_file": "/run/secrets/resource"
   },
+  "gateway_secret_file": "/run/secrets/dios-gateway",
   "clients": ["gateway", "direct"],
   "people": {
     "manager": {"subject": "directory-id-1", "manage": true},
@@ -42,7 +43,7 @@
 
 按[控制台身份设计](hqit-console.md)登记登录客户端和独立的内省凭据。浏览器通过 OAuth2 Proxy 顶层登录。仅将 /dios/access/ 子路径映射到前端 index.html，资产从 /dios/assets/ 加载。反代为 /dios/api/os/runtime/access/ 注入经认证会话的 Bearer Access Token，覆盖外部传入头，保留 Origin，在 auth_request 子请求关闭请求体转发并清空 Content-Length，关闭响应缓冲，剥离 /dios 前缀。写入核验与 MCP 资源同源。仅对受信宿主在入口配置 CSP frame-ancestors。不要注册任意来源，不在地址传令牌。
 
-MCP 保留外部 Host，反代剥离 /dios 前缀。GET /.well-known/oauth-protected-resource/dios/api/os/runtime/mcp 原路径转发。这两个入口绕过浏览器会话层。预注册客户端配置授权码、精确回调、PKCE S256、RFC 8707 资源 URL、dios.read 和可选 dios.configure。身份服务须返回包含 sub、client_id、aud、iss、exp、scope 的有效内省结果。MCP 仅接受内省通过的 JWT，另检查原始令牌的单目标 aud、iss、sub、azp 或 client_id，范围取原始 scope 与内省结果的交集。为避免 SDK 1.30.0 使用固定 challenge scope 覆盖资源元数据，401 仅提供受保护资源发现地址。只读客户端在身份源侧限制获授范围。令牌无效返回 401，范围不足和未映射返回 403，内省服务不可用返回 503。工具调用拒绝检查 isError。
+MCP 保留外部 Host，反代剥离 /dios 前缀。GET /.well-known/oauth-protected-resource/dios/api/os/runtime/mcp 原路径转发。这两个入口绕过浏览器会话层。预注册客户端配置授权码、精确回调、PKCE S256、RFC 8707 资源 URL、dios.read 和可选 dios.configure。身份服务须返回包含 sub、client_id、aud、iss、exp、scope 的有效内省结果。MCP 仅以受信内省返回的实际范围授权，不解析令牌。aud 必须为唯一精确资源地址，client_id 必须在 clients 内。动态注册后须显式登记。为避免 SDK 1.30.0 使用固定 challenge scope 覆盖资源元数据，401 仅提供受保护资源发现地址。只读客户端在身份源侧限制获授范围。令牌无效返回 401，范围不足和未映射返回 403，内省服务不可用返回 503。工具调用拒绝检查 isError。
 
 ## 操作与恢复
 
@@ -51,7 +52,7 @@ MCP 保留外部 Host，反代剥离 /dios 前缀。GET /.well-known/oauth-prote
 - 直办无需页面。跟随时由可信调用方为一次意图生成唯一随机串，16 至 96 个 ASCII 字母、数字、下划线或连字符。用 X-Workbench-Page-Call 传给 MCP，并打开 /dios/access/targets/{id}?follow={同一串}。浏览器与工具可任一先到。首个匹配订阅独占一次性 nonce。用户核对并点击应用后，页面只回报 nonce、当前版本和批准摘要。目标服务再次核对作用域、主体和版本。
 - 等待和执行共用 20 秒上限，受调用方更短时限约束。取消、断线、超时和不匹配不得回退直办。platform_configure_operations 的请求摘要绑定人员、客户端和预期配置，结果随业务写入同事务保存。相同调用标识和参数可读取成功回执。已有记录但结果不明时返回 FOLLOW_ALREADY_REQUESTED，先核对目标权威状态，禁止自行改号重试。回退先停发跟随，再撤写入范围，最后关闭新增入口并保留两张记录表。
 
-## 验收记录
+## 原版本验收记录（历史）
 
 2026-12-15，隔离部署，TLS、Keycloak 26.8.2、OAuth2 Proxy、Chrome 独立会话，后端 MCP 1.30.0、Authlib 1.9.10、HTTPX 0.29.0。未保留登录凭据、请求正文、授权码或任务内容。
 
@@ -80,3 +81,11 @@ npx eslint src/main.tsx src/PlatformAccess.tsx
 ```
 
 隔离 Linux 容器中两组分别通过 22 和 10 项。前端构建与上述 ESLint 检查通过，Vite 对现有主应用大文件给出体积提示。
+
+## DS-35-MCP 资源迁移与本轮验收
+
+2026-12-16 · 关联 #35，适用 7997aa4 后资源端改动，依赖 [ADR 0016](../adr/0016-platform-resource-introspection.md)。维护、安全评审待认领。
+
+跟随时，网关另传 X-Workbench-Gateway-Secret。每个资源独立生成至少 32 字节随机值，编码为十六进制，使用进程属主的 0600 文件。仅经受信 TLS 通道传递，公网代理剥离此头，禁止记录。未配置时关闭跟随。仅有公共 client_id 和页面标识将被拒绝，直连操作仍按工具权限校验。轮换前排空等待中的请求，两端同步换密。回退须恢复原资源授权服务、配置和对应应用版本，隔离会话并重新授权。
+
+按上文环境运行第一组并追加 test_runtime_oauth_source、test_runtime_source_intake、test_runtime_oauth_sessions，67 项通过。第二组 10 项通过。模拟内省配合真实 SDK 服务验证不透明令牌、错误和多重受众、范围不足、过期、服务中断、双主体隔离、普通直办、伪造跟随拒绝、确认和断线。PlatformAccess.tsx ESLint 与前端构建通过，仍有大分块提示。真实身份源与浏览器联验另验。
