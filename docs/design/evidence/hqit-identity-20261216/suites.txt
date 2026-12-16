@@ -1,0 +1,37 @@
+
+== P2 ==
+/deps/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+............................................
+----------------------------------------------------------------------
+Ran 44 tests in 17.498s
+
+OK
+
+== P3-Web-MCP ==
+/deps/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+Executing <Task finished name='Task-1' coro=<Access.asyncSetUp() done, defined at /d/backend/tests/test_platform_access.py:35> result=None created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.101 seconds
+........................
+----------------------------------------------------------------------
+Ran 24 tests in 13.941s
+
+OK
+
+== P3-adapter ==
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.498s
+
+OK
+
+== P5 ==
+/deps/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+....../deps/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+...............................
+----------------------------------------------------------------------
+Ran 37 tests in 3.057s
+
+OK

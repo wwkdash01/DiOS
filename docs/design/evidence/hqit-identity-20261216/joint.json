@@ -1,0 +1,233 @@
+{
+  "candidate": {
+    "beforeRefresh": {
+      "http": 200,
+      "events": [
+        "RUN_STARTED",
+        "TEXT_MESSAGE_START",
+        "TEXT_MESSAGE_END",
+        "TOOL_CALL_START",
+        "TOOL_CALL_ARGS",
+        "TOOL_CALL_END",
+        "TOOL_CALL_RESULT",
+        "TEXT_MESSAGE_CONTENT",
+        "RUN_FINISHED"
+      ],
+      "terminal": true,
+      "closed": true,
+      "tools": [
+        "non1_list_work",
+        "dios_list_agent_targets",
+        "gdw_review_batch"
+      ],
+      "audit": [
+        [
+          "non1_list_work",
+          "succeeded"
+        ],
+        [
+          "dios_list_agent_targets",
+          "succeeded"
+        ],
+        [
+          "gdw_review_batch",
+          "succeeded"
+        ]
+      ],
+      "outcome": [
+        "success",
+        "completed"
+      ]
+    },
+    "create": {
+      "http": 200,
+      "events": [
+        "RUN_STARTED",
+        "TEXT_MESSAGE_START",
+        "TEXT_MESSAGE_END",
+        "TOOL_CALL_START",
+        "TOOL_CALL_ARGS",
+        "TOOL_CALL_END",
+        "TOOL_CALL_RESULT",
+        "TEXT_MESSAGE_CONTENT",
+        "RUN_FINISHED"
+      ],
+      "terminal": true,
+      "closed": true,
+      "tools": [
+        "non1_create_work"
+      ],
+      "audit": [
+        [
+          "non1_create_work",
+          "succeeded"
+        ]
+      ],
+      "outcome": [
+        "success",
+        "completed"
+      ]
+    },
+    "assign": {
+      "http": 200,
+      "events": [
+        "RUN_STARTED",
+        "TEXT_MESSAGE_START",
+        "TEXT_MESSAGE_END",
+        "TOOL_CALL_START",
+        "TOOL_CALL_ARGS",
+        "TOOL_CALL_END",
+        "TOOL_CALL_RESULT",
+        "TEXT_MESSAGE_CONTENT",
+        "RUN_FINISHED"
+      ],
+      "terminal": true,
+      "closed": true,
+      "tools": [
+        "non1_assign_work"
+      ],
+      "audit": [
+        [
+          "non1_assign_work",
+          "succeeded"
+        ]
+      ],
+      "outcome": [
+        "success",
+        "completed"
+      ]
+    },
+    "reassign": {
+      "http": 200,
+      "events": [
+        "RUN_STARTED",
+        "TEXT_MESSAGE_START",
+        "TEXT_MESSAGE_END",
+        "TOOL_CALL_START",
+        "TOOL_CALL_ARGS",
+        "TOOL_CALL_END",
+        "TOOL_CALL_RESULT",
+        "TEXT_MESSAGE_CONTENT",
+        "RUN_FINISHED"
+      ],
+      "terminal": true,
+      "closed": true,
+      "tools": [
+        "non1_assign_work"
+      ],
+      "audit": [
+        [
+          "non1_assign_work",
+          "succeeded"
+        ]
+      ],
+      "outcome": [
+        "success",
+        "completed"
+      ]
+    },
+    "dispatch": {
+      "http": 200,
+      "events": [
+        "RUN_STARTED",
+        "TEXT_MESSAGE_START",
+        "TEXT_MESSAGE_END",
+        "TOOL_CALL_START",
+        "TOOL_CALL_ARGS",
+        "TOOL_CALL_END",
+        "TOOL_CALL_RESULT",
+        "TEXT_MESSAGE_CONTENT",
+        "RUN_FINISHED"
+      ],
+      "terminal": true,
+      "closed": true,
+      "tools": [
+        "non1_dispatch_work"
+      ],
+      "audit": [
+        [
+          "non1_dispatch_work",
+          "succeeded"
+        ]
+      ],
+      "outcome": [
+        "success",
+        "completed"
+      ]
+    },
+    "afterRefresh": {
+      "http": 200,
+      "events": [
+        "RUN_STARTED",
+        "TEXT_MESSAGE_START",
+        "TEXT_MESSAGE_END",
+        "TOOL_CALL_START",
+        "TOOL_CALL_ARGS",
+        "TOOL_CALL_END",
+        "TOOL_CALL_RESULT",
+        "TEXT_MESSAGE_CONTENT",
+        "RUN_FINISHED"
+      ],
+      "terminal": true,
+      "closed": true,
+      "tools": [
+        "non1_list_work",
+        "dios_list_agent_targets",
+        "gdw_review_batch"
+      ],
+      "audit": [
+        [
+          "non1_list_work",
+          "succeeded"
+        ],
+        [
+          "dios_list_agent_targets",
+          "succeeded"
+        ],
+        [
+          "gdw_review_batch",
+          "succeeded"
+        ]
+      ],
+      "outcome": [
+        "success",
+        "completed"
+      ]
+    }
+  },
+  "task": {
+    "version": 5,
+    "state": "awaiting_confirmation",
+    "artifacts": 2,
+    "attempts": 1,
+    "execution": "succeeded"
+  },
+  "cutover": {
+    "before": {
+      "managed_service_calls": 37,
+      "service_runs": 37,
+      "service_tool_events": 53,
+      "runtime_runs": 3,
+      "runtime_attempts": 3,
+      "employees": 1,
+      "work_items": 5
+    },
+    "after": {
+      "managed_service_calls": 37,
+      "service_runs": 37,
+      "service_tool_events": 53,
+      "runtime_runs": 3,
+      "runtime_attempts": 3,
+      "employees": 1,
+      "work_items": 5
+    },
+    "matchedPythonSources": 324
+  },
+  "publicCheck": [
+    [
+      "dios_list_agent_targets",
+      "succeeded",
+      "success"
+    ]
+  ]
+}

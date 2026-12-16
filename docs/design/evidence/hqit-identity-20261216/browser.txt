@@ -1,0 +1,190 @@
+== login2 ==
+http 403 /login
+form 403 null
+ORIGIN_REQUIRED
+TimeoutError page.waitForURL: Timeout 22000ms exceeded.
+
+== login4 ==
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+non1 status 200 false
+non1 start 200 false
+decision null
+callback params [ 'error', 'state' ] access_denied
+form 303 https://issuer.example
+http 422 /dios/v1/service-tools/callback
+TimeoutError page.waitForURL: Timeout 10000ms exceeded.
+
+== connectpost ==
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+non1 status 200 false
+non1 start 200 false
+decision allow
+callback params [ 'code', 'state' ] null
+form 303 https://issuer.example
+http 303 /dios/v1/service-tools/callback
+back /gdw/workbench/chat
+non1 status 200 true
+dios status 200 false
+dios start 200 false
+decision allow
+callback params [ 'code', 'state' ] null
+form 303 https://issuer.example
+http 303 /dios/v1/service-tools/callback
+back /gdw/workbench/chat
+dios status 200 true
+
+== negative ==
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+non1 status 200 false
+decision allow
+callback params [ 'code', 'state' ] null
+form 303 https://issuer.example
+http 403 /dios/v1/service-tools/callback
+wrong account 403 CONNECTION_SUBJECT_MISMATCH
+non1 status 200 false
+non1 start 200 false
+decision allow
+callback params [ 'code', 'state' ] null
+form 303 https://issuer.example
+http 303 /dios/v1/service-tools/callback
+back /gdw/workbench/chat
+non1 status 200 true
+non1 disconnect 200 false
+non1 status 200 false
+passed
+
+== decision3 ==
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+non1 status 200 true
+decision deny
+callback params [ 'error', 'state' ] access_denied
+form 303 https://issuer.example
+http 303 /dios/v1/service-tools/callback
+non1 status 200 true
+callback params [ 'error', 'state' ] access_denied
+http 400 /dios/v1/service-tools/callback
+deny, prior connection and replay passed
+
+== outage ==
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+http 303 /workforce/api/v1/auth/callback
+non1 [ 200, true, undefined, undefined ]
+http 302 /dios/oauth2/callback
+dios-url /dios/access/targets
+dios [ 200, undefined, 1, undefined ]
+http 503 /dios/api/os/runtime/access/targets
+idp-down [ 503, undefined, undefined, undefined ]
+recovered [ 200, undefined, 1, undefined ]
+logout 200
+http 403 /dios/api/os/runtime/access/targets
+after-logout [ 403, undefined, undefined, undefined ]
+revocation OK
+
+== proof ==
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+http 303 /workforce/api/v1/auth/callback
+task awaiting_confirmation 5 <run> false evidence [ 'artifacts', 'run_id' ]
+review 2
+http 302 /dios/oauth2/callback
+same run in both pages, succeeded
+
+== refresh ==
+0
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+non1 status 200 true
+dios status 200 true
+2
+
+== realchat ==
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+chat 200 [
+  [ 'RUN_STARTED', true ],
+  [ 'dios_list_agent_targets', true ],
+  [ 'TOOL_CALL_RESULT', true ],
+  [ '<test-target>', true ],
+  [ 'RUN_FINISHED', true ]
+]
+
+== public-post ==
+discovery ok
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+http 303 /workforce/api/v1/auth/callback
+non1 [ 200, true, undefined, undefined ]
+http 302 /dios/oauth2/callback
+dios-url /dios/access/targets
+dios [ 200, undefined, 1, undefined ]
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+non1 status 200 false
+non1 start 200 false
+decision allow
+callback params [ 'code', 'state' ] null
+form 303 https://issuer.example
+http 303 /dios/v1/service-tools/callback
+back /gdw/workbench/chat
+non1 status 200 true
+dios status 200 false
+dios start 200 false
+decision allow
+callback params [ 'code', 'state' ] null
+form 303 https://issuer.example
+http 303 /dios/v1/service-tools/callback
+back /gdw/workbench/chat
+dios status 200 true
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+non1 status 200 true
+dios status 200 true
+http 303 /workforce/api/v1/auth/callback
+No.N1 matched first round true
+http 302 /dios/oauth2/callback
+DiOS same run succeeded
+GDW chat /gdw/workbench/chat 1
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+chat 200 [
+  [ 'RUN_STARTED', true ],
+  [ 'dios_list_agent_targets', true ],
+  [ 'TOOL_CALL_RESULT', true ],
+  [ '<test-target>', true ],
+  [ 'RUN_FINISHED', true ]
+]
+
+== final-public ==
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+http 303 /workforce/api/v1/auth/callback
+non1 [ 200, true, undefined, undefined ]
+http 302 /dios/oauth2/callback
+dios-url /dios/access/targets
+dios [ 200, undefined, 1, undefined ]
+form 302 https://issuer.example
+http 200 /gdw/api/v1/auth/oidc/callback
+login /gdw/plan/list
+non1 status 200 true
+dios status 200 true
