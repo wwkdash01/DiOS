@@ -88,6 +88,7 @@ class UserConnectionTests(unittest.TestCase):
             "scope": "non1.read",
         }
         request = patch.object(connections.httpx.Client, "post")
+        self.post_patch = request
         self.inspect = request.start()
         self.addCleanup(request.stop)
         self.inspect.return_value.raise_for_status.return_value.json.return_value = (
@@ -338,6 +339,7 @@ class UserConnectionTests(unittest.TestCase):
         self.client.refresh_token.assert_called_once_with(
             self.row.oauth.endpoint("token"),
             refresh_token="private-refresh",
+            scope=None,
             resource=self.row.oauth.resource,
         )
         self.assertLessEqual(self.inspect.call_count, 3)
@@ -346,6 +348,55 @@ class UserConnectionTests(unittest.TestCase):
                 connections.read(db, connections.key(self.row))["refresh_token"],
                 "rotated",
             )
+
+    def test_authlib_refresh_omits_unsorted_scopes_on_wire(self):
+        import httpx
+
+        cfg = self.row.oauth.model_copy(update={"scope": "non1.write non1.read"})
+        self.row = self.row.model_copy(update={"oauth": cfg})
+        self.select.return_value = self.row
+        self.claims_doc["scope"] = "non1.read non1.write"
+        self.finish(self.start())
+        self.post_patch.stop()
+        now = time.time() + 301
+        self.claims_doc["exp"] = now + 300
+        bodies = []
+
+        def handle(request):
+            body = parse_qs(request.content.decode(), keep_blank_values=True)
+            if str(request.url) == cfg.endpoint("introspection"):
+                self.assertEqual(body, {"token": ["new"]})
+                return httpx.Response(200, json=self.claims_doc)
+            self.assertEqual(str(request.url), cfg.endpoint("token"))
+            self.assertNotIn("authorization", request.headers)
+            bodies.append(body)
+            return httpx.Response(
+                200,
+                json={
+                    "token_type": "Bearer",
+                    "access_token": "new",
+                    "refresh_token": "rotated",
+                    "expires_in": 300,
+                    "scope": self.claims_doc["scope"],
+                },
+            )
+
+        with (
+            patch.object(connections.time, "time", return_value=now),
+            patch.object(httpx.HTTPTransport, "handle_request", side_effect=handle),
+        ):
+            self.assertEqual(connections.credential(self.row, cfg.resource), "new")
+        self.assertEqual(
+            bodies,
+            [
+                {
+                    "grant_type": ["refresh_token"],
+                    "refresh_token": ["private-refresh"],
+                    "client_id": [cfg.client_id],
+                    "resource": [cfg.resource],
+                }
+            ],
+        )
 
     def test_reused_refresh_token_is_retired(self):
         self.finish(self.start())

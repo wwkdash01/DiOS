@@ -137,3 +137,5 @@ Python 3.12、MCP 1.30.0、Authlib 1.9.10。在 backend 执行 `PYTHONPATH=.:tes
 ### 拒绝授权回调
 
 用户拒绝时，网关对仅含 error=access_denied 的授权结果复核一次性 state、当前绑定和可选 iss。通过后只消费待处理事务，保留已有连接，303 返回配置的 return_url。调用方返回后按 status 显示实际连接状态。重复参数、同时携带 code 和 error、无效事务或来源不符均拒绝跳转。其他授权错误返回 CONNECTION_AUTHORIZATION_FAILED，不转述上游描述。加入 FastAPI 回调回归后，上述三组共 36 项通过。
+
+刷新沿用原授权，不重复发送 scope。Authlib 1.9.10 在未指定参数时会注入配置顺序，因此显式传入 None。用非字典序配置和有序实授范围，检查真实 Authlib 生成的表单仅包含 grant_type、refresh_token、client_id 和 resource，轮换后仍内省核验主体和完整范围。三组回归共 37 项通过。

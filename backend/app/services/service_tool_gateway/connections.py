@@ -191,6 +191,9 @@ def current_token(owner, cfg, token, *, status=False):
             updated = client.refresh_token(
                 cfg.endpoint("token"),
                 refresh_token=token["refresh_token"],
+                # Omit scope to retain the original grant. Authlib otherwise
+                # resends the configured order, which the issuer may normalize.
+                scope=None,
                 resource=cfg.resource,
             )
             if (
