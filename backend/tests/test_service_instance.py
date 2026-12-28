@@ -82,6 +82,7 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_service_disallows_credentials_and_task_only_options(self):
         for option in ({"environment": {"API_KEY": "private"}}, {"mounts": []}, {"network": "host"},
+                       {"command": ["run\x00"]}, {"command": ["run", "a\x00b"]},
                        {"network": "bridge"}, {"network": "none"}, {"network": "container:other"}):
             with self.subTest(option=option), self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_PROFILE_INVALID"):
                 compile_profile({**self.raw, "launch": {**self.raw["launch"], **option}})

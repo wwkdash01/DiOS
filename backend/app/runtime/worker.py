@@ -43,6 +43,8 @@ def _service_profile(raw, publishing):
     spec = LaunchSpec(launch["image"], tuple(command) if command else None,
                       kind="service", network=launch["network"])
     spec.validate()
+    if spec.command and any("\x00" in arg for arg in spec.command):
+        raise RuntimeErrorCode("SERVICE_PROFILE_INVALID")
     return raw["id"], spec
 
 
