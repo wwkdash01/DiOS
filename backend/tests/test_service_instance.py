@@ -7,13 +7,11 @@ import unittest
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
-from sqlalchemy import select
-
 from app.runtime.database import RuntimeErrorCode
 from app.runtime.execution_revisions import compile_profile, load_profile, publish_profile
 from app.runtime.package_lock import manifest
+from app.runtime.revisions import Revisions
 from app.runtime.schema import attempts, runs
-from tests.test_execution_revisions import BindingScenarios
 from tests.package_admission_fixtures import admit_fixture
 from tests.test_adapter_admission import frozen, harness
 from tests.test_runtime_capacity import CapacityScenarios
@@ -62,6 +60,26 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("package_source", loaded)
         self.assertFalse(spec.mounts)
 
+    async def test_service_cannot_enter_task_queue_even_with_work_scope(self):
+        revisions = Revisions(self.db, self.store.scope)
+        saved = await revisions.create(uuid4().hex, compile_profile(self.raw), actor="operator")
+        self.ref = saved["revision"]["id"]
+        _, name, spec, _, refs = await load_profile(self.db, self.store.scope, self.ref)
+        self.policy, _ = policy_fixture(self.root, name, spec)
+        config = self.policy.configuration()
+        config["profiles"][name]["work_scope"] = "project"
+        self.policy.path.write_text(json.dumps(config))
+        grant = self.policy.admission(name, spec.fingerprint(), refs)
+        self.assertEqual(grant["work_scope"], "project")
+        value = {"runtime_profile": name, "profile_digest": spec.fingerprint()}
+        binding = {"protocol": self.raw["bridge"], "call_id": "call", "request_digest": "a" * 64}
+        for attempt in (value, dict(value, transport_binding=binding)):
+            with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_CALL_BINDING_REQUIRED"):
+                await self.store.submit("service:call", attempt, revision_ref=self.ref, authorization=grant)
+        async with self.db.read(self.store.scope) as c:
+            pending = runs.select().select_from(runs.outerjoin(attempts))
+            self.assertIsNone((await c.execute(pending.where(runs.c.scope == self.store.scope))).first())
+
     async def test_service_disallows_credentials_and_task_only_options(self):
         for option in ({"environment": {"API_KEY": "private"}}, {"mounts": []}, {"network": "host"},
                        {"network": "bridge"}, {"network": "none"}, {"network": "container:other"}):
@@ -73,20 +91,3 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
             compile_profile(dict(self.raw, secrets=[{"ref": "model/key", "version": "v1", "target": "/run/secrets/key"}]))
         with self.assertRaisesRegex(RuntimeErrorCode, "PACKAGE_EXECUTION_BINDING_INVALID"):
             compile_profile(dict(self.raw, packaged_mounts=self.raw["packaged_mounts"] + [{"target": "/other"}]))
-
-    async def test_service_cannot_enter_task_queue_even_with_work_scope(self):
-        ref, name, spec, refs = await BindingScenarios.snapshot(self.store, self.raw)
-        self.policy, _ = policy_fixture(self.root, name, spec)
-        config = self.policy.configuration()
-        config["profiles"][name]["work_scope"] = "project"
-        self.policy.path.write_text(json.dumps(config))
-        grant = self.policy.admission(name, spec.fingerprint(), refs)
-        self.assertEqual(grant["work_scope"], "project")
-        value = {"runtime_profile": name, "profile_digest": spec.fingerprint()}
-        binding = {"protocol": self.raw["bridge"], "call_id": "call", "request_digest": "a" * 64}
-        for attempt in (value, dict(value, transport_binding=binding)):
-            with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_CALL_BINDING_REQUIRED"):
-                await self.store.submit("service:call", attempt, revision_ref=ref, authorization=grant)
-        async with self.db.read(self.store.scope) as c:
-            pending = select(runs.c.id, attempts.c.id).select_from(runs.outerjoin(attempts))
-            self.assertIsNone((await c.execute(pending.where(runs.c.scope == self.store.scope))).first())
