@@ -241,6 +241,13 @@ async def execute(args):
                 rows=(await c.execute(select(events.c.id,events.c.issuer,events.c.client_id,events.c.issued_at,events.c.received_at,events.c.revoked_work_count)
                     .where(events.c.scope==args.scope).order_by(events.c.received_at.desc(),events.c.id).limit(args.limit))).mappings().all()
                 return {'items':[dict(x) for x in rows]}
+        if args.command == 'identity-register':
+            from app.config import settings
+            from app.db.database import async_session
+            from .principal_registration import register
+            if args.database_url != settings.runtime_database_url:
+                raise RuntimeErrorCode("REGISTRATION_CONFLICT")
+            return await register(store, async_session, args.file)
         if args.command == 'identity-policy':
             from .principal_updates import projection
             return projection(args.catalog,args.principal,args.scope)
@@ -611,6 +618,8 @@ def main(argv=None):
     delegation_check.add_argument('--retry-max',type=float,default=300)
     events=commands.add_parser('identity-events',help='read verified logout receipts in the selected scope')
     events.add_argument('--limit',type=int,default=20)
+    registration = commands.add_parser('identity-register', help='register a disabled local identity')
+    registration.add_argument('--file', required=True)
     identity_policy=commands.add_parser('identity-policy',help='trusted operator policy projection without credentials')
     identity_policy.add_argument('--catalog',required=True)
     identity_policy.add_argument('--principal',required=True)

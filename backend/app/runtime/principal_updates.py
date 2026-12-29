@@ -38,8 +38,12 @@ def matching(binding, issuer, principal, revision):
     )
 
 
+def serialized(document):
+    return (json.dumps(document, ensure_ascii=False) + "\n").encode()
+
+
 def stage(path, document):
-    raw = (json.dumps(document, ensure_ascii=False) + "\n").encode()
+    raw = serialized(document)
     FilePrincipals(path).parse(raw)
     staged = stage_private(path, raw)
     try:
