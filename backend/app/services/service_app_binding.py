@@ -53,6 +53,30 @@ def _binding(token, service):
     try:
         # Resolve the catalog and service from one deployment policy snapshot.
         config = FileWorkPolicy(settings.runtime_policy_file).configuration()
+        provider = _ApplicationPrincipals(config["identity_catalog"])
+        principal = provider.authenticate(token, settings.runtime_scope)
+        grant = _service_grant(provider.current(principal), service)
+        target = deployment_target(config, service)
+        if not grant or target not in grant["permissions"]:
+            raise RuntimeErrorCode("AUTH_ACTION_DENIED")
+        return dict(
+            issuer=principal["issuer"],
+            scope=principal["scope"],
+            application_id=principal["id"],
+            revision=principal["revision"],
+            service=service,
+            agent_id=target["resource_id"],
+            profile_digest=target["resource_version"],
+            policy_id=config["policy_id"],
+        )
+    except RuntimeErrorCode:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        raise RuntimeErrorCode("AUTH_PROVIDER_UNAVAILABLE") from None
+
+
+def deployment_target(config, service):
+    try:
         if (
             set(config) != {"version", "policy_id", "subject", "actor", "profiles", "identity_catalog"}
             or type(config["version"]) is not int
@@ -61,11 +85,8 @@ def _binding(token, service):
             raise RuntimeErrorCode("AUTH_PROVIDER_UNAVAILABLE")
         for key in ("policy_id", "subject", "actor"):
             identifier(config[key])
-        provider = _ApplicationPrincipals(config["identity_catalog"])
-        principal = provider.authenticate(token, settings.runtime_scope)
-        grant = _service_grant(provider.current(principal), service)
         profile = config["profiles"].get(service)
-        if not grant or not profile or set(profile) != {"profile_digest", "permissions"}:
+        if not profile or set(profile) != {"profile_digest", "permissions"}:
             raise RuntimeErrorCode("AUTH_ACTION_DENIED")
 
         # Only the deployment can select an Agent. Never choose among alternatives
@@ -79,20 +100,10 @@ def _binding(token, service):
             not re.fullmatch("[a-f0-9]{64}", profile["profile_digest"])
             or target["resource_version"] != profile["profile_digest"]
             or target["constraint_revision"] != config["policy_id"]
-            or target not in grant["permissions"]
             or not evaluate_work_permission(layers, target).permits_execution
         ):
             raise RuntimeErrorCode("AUTH_ACTION_DENIED")
-        return dict(
-            issuer=principal["issuer"],
-            scope=principal["scope"],
-            application_id=principal["id"],
-            revision=principal["revision"],
-            service=service,
-            agent_id=target["resource_id"],
-            profile_digest=profile["profile_digest"],
-            policy_id=config["policy_id"],
-        )
+        return target
     except RuntimeErrorCode:
         raise
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
@@ -102,9 +113,13 @@ def _binding(token, service):
 async def authorize_application(db, token: str, service: str) -> dict:
     """Resolve a server-side service on each admission, before checking delegation."""
     binding = await asyncio.to_thread(_binding, token, service)
-    agent_id = await db.scalar(
-        select(Agent.id).where(Agent.id == binding["agent_id"], Agent.mode == "service")
-    )
-    if agent_id != binding["agent_id"]:
-        raise RuntimeErrorCode("AUTH_ACTION_DENIED")
+    await require_service(db, binding["agent_id"])
     return binding
+
+
+async def require_service(db, expected):
+    agent_id = await db.scalar(
+        select(Agent.id).where(Agent.id == expected, Agent.mode == "service")
+    )
+    if agent_id != expected:
+        raise RuntimeErrorCode("AUTH_ACTION_DENIED")
