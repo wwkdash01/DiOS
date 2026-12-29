@@ -51,7 +51,7 @@ class CallOwner:
         stats = [os.stat(path, follow_symlinks=False) for path in (root, os.path.join(root, key + ".lock"))]
         return self.id, db.bind, self.store.db.engine, settings.runtime_scope, [(s.st_dev, s.st_ino) for s in stats]
 
-    async def submit(self, store, revision_ref, policy, request):
+    async def submit(self, store, revision_ref, policy, request, *, principal=None):
         """Register immutable call identity. Only the live caller retains the HTTP body."""
         from app.db.database import async_session
         from app.runtime.adapter_contract import require_adapter
@@ -61,6 +61,8 @@ class CallOwner:
         async with self.closing:
             if not self.started or self.closed or self.store is not store or store.scope != settings.runtime_scope:
                 raise RuntimeErrorCode("SERVICE_CALL_NOT_ACTIVE")
+            if principal is not None and (not isinstance(principal, dict) or principal.get("scope") != store.scope):
+                raise RuntimeErrorCode("AUTH_UNAUTHENTICATED")
             raw, name, spec, _, refs = await load_profile(store.db, store.scope, revision_ref)
             if raw["bridge"] != "service-http-v1":
                 raise RuntimeErrorCode("SERVICE_PROFILE_INVALID")
@@ -72,7 +74,7 @@ class CallOwner:
                     if self.origin != self._domain(db):
                         raise RuntimeErrorCode("SERVICE_CALL_OWNERSHIP_UNVERIFIED")
                     await managed_admission.validate_owned_call(db, self.id, raw["agent_adapter"]["agent_ref"])
-                return await asyncio.to_thread(admit, policy, name, spec.fingerprint(), refs)
+                return await asyncio.to_thread(admit, policy, name, spec.fingerprint(), refs, principal)
 
             async def recheck(c, existing=None):
                 if (await authorize())["policy_digest"] != grant["policy_digest"]:
@@ -89,6 +91,8 @@ class CallOwner:
 
             grant = await authorize()
             value = {"runtime_profile": name, "profile_digest": spec.fingerprint(), "transport_binding": binding}
+            if principal is not None:
+                value["principal"] = principal
             run = await store.submit(
                 "service:" + self.id, value, authorization=grant, revision_ref=revision_ref, admission_guard=recheck, service_call=self
             )
