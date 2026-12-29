@@ -44,7 +44,7 @@ class ManagedDockerTests(unittest.IsolatedAsyncioTestCase):
         )
         self.stack.enter_context(
             patch.object(
-                settings, "diagent_service_image", "dios-diagent-service:latest"
+                settings, "diagent_service_image", os.getenv("DIOS_TEST_SERVICE_IMAGE", "dios-diagent-service:latest")
             )
         )
         self.adapter = DockerRuntimeAdapter(settings.runtime_scope)
@@ -69,6 +69,39 @@ class ManagedDockerTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.to_thread(container.remove, force=True)
         self.adapter.client.close()
         await fixtures.ManagedRuntimeTests.asyncTearDown(self)
+
+    async def test_service_selection_and_guard(self):
+        from app.models.tables import LLMModel
+        from app.runtime.database import RuntimeErrorCode
+
+        async with self.sessions() as db:
+            agent = await db.get(Agent, "agent")
+            agent.model = "selected"
+            db.add_all([LLMModel(name=name, model=name, base_url="http://127.0.0.1",
+                                 api_key=secret) for name, secret in
+                        (("selected", "chosen"), ("unused", "unselected-secret"))])
+            await db.commit()
+            workspace = self.root / "agent"
+            policy = self.root / "policy.json"
+            with patch.object(settings, "runtime_policy_file", str(policy)):
+                with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_LEGACY_DENIED"):
+                    await agent_runtime.ensure_running("agent", db)
+                self.assertFalse((workspace / "models.yaml").exists())
+            await agent_runtime.ensure_running("agent", db)
+            handle = managed_runtime.handle("service", "agent")
+            container = await asyncio.to_thread(self.adapter._get, handle)
+            self.assertIn("selected:", (workspace / "models.yaml").read_text())
+            self.assertNotIn("unselected-secret", (workspace / "models.yaml").read_text())
+            self.assertNotIn("unselected-secret", json.dumps(container.attrs["Config"]))
+            self.assertNotIn(b"unselected-secret", await asyncio.to_thread(container.logs))
+            self.assertEqual({m["Destination"] for m in container.attrs["Mounts"]},
+                             {"/workspace", "/workspace/cli", "/workspace/skills"})
+            self.assertIn("/tmp", container.attrs["HostConfig"]["Tmpfs"])
+            policy.write_text("{}")
+            with patch.object(settings, "runtime_policy_file", str(policy)):
+                with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_LEGACY_DENIED"):
+                    await agent_runtime.ensure_running("agent", db)
+            await agent_runtime.stop_agent("agent", db)
 
     async def test_native_diagent_service_health_reuse_stop_and_log_retention(self):
         async with self.sessions() as db:

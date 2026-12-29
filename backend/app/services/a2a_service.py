@@ -218,7 +218,7 @@ async def _send_to_service_agent(db: AsyncSession, agent: Agent, task: A2ATask) 
 async def _run_service_call(task_id: str, agent_id: str) -> None:
     """后台执行 service 模式转发，避免阻塞 send_message 返回。"""
     from app.db.database import async_session
-    from app.services.agent_runtime import ensure_running
+    from app.services.agent_runtime import ensure_running, service_model
     from app.services import managed_admission
     from app.services.managed_service_recovery import CallOwner, reply_content
     owner = CallOwner()
@@ -229,15 +229,9 @@ async def _run_service_call(task_id: str, agent_id: str) -> None:
             if not task:
                 return
             call_id = await owner.begin(db, agent_id, task_id=task_id)
-            url = await ensure_running(agent_id, db, call_id=call_id)
-
             agent = await db.get(Agent, agent_id)
-            model_name = ""
-            if agent and agent.model:
-                m = await db.execute(select(LLMModel).where(LLMModel.name == agent.model))
-                mobj = m.scalar_one_or_none()
-                if mobj:
-                    model_name = mobj.model
+            model_name = await service_model(agent, db)
+            url = await ensure_running(agent_id, db, call_id=call_id)
 
             text = _extract_text_from_message(task.message)
             openai_req: dict[str, Any] = {
