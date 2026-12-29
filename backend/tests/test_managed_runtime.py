@@ -272,7 +272,7 @@ class ManagedRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.adapter.stop.assert_awaited_once()
         self.adapter.remove.assert_not_awaited()
         self.assertEqual(
-            1, len(list((self.root / "managed-runtime-artifacts").glob("*/*")))
+            1, sum(p.name != ".dios-maintenance.lock" for p in (self.root / "managed-runtime-artifacts").glob("*/*"))
         )
 
     async def test_service_stop_failure_preserves_record_and_object(self):
@@ -434,6 +434,104 @@ class ManagedRuntimeTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual("RUNTIME_OBSERVATION_ABSENT", task.error)
         self.adapter.remove.assert_not_awaited()
 
+    async def test_service_configuration_uses_only_selected_records(self):
+        from app.models.tables import LLMModel, McpServer
+        from yaml import safe_load
+
+        async with self.sessions() as db:
+            agent = await db.get(Agent, "agent")
+            db.add_all([
+                LLMModel(id="abcdef123456", name="chosen", model="chosen", base_url="a", api_key="OK"),
+                LLMModel(id="other", name="unused", model="hidden", base_url="b", api_key="NOT_SENT"),
+                McpServer(id="one", name="read", command="read"),
+                McpServer(id="two", name="read", command="other"),
+            ])
+            await db.commit()
+            workspace = Path(agent.workspace_path)
+            for key in ("chosen", "abcdef123456"):
+                agent.model = key
+                agent.mcp_server_ids = ["one"]
+                await agent_runtime._sync_agent_workspace(agent, db)
+                self.assertEqual(await agent_runtime.service_model(agent, db), "chosen")
+                models = safe_load((workspace / "models.yaml").read_text())["models"]
+                self.assertEqual(list(models), ["chosen"])
+                self.assertEqual(models["chosen"]["api_key"], "OK")
+                self.assertEqual(list(json.loads((workspace / "mcp_servers.json").read_text())), ["read"])
+            for ids in (["missing"], ["one", "one"], ["one", "two"]):
+                agent.mcp_server_ids = ids
+                with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_TOOLS_INVALID"):
+                    await agent_runtime.ensure_running(agent.id, db)
+            agent.mcp_server_ids = []
+            db.add(LLMModel(name="new", model="chosen", base_url="c"))
+            agent.model = "chosen"
+            await db.commit()
+            with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_MODEL_INVALID"):
+                await agent_runtime.service_model(agent, db)
+            await db.delete(await db.get(LLMModel, "abcdef123456"))
+            db.add(LLMModel(name="abcdef123456", model="replacement", base_url="d"))
+            await db.commit()
+            agent.model = "abcdef123456"
+            with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_MODEL_INVALID"):
+                await agent_runtime.service_model(agent, db)
+            self.adapter.observe.assert_not_awaited()
+
+    async def test_chat_and_a2a_forward_the_same_model_id(self):
+        import httpx
+        from app.api.apps import chat
+        from app.models.tables import LLMModel
+
+        calls = []
+        def respond(request):
+            calls.append(json.loads(request.content)["model"])
+            return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+        await self.task(mode="service")
+        for module in (chat, agent_runtime):
+            self.stack.enter_context(patch.object(module, "ensure_running", AsyncMock(return_value="http://test")))
+        for name in ("app.api.apps.chat", "app.services.http_internal"):
+            self.stack.enter_context(patch(name + ".internal_client",
+                                           lambda **kw: httpx.AsyncClient(transport=httpx.MockTransport(respond))))
+        async with self.sessions() as db:
+            db.add(LLMModel(id="123456789abc", name="alias", model="actual", base_url="https://example.test"))
+            (await db.get(Agent, "agent")).model = "123456789abc"
+            await db.commit()
+            req = chat.Request({"type": "http"})
+            req._json = dict(agent_id="agent", stream=False, messages=[dict(role="user", content="hi")])
+            await chat.chat_completions(req, db)
+        await a2a_service._run_service_call("task", "agent")
+        self.assertEqual(calls, ["actual", "actual"])
+
+    async def test_stale_workspace_cannot_be_reused_or_overwritten(self):
+        path = self.root / "agent" / "mcp_servers.json"
+        async def replace_config(handle):
+            path.write_text("unselected-secret")
+            return observation() if hot else observation("absent", False)
+
+        self.adapter.observe.side_effect = replace_config
+        self.stack.enter_context(patch.object(agent_runtime, "_health_check", AsyncMock(return_value=True)))
+        async with self.sessions() as db:
+            for hot in (True, False):
+                path.unlink(missing_ok=True)
+                with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_WORKSPACE_REQUIRES_DRAIN"):
+                    await agent_runtime.ensure_running("agent", db)
+                self.assertEqual(path.read_text(), "unselected-secret")
+        self.adapter.start.assert_not_awaited()
+
+    async def test_managed_target_cannot_use_legacy_launch_even_when_hot(self):
+        policy = self.root / "policy.json"
+        row = dict(action="service.connect", resource_kind="agent_service", resource_id="agent",
+                   resource_version="a" * 64, constraint_revision="v1")
+        profile = dict(profile_digest="a" * 64, permissions={k: [row] for k in ("caller", "service", "workload", "resource")})
+        self.adapter.observe.return_value = observation()
+        with patch.object(settings, "runtime_policy_file", str(policy)):
+            async with self.sessions() as db:
+                for config in (None, {}, dict(version=1, policy_id="v1", profiles={"front": profile})):
+                    if config is not None:
+                        policy.write_text(json.dumps(config))
+                    with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_LEGACY_DENIED"):
+                        await agent_runtime.ensure_running("agent", db)
+        self.adapter.observe.assert_not_awaited()
+        self.adapter.start.assert_not_awaited()
 
 if __name__ == "__main__":
     unittest.main()
