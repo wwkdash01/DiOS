@@ -148,6 +148,12 @@ class DockerRuntimeAdapter:
     async def observe(self, handle):
         return await self._read(lambda: self._observation(handle, self._get(handle)))
 
+    async def local_image_id(self, ref):
+        try:
+            return await self._read(lambda: self.client.images.get(ref).id)
+        except ImageNotFound:
+            return None
+
     async def _read(self, operation):
         try:
             return await _native_call(operation)

@@ -146,3 +146,8 @@ Chat App 管理自己的会话和消息历史，DiAgent 保持无状态。
 - **Agent 运行时隔离**：每个 service Agent 有独立的 DiAgent 容器，通过 Runtime Manager 按需启动和管理，互不干扰。
 - **Agent 运行时统一**：常驻和一次性 Agent 底层使用同一套 DiAgent 运行时，区别仅在调度策略（长驻 worker vs 单次 job）。
 - **App 可扩展性**：Backend 通过 `/api/apps/{app}/*` 为每个 App 提供独立命名空间；Frontend 通过 `apps/` 目录约定，每个 App 是独立模块，App Shell 只负责切换。新增 App 只需加一个 backend router + 一个 frontend 目录，不改 OS 核心。
+
+### Service 镜像选择
+`DIOS_SERVICE_IMAGES` 为按显示顺序列出的 JSON 数组。仅列出本机已存在镜像，不自动拉取。
+创建时比对引用和完整镜像 ID，变更返回 409。未选时沿用默认配置，Task 不继承。
+显式选择在运行前复验接入前禁止启动。退版前停用并核清所有显式选择。

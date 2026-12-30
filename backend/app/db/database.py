@@ -95,9 +95,17 @@ def _bootstrap_master_agent(sync_conn):
         pass
 
 
+def _add_service_image(conn):
+    from sqlalchemy import inspect, text
+
+    if "service_image" not in {c["name"] for c in inspect(conn).get_columns("agents")}:
+        conn.execute(text("ALTER TABLE agents ADD COLUMN service_image JSON"))
+
+
 async def init_db():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(_add_service_image)
     if "sqlite" in settings.database_url:
         async with engine.connect() as conn:
             await conn.run_sync(_add_agent_mcp_server_ids)

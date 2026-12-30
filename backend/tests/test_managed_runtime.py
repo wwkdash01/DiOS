@@ -99,6 +99,16 @@ class ManagedRuntimeTests(unittest.IsolatedAsyncioTestCase):
         )
         LaunchSpec("fixture", None).validate()
 
+    async def test_explicit_image_never_falls_back_to_default(self):
+        async with self.sessions() as db:
+            agent = await db.get(Agent, "agent")
+            agent.mode = "service"
+            agent.service_image = {"ref":"service:test", "id":"sha256:" + "a" * 64}
+            await db.commit()
+            with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_IMAGE"):
+                await agent_runtime.ensure_running(agent.id, db)
+            self.adapter.start.assert_not_awaited()
+
     async def test_workspace_and_cli_paths_are_explicit_for_both_lifecycle_kinds(self):
         # API-visible paths and executor-host paths can differ; only the configured
         # roots participate in translation. No developer checkout path is required.
