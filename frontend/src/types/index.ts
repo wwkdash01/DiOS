@@ -11,7 +11,9 @@ export interface LLMModel {
   created_at: string;
 }
 
+export type ServiceImage = {ref: string; id: string};
 export interface Agent {
+  service_image?: ServiceImage | null;
   id: string;
   name: string;
   mode: string;  // "service" | "task"

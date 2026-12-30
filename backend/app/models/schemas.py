@@ -45,6 +45,7 @@ class LLMModelOut(BaseModel):
 # ── Agent ──
 
 class AgentCreate(BaseModel):
+    service_image: dict[str, str] | None = None
     name: str
     mode: str = "service"  # service | task
     group: str = ""
@@ -77,6 +78,7 @@ class AgentUpdate(BaseModel):
 
 
 class AgentOut(BaseModel):
+    service_image: dict[str, str] | None = None
     id: str
     name: str
     mode: str

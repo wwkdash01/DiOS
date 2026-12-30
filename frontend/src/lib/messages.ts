@@ -1,5 +1,9 @@
 // UI messages only. Business content and source artifacts retain their original language.
 export const messages: Record<string, string> = {
+  "服务镜像": "Service image",
+  "使用默认镜像": "Use default image",
+  "无法读取本机镜像": "Could not list local images",
+  "镜像已变化，请重新选择": "Image changed. Select again.",
   "应用接入": "Applications",
   "应用版本": "Application version",
   "评测与晋级": "Evaluation & promotion",

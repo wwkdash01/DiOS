@@ -1,6 +1,6 @@
 import { t as translateUI } from "../../../lib/i18n";
 import { useEffect, useState } from "react";
-import type { Agent } from "../../../types";
+import type { Agent, ServiceImage } from "../../../types";
 import { api } from "../../../api/os";
 import Drawer from "../../../components/Drawer";
 import ModelSelect from "./ModelSelect";
@@ -37,6 +37,12 @@ const isSensitiveKey = (key: string): boolean => {
 type DrawerMode = "edit" | "subscriptions" | "skills" | "mcp";
 
 export default function AgentList() {
+  const [images, setImages] = useState<ServiceImage[]>([]);
+  const [imageError, setImageError] = useState("");
+  const refreshImages = () => {
+    setImages([]);
+    api.serviceImages().then(setImages).catch(() => setImageError("无法读取本机镜像"));
+  };
   const [agents, setAgents] = useState<Agent[]>([]);
   const [editing, setEditing] = useState<Partial<Agent> | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
@@ -77,6 +83,8 @@ export default function AgentList() {
     } else {
       setEditId(null);
       setEditing({ ...EMPTY });
+      setImageError("");
+      refreshImages();
       setEnvPairs([]);
       setCapabilitiesText("{}");
     }
@@ -120,7 +128,19 @@ export default function AgentList() {
     if (editId) {
       await api.updateAgent(editId, data);
     } else {
-      await api.createAgent(data);
+      if (data.mode === "service" && editing.service_image) data.service_image = editing.service_image;
+      try {
+        await api.createAgent(data);
+      } catch (err) {
+        if (!(err instanceof Error) || !err.message.startsWith("409:")) {
+          alert(String(err));
+          return;
+        }
+        setEditing({ ...editing, service_image: null });
+        setImageError("镜像已变化，请重新选择");
+        refreshImages();
+        return;
+      }
     }
     closeAll();
     load();
@@ -230,11 +250,23 @@ export default function AgentList() {
             <input placeholder={translateUI("例如：code-reviewer")} value={editing.name || ""} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
 
             <label>{translateUI("模式")}</label>
-            <select value={editing.mode || "service"} onChange={(e) => setEditing({ ...editing, mode: e.target.value })}>
+            <select value={editing.mode || "service"} onChange={(e) => setEditing({ ...editing, mode: e.target.value, service_image: null })}>
               <option value="service">{translateUI("Service（常驻 / 可聊天）")}</option>
               <option value="task">{translateUI("Task（一次性任务）")}</option>
             </select>
 
+            {editing.mode === "service" && <>
+              <label>{translateUI("服务镜像")}</label>
+              {editId ? <span>{editing.service_image?.ref ?? translateUI("使用默认镜像")}</span> :
+                <select value={editing.service_image?.id ?? ""} onChange={e => {
+                  setImageError("");
+                  setEditing({ ...editing, service_image: images.find(img => img.id === e.target.value) });
+                }}>
+                  <option value="">{translateUI("使用默认镜像")}</option>
+                  {images.map(img => <option key={img.id} value={img.id}>{img.ref} · {img.id.slice(7,19)}</option>)}
+                </select>}
+              {!editId && imageError && <span role="alert">{translateUI(imageError)}</span>}
+            </>}
             <label>{translateUI("分组")}</label>
             <input placeholder={translateUI("可选，如：代码审查、论文写作")} value={editing.group || ""} onChange={(e) => setEditing({ ...editing, group: e.target.value })} />
 

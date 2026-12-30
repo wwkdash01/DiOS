@@ -34,6 +34,7 @@ class Agent(Base):
 
     id: Mapped[str] = mapped_column(String(12), primary_key=True, default=_uuid)
     name: Mapped[str] = mapped_column(String(128), nullable=False)
+    service_image: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     mode: Mapped[str] = mapped_column(String(16), default="service")  # service (常驻可聊天) | task (一次性任务)
     group: Mapped[str] = mapped_column(String(128), default="")
     role: Mapped[str] = mapped_column(String(16), default="agent")

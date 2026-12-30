@@ -155,6 +155,8 @@ async def _ensure_running(agent_id: str, db: AsyncSession) -> str:
         if not agent or not agent.workspace_path:
             raise ValueError("Agent workspace is required")
         await asyncio.to_thread(_legacy_only, agent_id)
+        if agent.service_image is not None:
+            raise RuntimeErrorCode("SERVICE_IMAGE_NOT_ENABLED")
         selected = await _selected(agent, db)
         workspace = Path(agent.workspace_path)
         files = _workspace_files(*selected)
