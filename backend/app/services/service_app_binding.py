@@ -1,6 +1,8 @@
 """Deployment-owned application admission. No user authority or execution grant."""
 
 import asyncio
+import hashlib
+import time
 import re
 import secrets
 
@@ -42,7 +44,7 @@ def _service_grant(row, service):
     return row["profiles"].get(service)
 
 
-def _binding(token, service):
+async def _binding(token, service):
     if (
         not isinstance(token, str)
         or not 1 <= len(token) <= 16384
@@ -52,10 +54,27 @@ def _binding(token, service):
         raise RuntimeErrorCode("AUTH_UNAUTHENTICATED")
     try:
         # Resolve the catalog and service from one deployment policy snapshot.
-        config = FileWorkPolicy(settings.runtime_policy_file).configuration()
+        config = await asyncio.to_thread(FileWorkPolicy(settings.runtime_policy_file).configuration)
         provider = _ApplicationPrincipals(config["identity_catalog"])
-        principal = provider.authenticate(token, settings.runtime_scope)
-        grant = _service_grant(provider.current(principal), service)
+        doc = await asyncio.to_thread(provider.document)
+        hashed = hashlib.sha256(token.encode()).hexdigest()
+        for pid, row in doc["principals"].items():
+            if row.get("purpose") != "application":
+                continue
+            slot, = row["tokens"]
+            if secrets.compare_digest(slot["sha256"], hashed):
+                if not (settings.runtime_database_url and row["scope"] == settings.runtime_scope
+                        and row["enabled"] and slot["enabled"] and row["revision"] > 1
+                        and slot["not_before"] <= time.time() < min(slot["expires_at"], row["expires_at"])):
+                    raise RuntimeErrorCode("AUTH_UNAUTHENTICATED")
+                from app.runtime.principal_application import verify_active
+                await verify_active(provider, doc, pid, row)
+                principal = provider.binding(doc, pid, row)
+                break
+        else:
+            principal = await asyncio.to_thread(provider.authenticate, token, settings.runtime_scope)
+            row = await asyncio.to_thread(provider.current, principal)
+        grant = _service_grant(row, service)
         target = deployment_target(config, service)
         if not grant or target not in grant["permissions"]:
             raise RuntimeErrorCode("AUTH_ACTION_DENIED")
@@ -112,7 +131,7 @@ def deployment_target(config, service):
 
 async def authorize_application(db, token: str, service: str) -> dict:
     """Resolve a server-side service on each admission, before checking delegation."""
-    binding = await asyncio.to_thread(_binding, token, service)
+    binding = await _binding(token, service)
     await require_service(db, binding["agent_id"])
     return binding
 

@@ -1,9 +1,13 @@
 """Dedicated application changes under the registration catalog writer lock."""
 
+import hashlib
+import secrets
+import time
+
 from .principal_admin_schema import receipts, require
 from .principal_operator import allow, authenticated, permit
-from .principal_receipt_upgrade import transitions
-from .principal_updates import publish, stage
+from .principal_receipt_upgrade import transitions, unissued
+from .principal_updates import publish, stage, serialized
 from .store import digest, identifier
 
 
@@ -11,6 +15,7 @@ class Control:
     def __init__(self, console, provider, pid, body):
         identifier(pid)
         self.store, self.provider, self.pid, self.body = console.store, provider, pid, body
+        self.console = console
         self.doc = provider.document()
         self.row = self.doc["principals"].get(pid, {})
         allow(self.doc["issuer"] == body.issuer and self.store.scope == body.scope)
@@ -20,7 +25,7 @@ class Control:
         self.operator = await authenticated(self.store, self.doc, self.body.person, proof)
         self.service, self.target = permit(self.operator, self.row, self.pid, action)
         self.key = digest([self.body.person, self.body.key])
-        self.signature = digest([action, self.pid, self.body.model_dump(), self.operator])
+        self.signature = digest([action, self.pid, self.body.model_dump(exclude_none=True), self.operator])
         async with self.store.db.read(self.body.scope) as c:
             await require(c)
             self.records = {r["key"]: r for r in (await c.execute(self.query)).mappings()}
@@ -36,12 +41,21 @@ class Control:
     def consistent(self):
         return self.current == self.row["revision"] and (self.current == 1 or self.closed[self.current] == self.stamp())
 
-    async def save(self, state, *, publish_row=False):
+    async def save(self, state, *, publish_row=False, extra=None):
         staged = stage(self.provider.path, self.doc) if publish_row else None
         result = dict(principal_id=self.pid, revision=self.row["revision"], state=state)
         data = dict(principal_id=self.pid, registration=self.row["registration_key"], stamp=self.stamp())
+        if extra:
+            data.update(extra)
         try:
-            if not self.existing:
+            if self.existing and state != "revoked":
+                async with self.store.db.transaction(self.body.scope) as c:
+                    changed = await c.execute(receipts.update().where(
+                        receipts.c.scope == self.body.scope, receipts.c.actor == self.pid,
+                        receipts.c.key == self.key, receipts.c.request_digest == self.signature
+                    ).values(request=data, response=result))
+                    allow(changed.rowcount == 1)
+            elif not self.existing:
                 async with self.store.db.transaction(self.body.scope) as c:
                     await c.execute(receipts.insert().values(scope=self.body.scope, actor=self.pid,
                         key=self.key, request_digest=self.signature, request=data, response=result,
@@ -65,3 +79,65 @@ class Control:
             allow(self.current == revision + 1 and self.closed[self.current] == self.stamp()
                   and self.existing["response"]["revision"] == self.current)
         return await self.save("revoked", publish_row=True)
+
+    async def ready(self):
+        from app.db.database import async_session
+        from app.services.service_app_binding import deployment_target, require_service
+        verify = getattr(self.console, "verify_service_ready", None)
+        allow(verify is not None and await verify(self.service, dict(self.target)) is True)
+        async with async_session() as db:
+            await require_service(db, self.target["resource_id"])
+        config = self.console.policy.configuration()
+        allow(self.provider.document() == self.doc and str(self.provider.path) == config["identity_catalog"]
+              and deployment_target(config, self.service) == self.target
+              and min(self.operator["expires_at"], getattr(self, "deadline", float("inf"))) > time.time())
+
+    async def issue(self, step, proof):
+        allow(self.body.context and self.consistent())
+        permit(self.operator, self.row, self.pid, "receive")
+        if step == "status":
+            allow(self.existing)
+            return self.existing["response"]
+        await self.ready()
+        allow(self.current == self.body.revision)
+        if step == "issue":
+            if self.existing:
+                return self.existing["response"]
+            allow(unissued(self.row, self.records))
+            return await self.save("pending", extra={"deadline": time.time() + 300})
+        allow(self.existing)
+        data = self.existing["request"]
+        allow(data["stamp"] == self.stamp() and data.get("deadline", 0) > time.time())
+        if step == "receive":
+            allow(self.existing["response"]["state"] == "pending")
+            self.deadline = data["deadline"]
+            secret = secrets.token_urlsafe(32)
+            token = dict(sha256=hashlib.sha256(secret.encode()).hexdigest(), enabled=True,
+                         not_before=time.time(), expires_at=time.time() + 86400)
+            result = await self.save("delivered", extra=dict(deadline=data["deadline"], candidate=token))
+            return dict(result, value=secret)
+        allow(step == "activate" and self.existing["response"]["state"] == "delivered")
+        token = data["candidate"]
+        allow(proof and secrets.compare_digest(hashlib.sha256(proof.encode()).hexdigest(), token["sha256"]))
+        self.row.update(enabled=True, tokens=[token], revision=self.current + 1, expires_at=token["expires_at"])
+        reserved = dict(self.row, enabled=False, tokens=[dict(token, enabled=False)], revision=self.current + 2)
+        self.provider.parse(serialized(dict(self.doc, principals={**self.doc["principals"], self.pid: reserved})))
+        return await self.save("active", publish_row=True)
+
+
+async def verify_active(provider, doc, pid, row):
+    from app.config import settings
+    from .database import Database
+    from .principal_updates import locked_catalog
+    with locked_catalog(provider.path):
+        allow(doc == provider.document())
+        db = Database(settings.runtime_database_url)
+        try:
+            async with db.read(row["scope"]) as c:
+                await require(c)
+                query = receipts.select().where(receipts.c.scope == row["scope"], receipts.c.actor == pid)
+                records = {r["key"]: r for r in (await c.execute(query)).mappings()}
+                closed = transitions(records, row["registration_key"])
+                allow(len(closed) + 1 == row["revision"] and closed[row["revision"]] == digest([doc["issuer"], row]))
+        finally:
+            await db.close()

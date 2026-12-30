@@ -310,3 +310,29 @@ class ServiceBindingTests(unittest.IsolatedAsyncioTestCase):
             self.policy.path.write_text(raw)
             with self.assertRaisesRegex(RuntimeErrorCode, "AUTH_PROVIDER_UNAVAILABLE"):
                 await self.connect()
+
+
+class DedicatedConnectionTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        from test_principal_lifecycle_api import IssuanceTests
+        for name in ("register", "register_person", "save", "operation", "apply", "secret", "command", "activate"):
+            setattr(self, name, getattr(IssuanceTests, name).__get__(self))
+        await IssuanceTests.asyncSetUp(self)
+
+    asyncTearDown = fixtures.PrincipalTests.asyncTearDown
+
+    async def test_connection_checks_activation_and_current_receipt(self):
+        await self.command("issue")
+        value = (await self.command("receive"))["value"]
+        with self.assertRaises(RuntimeErrorCode):
+            await authorize_application(self.agents, value, "front")
+        await self.activate(value)
+        binding = await authorize_application(self.agents, value, "front")
+        self.assertEqual((binding["application_id"], binding["revision"]), ("new", 2))
+        with self.assertRaises(RuntimeErrorCode):
+            await authorize_application(self.agents, value, "other")
+        before = self.identities.read_bytes()
+        await self.command(key="emergency")
+        self.identities.write_bytes(before)
+        with self.assertRaises(RuntimeErrorCode):
+            await authorize_application(self.agents, value, "front")
