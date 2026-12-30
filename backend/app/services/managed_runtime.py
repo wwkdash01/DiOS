@@ -71,12 +71,12 @@ def host_workspace(path: Path) -> str:
     return str(path)
 
 
-def launch_spec(kind: str, workspace: Path, environment: dict[str, str]) -> LaunchSpec:
+def launch_spec(kind: str, workspace: Path, environment: dict[str, str], *, image_id=None) -> LaunchSpec:
     cli = settings.host_shared_cli_root or str(settings.shared_cli_root.resolve())
     return LaunchSpec(
         image=settings.diagent_image
         if kind == "task"
-        else settings.diagent_service_image,
+        else image_id or settings.diagent_service_image,
         command=None,  # Resolve the selected image's native command, pinned by image ID.
         kind=kind,
         environment={"HOME": "/tmp", **environment},

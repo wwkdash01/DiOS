@@ -40,14 +40,14 @@ def _legacy_only(agent_id):
 async def _selected(agent, db):
     model = None
     if key := agent.model:
-        rows = (await db.scalars(select(LLMModel).where(
+        rows = (await db.scalars(select(LLMModel).execution_options(populate_existing=True).where(
             (LLMModel.id == key) | (LLMModel.name == key) | (LLMModel.model == key)
         ).limit(2))).all()
         if len(rows) != 1 or (re.fullmatch("[0-9a-f]{12}", key) and rows[0].id != key):
             raise RuntimeErrorCode("SERVICE_MODEL_INVALID")
         model = rows[0]
     ids = agent.mcp_server_ids or []
-    tools = (await db.scalars(select(McpServer).where(McpServer.id.in_(ids)))).all() if ids else []
+    tools = (await db.scalars(select(McpServer).execution_options(populate_existing=True).where(McpServer.id.in_(ids)))).all() if ids else []
     if len(ids) != len(tools) or len({t.name or t.id for t in tools}) != len(ids):
         raise RuntimeErrorCode("SERVICE_TOOLS_INVALID")
     return model, tools
@@ -140,41 +140,81 @@ async def ensure_running(agent_id: str, db: AsyncSession, *, call_id=None) -> st
     from app.services.managed_admission import gate, validate_call
     if call_id:
         await validate_call(db, call_id, agent_id)
-        return await _ensure_running(agent_id, db)
+        return await _ensure_running(agent_id, db, call_id)
     async with gate(db):
         return await _ensure_running(agent_id, db)
 
 
-async def _ensure_running(agent_id: str, db: AsyncSession) -> str:
+async def _service_image(adapter, agent):
+    choice = agent.service_image
+    ref = settings.diagent_service_image
+    if choice is not None:
+        if (agent.mode != "service" or not isinstance(choice, dict) or not choice.get("ref")
+                or choice["ref"] not in settings.service_images):
+            raise RuntimeErrorCode("SERVICE_IMAGE_DENIED")
+        ref = choice["ref"]
+    if not callable(getattr(adapter, "local_image_id", None)) or not callable(getattr(adapter, "instance_image", None)):
+        raise RuntimeErrorCode("SERVICE_IMAGE_UNSUPPORTED")
+    image = await adapter.local_image_id(ref)
+    if not image or (choice is not None and choice.get("id") != image):
+        raise RuntimeErrorCode("SERVICE_IMAGE_CHANGED")
+    return image
+
+
+async def _ensure_running(agent_id: str, db: AsyncSession, call_id=None) -> str:
+    from app.services.managed_admission import require_idle, validate_call
     runtime_handle = managed_runtime.handle("service", agent_id)
     async with managed_runtime.exclusive(runtime_handle):
         runtime = await db.get(AgentRuntime, agent_id)
         if runtime and runtime.container_id != runtime_handle:
             raise RuntimeErrorCode("LEGACY_RUNTIME_REQUIRES_DRAIN")
-        agent = await db.get(Agent, agent_id)
+        agent = await db.get(Agent, agent_id, populate_existing=True)
         if not agent or not agent.workspace_path:
             raise ValueError("Agent workspace is required")
         await asyncio.to_thread(_legacy_only, agent_id)
-        if agent.service_image is not None:
-            raise RuntimeErrorCode("SERVICE_IMAGE_NOT_ENABLED")
         selected = await _selected(agent, db)
         workspace = Path(agent.workspace_path)
         files = _workspace_files(*selected)
         _check_workspace(workspace, files)
         adapter = managed_runtime.managed_adapter()
-        current = await adapter.observe(runtime_handle)
-        if current.alive:
+        image = await _service_image(adapter, agent)
+        snapshot = (agent.mode, agent.service_image, agent.workspace_path, agent.env, agent.system_prompt)
+
+        async def recheck(*, changing=False):
             await asyncio.to_thread(_legacy_only, agent_id)
-            _check_workspace(workspace, files, require_files=bool(agent.model or agent.mcp_server_ids))
+            fresh = await db.get(Agent, agent_id, populate_existing=True)
+            if not fresh or snapshot != (fresh.mode, fresh.service_image, fresh.workspace_path, fresh.env, fresh.system_prompt):
+                raise RuntimeErrorCode("SERVICE_CONFIGURATION_CHANGED")
+            if files != _workspace_files(*await _selected(fresh, db)):
+                raise RuntimeErrorCode("SERVICE_CONFIGURATION_CHANGED")
+            _check_workspace(workspace, files, require_files=current.alive and bool(agent.model or agent.mcp_server_ids))
+            if await _service_image(adapter, fresh) != image:
+                raise RuntimeErrorCode("SERVICE_IMAGE_CHANGED")
+            if call_id:
+                await validate_call(db, call_id, agent_id)
+            if changing:
+                await require_idle(db, agent_id, call_id)
+
+        current = await adapter.observe(runtime_handle)
+        await recheck()
+        if current.state != "absent" and not current.process_instance:
+            raise RuntimeErrorCode("PROCESS_CHANGED")
+        if current.alive:
             if current.state != "running":
                 raise RuntimeErrorCode("RUNTIME_NOT_READY")
-            url = await adapter.endpoint(runtime_handle, 8000)
-        else:
+            if await adapter.instance_image(runtime_handle, current.process_instance) != image:
+                await recheck(changing=True)
+                current = await adapter.stop(runtime_handle, expected=current.process_instance)
+                if current.alive or current.state not in {"exited", "dead"}:
+                    raise RuntimeErrorCode("RUNTIME_STOP_UNCONFIRMED")
+        if not current.alive:
             if current.state not in {"absent", "exited", "dead"}:
                 raise RuntimeErrorCode("RUNTIME_START_UNCONFIRMED")
             if current.state != "absent":
-                await managed_runtime.retain_logs(runtime_handle, Path(agent.workspace_path), current.process_instance)
-                await adapter.remove(runtime_handle)
+                await managed_runtime.retain_logs(runtime_handle, workspace, current.process_instance)
+                await recheck(changing=True)
+                await adapter.remove(runtime_handle, expected=current.process_instance)
+            await recheck(changing=True)
             env = await _sync_agent_workspace(agent, db, selected=selected)
             # Persist intent before starting; an uncertain start remains inspectable.
             if runtime is None:
@@ -183,18 +223,22 @@ async def _ensure_running(agent_id: str, db: AsyncSession) -> str:
             else:
                 runtime.status = "starting"
             await db.commit()
-            await asyncio.to_thread(_legacy_only, agent_id)
+            await recheck(changing=True)
             _check_workspace(workspace, files, require_files=True)
-            current = await adapter.start(runtime_handle, managed_runtime.launch_spec("service", Path(agent.workspace_path), env))
-            url = await adapter.endpoint(runtime_handle, 8000)
+            current = await adapter.start(runtime_handle, managed_runtime.launch_spec("service", workspace, env, image_id=image))
+        url = await adapter.endpoint(runtime_handle, 8000)
         if runtime is None:
             runtime = AgentRuntime(agent_id=agent_id, container_id=runtime_handle, url=url, status="starting")
             db.add(runtime)
         healthy = await _health_check(url)
+        await recheck(changing=not healthy)
+        if await adapter.instance_image(runtime_handle, current.process_instance) != image:
+            raise RuntimeErrorCode("SERVICE_IMAGE_CHANGED")
         runtime.url, runtime.status = url, "running" if healthy else "error"
         await db.commit()
+        await recheck(changing=not healthy)
         if not healthy:
-            observed = await adapter.stop(runtime_handle)
+            observed = await adapter.stop(runtime_handle, expected=current.process_instance)
             if observed.alive or observed.state not in {"exited", "dead"}:
                 raise RuntimeErrorCode("RUNTIME_STOP_UNCONFIRMED")
             await managed_runtime.retain_logs(runtime_handle, Path(agent.workspace_path), observed.process_instance)
@@ -219,6 +263,7 @@ async def stop_agent(agent_id: str, db: AsyncSession) -> None:
         agent = await db.get(Agent, agent_id)
         if observed.state != "absent" and agent and agent.workspace_path:
             await managed_runtime.retain_logs(runtime_handle, Path(agent.workspace_path), observed.process_instance)
-        await adapter.remove(runtime_handle)
+        if observed.state != "absent":
+            await adapter.remove(runtime_handle, expected=observed.process_instance)
         await db.delete(runtime)
         await db.commit()

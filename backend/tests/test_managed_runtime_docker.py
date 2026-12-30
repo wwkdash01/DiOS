@@ -124,8 +124,37 @@ class ManagedDockerTests(unittest.IsolatedAsyncioTestCase):
             ).state,
         )
         self.assertEqual(
-            1, len(list((self.root / "managed-runtime-artifacts").glob("*/*")))
+            1, sum(p.name != ".dios-maintenance.lock" for p in (self.root / "managed-runtime-artifacts").glob("*/*"))
         )
+
+    @unittest.skipUnless(os.getenv("DIOS_TEST_ALTERNATE_IMAGE"), "second local Service image required")
+    async def test_pinned_image_replacement_and_stale_control(self):
+        from app.runtime.database import RuntimeErrorCode
+        handle = managed_runtime.handle("service", "agent")
+        ref = os.environ["DIOS_TEST_ALTERNATE_IMAGE"]
+        image = await self.adapter.local_image_id(ref)
+        self.assertTrue(image)
+        async with self.sessions() as db:
+            agent = await db.get(Agent, "agent")
+            agent.mode = "service"
+            await db.commit()
+            await agent_runtime.ensure_running("agent", db)
+            old = await self.adapter.observe(handle)
+            self.assertNotEqual(await self.adapter.instance_image(handle, old.process_instance), image)
+            agent.service_image = {"ref":ref, "id":image}
+            await db.commit()
+            with patch.object(settings, "service_images", [ref]):
+                await agent_runtime.ensure_running("agent", db)
+            new = await self.adapter.observe(handle)
+            self.assertNotEqual(new.process_instance, old.process_instance)
+            self.assertEqual(await self.adapter.instance_image(handle, new.process_instance), image)
+            for control in (self.adapter.stop, self.adapter.remove):
+                with self.assertRaisesRegex(RuntimeErrorCode, "PROCESS_CHANGED"):
+                    await control(handle, expected=old.process_instance)
+            self.assertTrue((await self.adapter.observe(handle)).alive)
+            with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_IMAGE"):
+                await agent_runtime.ensure_running("agent", db)
+            self.assertEqual((await self.adapter.observe(handle)).process_instance, new.process_instance)
 
     async def test_native_running_task_cancel_confirms_exit_and_retains_output(self):
         await fixtures.ManagedRuntimeTests.task(self)
@@ -160,7 +189,7 @@ class ManagedDockerTests(unittest.IsolatedAsyncioTestCase):
                 "revoked", (await db.get(E2AGToolGrant, "qualification-grant")).status
             )
         self.assertEqual("absent", (await self.adapter.observe(runtime_handle)).state)
-        logs = list((self.root / "managed-runtime-artifacts").glob("*/*"))
+        logs = [p for p in (self.root / "managed-runtime-artifacts").glob("*/*") if p.name != ".dios-maintenance.lock"]
         self.assertEqual(1, len(logs))
         self.assertIn("session", json.loads(logs[0].read_text())["stdout"])
 
@@ -186,7 +215,7 @@ class ManagedDockerTests(unittest.IsolatedAsyncioTestCase):
             ).state != "absent":
                 await asyncio.sleep(0.1)
         self.assertEqual(
-            1, len(list((self.root / "managed-runtime-artifacts").glob("*/*")))
+            1, sum(p.name != ".dios-maintenance.lock" for p in (self.root / "managed-runtime-artifacts").glob("*/*"))
         )
 
     async def test_api_process_restart_recovers_same_container_and_report(self):
@@ -309,7 +338,7 @@ class ManagedDockerTests(unittest.IsolatedAsyncioTestCase):
                 response = await client.get("/api/os/a2a/runtime/recovery")
                 self.assertTrue(response.json()["executions_settled"])
                 self.assertEqual(
-                    len(list((self.root / "managed-runtime-artifacts").glob("*/*"))), 1
+                    sum(p.name != ".dios-maintenance.lock" for p in (self.root / "managed-runtime-artifacts").glob("*/*")), 1
                 )
                 RESTART_OBSERVATIONS.append(
                     {

@@ -69,3 +69,14 @@ class ServiceImageTests(unittest.IsolatedAsyncioTestCase):
             database._add_service_image(c)
             self.assertEqual(len(inspect(c).get_columns("agents")), 2)
             self.assertIsNone(c.scalar(text("SELECT service_image FROM agents")))
+
+    async def test_dispatched_caller_cannot_exempt_itself_from_busy_check(self):
+        from app.services import managed_admission
+        async with self.sessions() as db:
+            key = await managed_admission.begin_call(db, "agent")
+            await managed_admission.dispatch(key)
+            with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_BUSY"):
+                await managed_admission.require_idle(db, "agent", key)
+            await managed_admission.finish(key, complete=False)
+            with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_BUSY"):
+                await managed_admission.require_idle(db, "agent", None)
