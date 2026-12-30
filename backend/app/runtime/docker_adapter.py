@@ -44,11 +44,13 @@ class DockerRuntimeAdapter:
         if self._owner != container.labels.get('dios.runtime.owner') or (self._owner and handle != self._handle):
             raise RuntimeErrorCode('STALE_OWNER')
 
-    def _control(self, handle):
+    def _control(self, handle, expected=None):
         container = self._get(handle)
         if container is not None:
             observed = self._observation(handle, container)
             self._check_owner(handle, container)
+            if expected is not None and expected != observed.process_instance:
+                raise RuntimeErrorCode("PROCESS_CHANGED")
             if self._owner and (not self._process or not container.attrs['State'].get('StartedAt')
                                 or self._process != observed.process_instance):
                 raise RuntimeErrorCode('PROCESS_CHANGED')
@@ -148,6 +150,14 @@ class DockerRuntimeAdapter:
     async def observe(self, handle):
         return await self._read(lambda: self._observation(handle, self._get(handle)))
 
+    async def instance_image(self, handle, expected):
+        def read():
+            c = self._control(handle, expected)
+            if c is None or not expected or not c.attrs.get("Image"):
+                raise RuntimeErrorCode("PROCESS_CHANGED")
+            return c.attrs["Image"]
+        return await self._read(read)
+
     async def local_image_id(self, ref):
         try:
             return await self._read(lambda: self.client.images.get(ref).id)
@@ -215,10 +225,10 @@ class DockerRuntimeAdapter:
             return LogSnapshot(*result, truncated)
         return await self._read(read)
 
-    async def stop(self, handle, grace_seconds=5):
+    async def stop(self, handle, grace_seconds=5, *, expected=None):
         if not 0 <= grace_seconds <= 60: raise RuntimeErrorCode('INVALID_STOP_GRACE')
         def stop():
-            c = self._control(handle)
+            c = self._control(handle, expected)
             if c is not None:
                 if c.attrs['State'].get('Paused'):
                     # Docker kill thaws the cgroup, permitting descendants to run.
@@ -251,9 +261,9 @@ class DockerRuntimeAdapter:
     async def resume(self, handle, process_instance):
         return await self._freeze(handle, process_instance, False)
 
-    async def remove(self, handle):
+    async def remove(self, handle, *, expected=None):
         def remove():
-            c = self._control(handle)
+            c = self._control(handle, expected)
             if c is None: return
             if c.attrs['State'].get('Running'):
                 raise RuntimeErrorCode('RUNTIME_STILL_RUNNING')

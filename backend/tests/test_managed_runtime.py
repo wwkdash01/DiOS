@@ -50,6 +50,9 @@ class ManagedRuntimeTests(unittest.IsolatedAsyncioTestCase):
         )
         self.stack.enter_context(patch("app.db.database.async_session", self.sessions))
         self.adapter = AsyncMock()
+        self.fixture_image = "sha256:" + "a" * 64
+        self.adapter.local_image_id.return_value = self.fixture_image
+        self.adapter.instance_image.return_value = self.fixture_image
         self.adapter.observe.return_value = observation("absent", False)
         self.adapter.start.return_value = observation()
         self.adapter.stop.return_value = observation("exited", False)
@@ -100,14 +103,73 @@ class ManagedRuntimeTests(unittest.IsolatedAsyncioTestCase):
         LaunchSpec("fixture", None).validate()
 
     async def test_explicit_image_never_falls_back_to_default(self):
+        self.adapter.observe.return_value = observation()
         async with self.sessions() as db:
             agent = await db.get(Agent, "agent")
             agent.mode = "service"
-            agent.service_image = {"ref":"service:test", "id":"sha256:" + "a" * 64}
+            agent.service_image = {"ref":"service:test", "id":self.fixture_image}
             await db.commit()
             with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_IMAGE"):
                 await agent_runtime.ensure_running(agent.id, db)
+            with patch.object(settings, "service_images", ["service:test"]):
+                for resolved in (None, "sha256:" + "b" * 64):
+                    self.adapter.local_image_id.return_value = resolved
+                    with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_IMAGE"):
+                        await agent_runtime.ensure_running(agent.id, db)
             self.adapter.start.assert_not_awaited()
+            self.adapter.stop.assert_not_awaited()
+            self.adapter.endpoint.assert_not_awaited()
+
+    async def test_recreate_only_for_idle_original_call(self):
+        from app.services import managed_admission
+        self.adapter.observe.return_value = observation()
+        self.adapter.instance_image.return_value = "old"
+        async with self.sessions() as db:
+            owner = await managed_admission.begin_call(db, "agent")
+            other = await managed_admission.begin_call(db, "agent")
+            with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_BUSY"):
+                await agent_runtime.ensure_running("agent", db, call_id=owner)
+            self.adapter.stop.assert_not_awaited()
+            await managed_admission.finish(other, complete=True)
+            self.adapter.instance_image.side_effect = ["old", self.fixture_image]
+            with patch.object(agent_runtime, "_health_check", AsyncMock(return_value=True)):
+                await agent_runtime.ensure_running("agent", db, call_id=owner)
+            self.adapter.stop.assert_awaited_once()
+            self.adapter.remove.assert_awaited_once()
+            self.assertEqual(self.adapter.start.call_args.args[1].image, self.fixture_image)
+
+    async def test_hot_revocation_after_observation(self):
+        async with self.sessions() as db:
+            agent = await db.get(Agent, "agent")
+            agent.mode = "service"
+            agent.service_image = {"ref":"approved", "id":self.fixture_image}
+            await db.commit()
+            async def revoke(handle):
+                settings.service_images.clear()
+                return observation()
+            self.adapter.observe.side_effect = revoke
+            with patch.object(settings, "service_images", ["approved"]):
+                with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_IMAGE"):
+                    await agent_runtime.ensure_running(agent.id, db)
+                settings.service_images.append("approved")
+                self.adapter.observe.side_effect = None
+                self.adapter.observe.return_value = observation()
+                with patch.object(agent_runtime, "_health_check", AsyncMock(return_value=True)), patch.object(
+                        db, "commit", side_effect=lambda: settings.service_images.clear()):
+                    with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_IMAGE"):
+                        await agent_runtime.ensure_running(agent.id, db)
+            self.adapter.stop.assert_not_awaited()
+            self.adapter.start.assert_not_awaited()
+
+    async def test_replacement_unconfirmed_stop_keeps_old_instance(self):
+        self.adapter.observe.return_value = observation()
+        self.adapter.instance_image.return_value = "old"
+        self.adapter.stop.return_value = observation()
+        async with self.sessions() as db:
+            with self.assertRaisesRegex(RuntimeErrorCode, "RUNTIME_STOP_UNCONFIRMED"):
+                await agent_runtime.ensure_running("agent", db)
+        self.adapter.remove.assert_not_awaited()
+        self.adapter.start.assert_not_awaited()
 
     async def test_workspace_and_cli_paths_are_explicit_for_both_lifecycle_kinds(self):
         # API-visible paths and executor-host paths can differ; only the configured

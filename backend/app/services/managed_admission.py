@@ -95,7 +95,7 @@ async def begin_call(db, agent_id, *, task_id=None, owner_id=None):
 
 async def validate_call(db, call_id, agent_id):
     await assert_not_restoring(db)
-    call = await db.get(ManagedServiceCall, call_id)
+    call = await db.get(ManagedServiceCall, call_id, populate_existing=True)
     if (
         not call
         or call.scope != settings.runtime_scope
@@ -104,6 +104,16 @@ async def validate_call(db, call_id, agent_id):
     ):
         raise RuntimeErrorCode("SERVICE_CALL_NOT_ACTIVE")
     return call
+
+
+async def require_idle(db, agent_id, call_id):
+    call = ManagedServiceCall
+    if await db.scalar(select(call.id).where(
+        call.scope == settings.runtime_scope, call.agent_id == agent_id,
+        call.state.in_(("active", "unknown")),
+        (call.id != call_id) | call.dispatched.is_(True) | (call.state != "active")
+    ).limit(1)):
+        raise RuntimeErrorCode("SERVICE_BUSY")
 
 
 async def validate_owned_call(db, call_id, agent_id):
