@@ -92,6 +92,19 @@ class Control:
               and deployment_target(config, self.service) == self.target
               and min(self.operator["expires_at"], getattr(self, "deadline", float("inf"))) > time.time())
 
+    def check_original(self):
+        if self.body.operation is None:
+            allow(self.current == 1)
+            return
+        allow(self.current > 1)
+        slot, = self.row["tokens"]
+        if self.body.operation == "replace":
+            allow(self.row["enabled"] and slot["enabled"]
+                  and slot["not_before"] <= time.time() < min(slot["expires_at"], self.row["expires_at"]))
+        else:
+            # Expiration alone cannot prove that a clock rollback won't revive a credential.
+            allow(not self.row["enabled"] and not slot["enabled"])
+
     async def issue(self, step, proof):
         allow(self.body.context and self.consistent())
         permit(self.operator, self.row, self.pid, "receive")
@@ -100,14 +113,18 @@ class Control:
             return self.existing["response"]
         await self.ready()
         allow(self.current == self.body.revision)
+        self.check_original()
         if step == "issue":
             if self.existing:
                 return self.existing["response"]
-            allow(unissued(self.row, self.records))
+            if self.body.operation is None:
+                allow(unissued(self.row, self.records))
+            allow(not any(r["response"]["revision"] == self.current and
+                          r["response"]["state"] in ("pending", "delivered") for r in self.records.values()))
             return await self.save("pending", extra={"deadline": time.time() + 300})
         allow(self.existing)
         data = self.existing["request"]
-        allow(data["stamp"] == self.stamp() and data.get("deadline", 0) > time.time())
+        allow("deadline" in data and data["stamp"] == self.stamp() and data["deadline"] - 300 <= time.time() < data["deadline"])
         if step == "receive":
             allow(self.existing["response"]["state"] == "pending")
             self.deadline = data["deadline"]
@@ -118,7 +135,10 @@ class Control:
             return dict(result, value=secret)
         allow(step == "activate" and self.existing["response"]["state"] == "delivered")
         token = data["candidate"]
-        allow(proof and secrets.compare_digest(hashlib.sha256(proof.encode()).hexdigest(), token["sha256"]))
+        allow(proof and token["not_before"] <= time.time() < token["expires_at"]
+              and secrets.compare_digest(hashlib.sha256(proof.encode()).hexdigest(), token["sha256"]))
+        if self.current > 1:
+            self.row["retired"].append(self.row["tokens"][0]["sha256"])
         self.row.update(enabled=True, tokens=[token], revision=self.current + 1, expires_at=token["expires_at"])
         reserved = dict(self.row, enabled=False, tokens=[dict(token, enabled=False)], revision=self.current + 2)
         self.provider.parse(serialized(dict(self.doc, principals={**self.doc["principals"], self.pid: reserved})))

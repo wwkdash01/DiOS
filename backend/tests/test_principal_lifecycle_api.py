@@ -1,11 +1,12 @@
 """Principal lifecycle contract, scoped management and durable recovery."""
+import hashlib
 import copy
 import asyncio
 import unittest
 from unittest.mock import patch
 from sqlalchemy import select
 from app.api.os import application_contracts
-from app.runtime.database import Database
+from app.runtime.database import Database, RuntimeErrorCode
 from app.runtime.principal_admin_schema import receipts
 from app.runtime.principal_updates import publish, update
 from app.runtime.store import RuntimeStore, digest
@@ -327,3 +328,57 @@ class IssuanceTests(unittest.IsolatedAsyncioTestCase):
         await self.command("issue")
         with patch("app.runtime.principal_application.time.time", return_value=time.time() + 301):
             await self.command("receive", status=403)
+
+    async def issue_value(self):
+        await self.command("issue")
+        secret = (await self.command("receive"))["value"]
+        await self.activate(secret)
+        return secret
+
+    async def test_replace_without_overlap_and_fence_before_activation(self):
+        from app.services.service_app_binding import authorize_application
+        token = await self.issue_value()
+        self.request_data.update(operation="replace", revision=2, key="replace")
+        await self.command("issue")
+        await self.command("issue", key="competing", status=403)
+        candidate = (await self.command("receive"))["value"]
+        await self.activate("bad", status=403)
+        await authorize_application(self.agents, token, "front")
+        await self.activate(candidate)
+        with self.assertRaises(RuntimeErrorCode):
+            await authorize_application(self.agents, token, "front")
+        await authorize_application(self.agents, candidate, "front")
+        self.assertIn(hashlib.sha256(token.encode()).hexdigest(),
+                      self.provider.document()["principals"]["new"]["retired"])
+        await self.command(key="emergency", operation=None)
+        with self.assertRaises(RuntimeErrorCode):
+            await authorize_application(self.agents, candidate, "front")
+
+    async def test_revoke_during_replace_then_independent_regrant(self):
+        token = await self.issue_value()
+        self.request_data.update(operation="regrant", revision=2, key="again")
+        await self.command("issue", status=403)
+        self.request_data.update(operation="replace", key="rotate")
+        await self.command("issue")
+        candidate = (await self.command("receive"))["value"]
+        await self.command(key="emergency", operation=None)
+        await self.activate(candidate, status=403)
+        self.request_data.update(revision=3, key="again", operation="regrant")
+        recovered = await self.issue_value()
+        self.assertNotIn(recovered, [token, candidate])
+        await self.apply(self.operation("revoke", key="person-only"))
+        from app.services.service_app_binding import authorize_application
+        binding = await authorize_application(self.agents, recovered, "front")
+        self.assertEqual(binding["revision"], 4)
+
+    async def test_expired_requires_sealing_before_regrant(self):
+        import time
+        await self.issue_value()
+        await self.apply(self.operation("revoke", key="retire"))
+        await self.apply(self.operation(key="later", expires_at=int(time.time()) + 172800))
+        self.dual["X-DiOS-Person"] = self.secret("later").read_text()
+        with patch("app.runtime.principal_application.time.time", return_value=time.time() + 86410):
+            await self.command("issue", operation="replace", revision=2, key="rotate", status=403)
+            await self.command(key="emergency")
+            self.request_data.update(revision=3, key="again", operation="regrant")
+            await self.issue_value()
