@@ -113,3 +113,13 @@ async def maintain(store, file):
             return result
         finally:
             staged.unlink(missing_ok=True)
+
+
+def permit(operator, app, pid, action):
+    allow(app.get("purpose") == "application" and app["scope"] == operator["scope"]
+          and app["actor"] == app["subject"] == pid and len(app["profiles"]) == 1)
+    service, = app["profiles"]
+    target, = app["profiles"][service]["permissions"]
+    expected = dict(target, action=action, resource_kind="application", resource_id=pid)
+    allow(expected in operator["profiles"].get(service, {}).get("permissions", []))
+    return service, target

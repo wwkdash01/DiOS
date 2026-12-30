@@ -120,3 +120,115 @@ class PrincipalLifecycleTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(api,'authorize',side_effect=expire):await self.put(expected=401)
         from app.runtime.principals import FilePrincipals
         self.assertEqual(FilePrincipals(self.identities).document()['principals']['a']['revision'],1)
+
+
+class EmergencyTests(unittest.IsolatedAsyncioTestCase):
+    import test_principal_registration as fixture
+    register = fixture.OperatorTests.register
+    register_person = fixture.OperatorTests.register_person
+    save = fixture.OperatorTests.save
+    operation = fixture.OperatorTests.operation
+    apply = fixture.OperatorTests.apply
+    secret = fixture.OperatorTests.secret
+    asyncTearDown = fixture.OperatorTests.asyncTearDown
+
+    async def asyncSetUp(self):
+        await self.fixture.OperatorTests.asyncSetUp(self)
+        await self.apply(self.grant)
+        self.dual = dict(self.headers, **{"X-DiOS-Person": self.secret().read_text()})
+        self.request_data = dict(issuer=self.directory["issuer"], scope="one", person="owner",
+                                 revision=1, key="emergency")
+
+    async def command(self, action="revoke", *, app="new", headers=None, status=200, **changes):
+        r = await self.client.post(f"/api/os/runtime/applications/{app}/{action}",
+                                   headers=self.dual if headers is None else headers,
+                                   json=dict(self.request_data, **changes))
+        self.assertEqual(r.status_code, status, (action, r.status_code))
+        return r.json()
+
+    async def test_emergency_without_running_service(self):
+        from app.models.tables import Agent
+        await self.agents.delete(await self.agents.get(Agent, "first"))
+        await self.agents.commit()
+        original = self.provider.document()["principals"]["owner"]
+        reply = await self.command()
+        self.assertEqual(reply, dict(principal_id="new", revision=2, state="revoked"))
+        self.assertEqual(reply, await self.command())
+        self.assertNotIn(self.secret().read_text(), str(reply))
+        rows = self.provider.document()["principals"]
+        self.assertEqual(rows["owner"], original)
+        self.assertFalse(rows["new"]["tokens"][0]["enabled"])
+        self.assertFalse(rows["new"]["enabled"])
+        await self.command(status=403, revision=2)
+        await self.command(status=403, key="future", revision=3)
+        async with self.db.read("one") as c:
+            records = (await c.execute(select(receipts).where(receipts.c.actor == "new"))).mappings().all()
+            self.assertEqual(len(records), 1)
+            self.assertNotIn(self.secret().read_text(), str(records))
+
+    async def test_two_required_independent_proofs(self):
+        from app.config import settings
+        old = self.identities.read_bytes()
+        for headers in (self.headers, {"X-DiOS-Person": self.secret().read_text()},
+                        {"X-DiOS-Person": "wrong", **self.headers}, {"X-DiOS-Person": "operator-test", **self.headers}):
+            await self.command(status=403, headers=headers)
+        with patch.object(settings, "access_token", ""):
+            await self.command(status=403)
+        for change in (dict(person="other"), dict(scope="other"), dict(issuer="other"), dict(app="owner")):
+            await self.command(status=403, **change)
+        await self.command(status=422, revision=False)
+        await self.command(status=422, enabled=True)
+        self.assertEqual(old, self.identities.read_bytes())
+
+    async def test_other_target_and_wrong_right(self):
+        await self.register(principal="other-app", key="extra", service="other",
+                            catalog=digest(self.provider.document()), generation=2,
+                            history=[dict(generation=1, catalog=self.directory)])
+        before = self.provider.document()["principals"]["other-app"]
+        await self.command(app="other-app", status=403)
+        await self.register_person("second")
+        body = self.operation(pid="second", key="second-grant")
+        body["profiles"]["front"]["permissions"].pop()
+        await self.apply(body)
+        second = {**self.headers, "X-DiOS-Person": self.secret("second-grant").read_text()}
+        await self.command(person="second", headers=second, status=403)
+        await self.command()
+        self.assertEqual(before, self.provider.document()["principals"]["other-app"])
+        await self.apply(self.operation("revoke", key="block-owner"))
+        await self.command(status=403)
+
+    async def test_busy_and_response_lost(self):
+        from app.runtime.principal_updates import locked_catalog
+        with locked_catalog(self.identities):
+            await self.command(status=409)
+        def lost(*args):
+            publish(*args)
+            raise OSError()
+        with patch("app.runtime.principal_application.publish", side_effect=lost):
+            await self.command(status=503)
+        self.assertEqual((await self.command())["revision"], 2)
+        self.assertEqual(self.provider.document()["principals"]["new"]["revision"], 2)
+
+    async def test_old_snapshot_cannot_reopen(self):
+        old = self.identities.read_bytes()
+        await self.command()
+        self.identities.write_bytes(old)
+        await self.command(key="different", status=403)
+        result = await self.command()
+        self.assertEqual(result["state"], "revoked")
+        self.assertEqual(self.provider.document()["principals"]["new"]["revision"], 2)
+
+    async def test_delivery_interrupted_before_catalog_replace(self):
+        with patch("app.runtime.principal_application.publish", side_effect=OSError()):
+            await self.command(status=503)
+        self.assertEqual(self.provider.document()["principals"]["new"]["revision"], 1)
+        await self.command(key="different", status=403)
+        await self.command()
+        self.assertEqual(self.provider.document()["principals"]["new"]["revision"], 2)
+
+    async def test_unknown_history_refuses_new_operations(self):
+        await self.command()
+        async with self.db.transaction("one") as c:
+            await c.execute(receipts.update().where(receipts.c.actor == "new").values(response={"state": "unknown"}))
+        await self.command(key="unexpected", revision=2, status=403)
+        self.assertEqual(self.provider.document()["principals"]["new"]["revision"], 2)
