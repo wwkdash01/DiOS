@@ -133,7 +133,7 @@ class EmergencyTests(unittest.IsolatedAsyncioTestCase):
     asyncTearDown = fixture.OperatorTests.asyncTearDown
 
     async def asyncSetUp(self):
-        await self.fixture.OperatorTests.asyncSetUp(self)
+        await EmergencyTests.fixture.OperatorTests.asyncSetUp(self)
         await self.apply(self.grant)
         self.dual = dict(self.headers, **{"X-DiOS-Person": self.secret().read_text()})
         self.request_data = dict(issuer=self.directory["issuer"], scope="one", person="owner",
@@ -232,3 +232,98 @@ class EmergencyTests(unittest.IsolatedAsyncioTestCase):
             await c.execute(receipts.update().where(receipts.c.actor == "new").values(response={"state": "unknown"}))
         await self.command(key="unexpected", revision=2, status=403)
         self.assertEqual(self.provider.document()["principals"]["new"]["revision"], 2)
+
+
+class IssuanceTests(unittest.IsolatedAsyncioTestCase):
+    register = EmergencyTests.register
+    register_person = EmergencyTests.register_person
+    save = EmergencyTests.save
+    operation = EmergencyTests.operation
+    apply = EmergencyTests.apply
+    secret = EmergencyTests.secret
+    command = EmergencyTests.command
+    asyncTearDown = EmergencyTests.asyncTearDown
+
+    async def asyncSetUp(self):
+        from unittest.mock import AsyncMock
+        from sqlalchemy.ext.asyncio import async_sessionmaker
+        from app.config import settings
+        await EmergencyTests.asyncSetUp(self)
+        self.enterContext(patch("app.db.database.async_session", async_sessionmaker(self.agents.bind)))
+        self.enterContext(patch.object(settings, "runtime_database_url", str(self.db.engine.url)))
+        self.console.verify_service_ready = AsyncMock(return_value=True)
+        self.request_data.update(key="request", context="first-window")
+
+    async def activate(self, token, **changes):
+        return await self.command("activate", headers={**self.dual, "X-DiOS-Candidate": token}, **changes)
+
+    async def test_single_disclosure_and_activation(self):
+        pending = await self.command("issue")
+        self.assertEqual(pending["state"], "pending")
+        self.assertEqual(await self.command("issue"), pending)
+        await self.command("issue", key="competing", status=403)
+        await self.command("receive", context="other-window", status=403)
+        candidate = await self.command("receive")
+        await self.command("receive", status=403)
+        await self.activate("wrong", status=403)
+        self.assertEqual((await self.activate(candidate["value"]))["state"], "active")
+        self.assertEqual((await self.command("status"))["state"], "active")
+        await self.command("issue", key="second", revision=2, status=403)
+        async with self.db.read("one") as c:
+            found = (await c.execute(select(receipts))).mappings().all()
+            self.assertNotIn(candidate["value"], str(found) + self.identities.read_text())
+
+    async def test_ready_at_each_boundary(self):
+        self.console.verify_service_ready = None
+        await self.command("issue", status=403)
+        from unittest.mock import AsyncMock
+        self.console.verify_service_ready = AsyncMock(return_value=True)
+        await self.command("issue")
+        self.console.verify_service_ready.return_value = False
+        await self.command("receive", status=403)
+        self.console.verify_service_ready.return_value = True
+        token = (await self.command("receive"))["value"]
+        self.console.verify_service_ready.return_value = False
+        await self.activate(token, status=403)
+        self.assertFalse(self.provider.document()["principals"]["new"]["enabled"])
+
+    async def test_no_handoff_to_another_operator_or_revision(self):
+        await self.register_person("other-person")
+        await self.apply(self.operation(pid="other-person", key="second-grant"))
+        await self.command("issue")
+        other = {**self.headers, "X-DiOS-Person": self.secret("second-grant").read_text()}
+        await self.command("receive", headers=other, person="other-person", status=403)
+        await self.apply(self.operation("revoke", key="stop"))
+        await self.command("receive", status=403)
+        await self.apply(self.operation(key="another-grant"))
+        self.dual["X-DiOS-Person"] = self.secret("another-grant").read_text()
+        await self.command("receive", status=403)
+
+    async def test_revoked_before_activation(self):
+        await self.command("issue")
+        token = (await self.command("receive"))["value"]
+        await self.command(key="cancel")
+        await self.activate(token, status=403)
+        await self.command("issue", revision=2, key="again", status=403)
+
+    async def test_lost_delivery_is_not_replayed(self):
+        await self.command("issue")
+        self.console.verify_service_ready.side_effect = [True, False]
+        denied = await self.command("receive", status=403)
+        self.assertNotIn("value", denied)
+        self.console.verify_service_ready.side_effect = None
+        await self.command("receive", status=403)
+        self.assertNotIn("value", await self.command("status"))
+
+    async def test_issuer_cannot_change_target_between_steps(self):
+        await self.command("issue")
+        self.config["profiles"]["front"] = self.config["profiles"]["other"]
+        import json
+        self.policy.path.write_text(json.dumps(self.config))
+        await self.command("receive", status=403)
+
+    async def test_deadline(self):
+        import time
+        await self.command("issue")
+        with patch("app.runtime.principal_application.time.time", return_value=time.time() + 301):
+            await self.command("receive", status=403)

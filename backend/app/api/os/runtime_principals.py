@@ -6,6 +6,7 @@ from app.runtime.principal_application import Control
 from app.runtime.principal_operator import allow
 from app.runtime.principal_updates import locked_catalog
 from fastapi import Depends, Request
+from starlette.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from app.runtime.database import RuntimeErrorCode
 from app.runtime.principals import FilePrincipals
@@ -40,6 +41,7 @@ class ApplicationChange(BaseModel):
     person: str
     key: str
     revision: int = Field(ge=1)
+    context: str | None = None
 
 
 def register(router,service):
@@ -48,19 +50,37 @@ def register(router,service):
         token = auth[7:].strip() if auth.lower().startswith("bearer ") else request.headers.get("x-dios-access-token", "")
         allow(settings.access_token and secrets.compare_digest(token.encode(), settings.access_token.encode()))
 
-    async def controlled(id: str, value: ApplicationChange, request: Request,
+    async def controlled(id: str, step: str, value: ApplicationChange, request: Request,
                          _=Depends(management), s=Depends(service)):
         allow(s.principal is None and s.scope == settings.runtime_scope)
         provider = s.identity_provider()
         allow(isinstance(provider, FilePrincipals))
         with locked_catalog(provider.path):
             control = Control(s, provider, id, value)
-            await control.load(request.headers.get("x-dios-person"), "revoke")
+            allow(step in {"revoke", "issue", "receive", "activate", "status"})
+            await control.load(request.headers.get("x-dios-person"), "revoke" if step == "revoke" else "issue")
             yield control
 
-    @router.post("/applications/{id}/revoke")
-    async def revoke(control=Depends(controlled)):
-        return await control.revoke()
+    @router.post("/applications/{id}/{step}")
+    async def change(step: str, request: Request, control=Depends(controlled)):
+        if step == "revoke":
+            return await control.revoke()
+        result = await control.issue(step, request.headers.get("x-dios-candidate"))
+        if step != "receive":
+            return result
+
+        class Delivery(JSONResponse):
+            async def __call__(self, scope, receive, send):
+                # The request-scoped dependency holds the catalog lock through handoff.
+                try:
+                    await management(request)
+                    await control.ready()
+                except (RuntimeErrorCode, OSError, ValueError):
+                    refusal = JSONResponse({"detail": "AUTH_ACTION_DENIED"}, 403, headers={"Cache-Control": "no-store"})
+                    return await refusal(scope, receive, send)
+                return await super().__call__(scope, receive, send)
+
+        return Delivery(result)
 
 
     @router.get('/principals/{id}')
