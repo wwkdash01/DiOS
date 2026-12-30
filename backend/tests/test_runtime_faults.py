@@ -205,12 +205,64 @@ class FaultTests(unittest.IsolatedAsyncioTestCase):
         destination=self.f.root/'backup';await asyncio.to_thread(backup_sqlite,self.f.url,self.f.provider.root,destination)
         result=await asyncio.to_thread(verify_backup,destination);self.assertIn('runtime_fault_schema',result['schemas'])
 
+    async def record_tool(self, run_id, state):
+        from app.runtime.tool_schema import invocations, migrate
+        key = uuid4().hex
+        async with self.db.transaction(self.store.scope) as c:
+            await migrate(c)
+            aid = (await c.execute(select(attempts.c.id).where(attempts.c.run_id == run_id))).scalar_one()
+            await c.execute(invocations.insert().values(
+                id=key, scope=self.store.scope, run_id=run_id, attempt_id=aid,
+                request_key=key, request_digest='1'*64, tool_id='test', registration_digest='2'*64,
+                binding={}, permission={}, arguments={}, arguments_digest='3'*64, state=state,
+                version=1, approval_state='not_required', expires_at=1, created_at=0, updated_at=0))
+        return key
+
+    def network_failure_after_tool(self, run_id, state):
+        class AfterTool(f.FakeAdapter):
+            async def start(adapter, handle, spec):
+                adapter.key = await self.record_tool(run_id, state)
+                return await super().start(handle, spec)
+        return AfterTool(failure('PROVIDER_NETWORK_ERROR'))
+
     async def test_unknown_tool_effects_prevent_automatic_retry(self):
-        from unittest.mock import AsyncMock,patch
-        await self.submit()
-        with patch('app.runtime.tool_invocations.require_settled',new=AsyncMock(side_effect=RuntimeErrorCode('TOOL_RESULT_UNKNOWN'))):
-            result=await self.worker(f.FakeAdapter(failure('PROVIDER_NETWORK_ERROR'))).once()
-        self.assertEqual(result['state'],'failed');self.assertEqual(result['recovery']['reason'],'TOOL_RESULT_UNKNOWN')
+        from app.runtime.tool_schema import invocations
+        run = await self.submit()
+        adapter = self.network_failure_after_tool(run['id'], 'result_unknown')
+        result = await self.worker(adapter).once()
+        self.assertEqual(result['state'], 'reconciliation_required')
+        await self.due()
+        self.assertIsNone(await self.claim(self.worker()))
+        current = await self.store.get(run['id'])
+        self.assertEqual(len(current['attempts']), 1)
+        async with self.db.read(self.store.scope) as c:
+            query = select(invocations.c.state).where(invocations.c.id == adapter.key,
+                invocations.c.run_id == run['id'], invocations.c.scope == self.store.scope)
+            self.assertEqual(await c.scalar(query), 'result_unknown')
+
+    async def test_retry_policy_blocks_unsettled_invocation(self):
+        from app.runtime import faults
+        from app.runtime.schema import runs
+        run = await self.submit()
+        attempt = await self.claim(self.worker())
+        await self.record_tool(run['id'], 'dispatched')
+        async with self.db.transaction(self.store.scope) as c:
+            row = (await c.execute(select(runs).where(runs.c.id == run['id']))).mappings().one()
+            state, error = await faults.failed(c, self.store, row, attempt, 'PROVIDER_NETWORK_ERROR', await self.db.now(c))
+            plan = await faults.view(c, self.store.scope, run['id'])
+        self.assertEqual(state, 'failed')
+        self.assertEqual(error['retry_blocked'], 'TOOL_RECONCILIATION_REQUIRED')
+        self.assertEqual((plan['state'], plan['reason'], plan['retry_at']), ('blocked', error['retry_blocked'], None))
+
+    async def test_settled_tool_allows_policy_retry(self):
+        run = await self.submit()
+        adapter = self.network_failure_after_tool(run['id'], 'succeeded')
+        self.assertEqual((await self.worker(adapter).once())['state'], 'retry_wait')
+        await self.due()
+        result = await self.worker().once()
+        self.assertEqual((result['id'], result['state']), (run['id'], 'succeeded'))
+        self.assertEqual(len(result['attempts']), 2)
+
     async def test_different_account_circuit_is_independent(self):
         await self.submit();await self.worker(f.FakeAdapter(failure('PROVIDER_RATE_LIMITED'))).once()
         self.p=dict(self.p,resource='model:account-b')
