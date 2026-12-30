@@ -1,5 +1,10 @@
 """Scoped principal lifecycle API. No caller-supplied catalog or permission changes."""
 import asyncio
+import secrets
+from app.config import settings
+from app.runtime.principal_application import Control
+from app.runtime.principal_operator import allow
+from app.runtime.principal_updates import locked_catalog
 from fastapi import Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 from app.runtime.database import RuntimeErrorCode
@@ -28,7 +33,36 @@ async def authorize(s,request,target,action):
     if action not in row.get('principal_management',{}).get(target,[]):raise RuntimeErrorCode('AUTH_ACTION_DENIED')
     return provider
 
+class ApplicationChange(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True, str_min_length=1, str_max_length=160)
+    issuer: str
+    scope: str
+    person: str
+    key: str
+    revision: int = Field(ge=1)
+
+
 def register(router,service):
+    async def management(request: Request):
+        auth = request.headers.get("authorization", "")
+        token = auth[7:].strip() if auth.lower().startswith("bearer ") else request.headers.get("x-dios-access-token", "")
+        allow(settings.access_token and secrets.compare_digest(token.encode(), settings.access_token.encode()))
+
+    async def controlled(id: str, value: ApplicationChange, request: Request,
+                         _=Depends(management), s=Depends(service)):
+        allow(s.principal is None and s.scope == settings.runtime_scope)
+        provider = s.identity_provider()
+        allow(isinstance(provider, FilePrincipals))
+        with locked_catalog(provider.path):
+            control = Control(s, provider, id, value)
+            await control.load(request.headers.get("x-dios-person"), "revoke")
+            yield control
+
+    @router.post("/applications/{id}/revoke")
+    async def revoke(control=Depends(controlled)):
+        return await control.revoke()
+
+
     @router.get('/principals/{id}')
     async def read(id:str,request:Request,s=Depends(service)):
         provider=await authorize(s,request,id,'principal.read')

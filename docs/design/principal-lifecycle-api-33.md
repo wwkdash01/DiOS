@@ -57,3 +57,12 @@ sequenceDiagram
 接口遵循 [RFC 9110 的 PUT 幂等语义](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)与[RFC 6750 Bearer Authorization](https://www.rfc-editor.org/rfc/rfc6750.html#section-2.1)。`expected_revision` 与幂等回执是 DiOS 明确定义的应用契约；它们延续既有 Runtime 版本检查，不宣称实现 HTTP If-Match。
 
 `test_principal_lifecycle_api` 覆盖管理权限与安全投影、参数约束、实例错配、事务边界撤权、回执重放/重启、后续版本冲突和发布后事务失败恢复。既有 `test_principal_updates` 验证撤权排序、并发管理写入与委派。SDK HTTP 用例验证能力协商及结果未知的幂等键；No.N1 联合用例验证真实 TCP 响应丢失、应用重启与原请求接续。五进程及模型质量证据沿用既有独立资格，不在此重复运行。
+
+### 停服时撤销受限应用
+
+`POST /api/os/runtime/applications/{id}/revoke` 仅从本机受保护通道或可信加密入口调用。
+管理凭据和 `X-DiOS-Person` 独立验证，代理必须屏蔽敏感头。请求只带 issuer、scope、
+person、revision、key。指定人员须有目标服务及应用的 revoke 权，服务停机时仍可办理。
+同一目标发生换发竞争，撤销封闭最新代次。此前未激活的候选也随代次失效。
+回执只返回应用标识、版本与状态；重复请求按原人原键查询，未知时不可新建替代请求。
+数据库先记封闭摘要，原子发布中断时拒绝新增，以同一请求修复落盘，保留查撤端再退版。
