@@ -34,6 +34,16 @@ def validate_dedicated(row, keys, hashes):
         if digest in hashes or not re.fullmatch("[0-9a-f]{64}", digest):
             raise ValueError()
         hashes.add(digest)
+    if row["purpose"] == "operator":
+        for service, grant in row["profiles"].items():
+            if grant["actions"] or not grant["permissions"] or "*" in service:
+                raise ValueError()
+            for p in grant["permissions"]:
+                if (p["resource_kind"] != "application" or p["action"] not in
+                        {"issue", "receive", "replace", "regrant", "revoke"} or
+                        any(not v.strip() or "*" in v for v in p.values())):
+                    raise ValueError()
+        return
     if row["profiles"]:
         if row["purpose"] != "application" or len(row["profiles"]) != 1:
             raise ValueError()

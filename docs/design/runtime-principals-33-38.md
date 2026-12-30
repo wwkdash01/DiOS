@@ -97,3 +97,16 @@ objects 当前按 Run ID 显式配置 run.read、artifact.read、tool.read、too
 4. `policy` 和 `catalog` 分别是生效策略与当前目录经 `app.runtime.store.digest` 得到的摘要。`generation` 从 1 逐次增加，`history` 按顺序列出每一代旧版的 `generation` 和完整 `catalog` 对象，首代为空列表。维护者须以独立保管的连续档案核实，无法证明从初始化起的历史时不得签认。维护文件按目录同级保密。
 5. 在 backend 执行 `python -m app.runtime.cli identity-register --file "$PRIVATE_REQUEST"`。按人和应用分别登记。首次登记复核真实卡与部署策略，不运行 Task 探针。成功仅返回禁用状态、登记 ID 和修订号，不发凭据或授予执行权。
 6. 锁忙时重读版本。替换结果未知时仅用原文件重试，已换代或异参拒绝。满额或撤销余量不足时停发。回退时保留占位和历史，禁止借旧启停或轮换激活。
+
+### 专用操作人员的本机维护
+
+所有读写端先升级并隔离旧程序。由已获权的目录维护者在停止变更的窗口执行
+`python -m app.runtime.cli identity-operator --file /private/request.json`。
+请求文件与目录同属本机私有目录，禁止放进任何工作区。必填 isolated=true、scope、issuer、principal、
+revision、key、catalog（当前目录的规范摘要）和 action。仅限已登记的专用人员。
+grant 另给未来时间 expires_at 和 profiles。各服务 actions 为空，permissions 沿用五元组，
+资源种类 application，ID 为已登记的指定应用，版本和策略修订与服务发布一致，
+动作仅可为 issue、receive、replace、regrant、revoke。私有新文件名为请求键规范摘要加 .credential。
+只以受保护方式交给本人。重复请求只返回脱敏结果，交付不明先撤销再授权。
+revoke 不带授予字段，封闭旧代。再次 grant 产生全新值；个人撤权不连带撤销已激活应用。
+目录与管理回执不一致则冻结，停发并按最高已知代次对账，不得回覆旧目录或恢复旧秘密。
