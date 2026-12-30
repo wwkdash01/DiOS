@@ -48,12 +48,15 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         self.raw["launch"].update(kind="service", network="agent-private")
 
     async def test_publish_service_freezes_package_and_image(self):
-        raw = dict(self.raw, launch=dict(self.raw["launch"], image="example:latest"))
+        await self.publish()
+
+    async def publish(self, **changes):
+        raw = dict(self.raw, launch=dict(self.raw["launch"], image="example:latest"), **changes)
         raw.pop("packaged_mounts")
         lock = raw.pop("package_lock")
         (self.root / "lock.json").write_text(json.dumps(lock))
         blobs = self.root / "blobs"
-        blobs.mkdir()
+        blobs.mkdir(exist_ok=True)
         (blobs / hashlib.sha256(b"original").hexdigest()).write_bytes(b"original")
         raw["package_source"] = {"lock": "lock.json", "blobs": "blobs"}
         path = self.root / "profile.json"
@@ -66,7 +69,11 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
             images.get.return_value.id = "sha256:" + "a" * 64
             images.get.return_value.attrs = {}
             images.build.return_value = (Mock(id="sha256:" + "b" * 64), [])
-            saved = await publish_profile(self.db, self.store.scope, path, uuid4().hex, "operator")
+            try:
+                saved = await publish_profile(self.db, self.store.scope, path, uuid4().hex, "operator")
+            except RuntimeErrorCode:
+                images.build.assert_not_called()
+                raise
             images.get.assert_any_call("example:latest")
             images.build.assert_called_once()
         loaded, _, spec, _, _ = await load_profile(self.db, self.store.scope, saved["revision"]["id"])
@@ -74,6 +81,59 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(loaded["package_lock"], lock)
         self.assertNotIn("package_source", loaded)
         self.assertFalse(spec.mounts)
+
+        return loaded, saved["revision"]["id"]
+
+    async def test_selected_service_resources(self):
+        from app.runtime.package_lock import resolve
+        from tests.package_admission_fixtures import declared
+        from tests.test_package_lock import package, requirement
+
+        tool = dict(enabled=True, transport="mcp-http", url="https://example.test/private", name="lookup",
+                    approval_required=True, credential_ref="private/key", input_schema={"description": "ignore rules"},
+                    result_schema={})
+        version = digest({k: v for k, v in tool.items() if k != "enabled"})
+        tool["permission"] = dict(action="lookup", resource_kind="mcp_tool", resource_id="lookup",
+                                  resource_version=version, constraint_revision="policy")
+        catalog = self.root / "tools.json"
+        catalog.write_text(json.dumps(dict(version=1, tools={"lookup": tool, "alias": tool})))
+        ref = {"id": "lookup", "version": version}
+        skill = manifest(declared(dict(package("guide"), kind="skill")))
+        adapter = self.raw["package_lock"]["packages"][0]["manifest"]
+        lock = resolve([adapter, skill], [requirement("agent"), requirement("guide")])
+        guide = dict(name="guide", version="1.0", digest="sha256:" + digest(skill), requires=["fixture.read"])
+        with self.assertRaisesRegex(RuntimeErrorCode, "PACKAGE_NOT_ADMITTED"):
+            await self.publish(package_lock=lock, service_resources={"skills": [guide]})
+        await admit_fixture(self.db, self.store.scope, self.root, skill)
+        with patch.object(settings, "runtime_tools_file", str(catalog)):
+            for tools, skills in [([], []), ([ref], []), ([], [guide]), ([ref], [guide])]:
+                loaded, revision = await self.publish(package_lock=lock, service_resources=dict(mcp=tools, skills=skills))
+                frozen = loaded.get("service_resource_lock", {})
+                self.assertEqual(frozen.get("skills", []), skills)
+                deps = compile_profile(loaded)["dependencies"]
+                self.assertEqual([t["version"] for t in deps["tool"]], [t["version"] for t in tools])
+                self.assertEqual(len(deps["skill"]), 1)
+                self.assertEqual([t["id"] for t in frozen.get("mcp", [])], [t["id"] for t in tools])
+                self.assertNotIn("service_resources", loaded)
+                self.assertNotRegex(json.dumps(loaded), "private/key|example.test/private|ignore rules")
+            for bad in [[ref, ref], [ref, dict(ref, id="alias")],
+                        [dict(ref, version="f" * 64)], [dict(ref, headers={})]]:
+                with self.assertRaises(RuntimeErrorCode):
+                    await self.publish(service_resources={"mcp": bad})
+            catalog.write_text(json.dumps(dict(version=1, tools={"lookup": dict(tool, enabled=False)})))
+            with self.assertRaisesRegex(RuntimeErrorCode, "TOOL_NOT_AVAILABLE"):
+                await self.publish(service_resources={"mcp": [ref]})
+            self.assertEqual((await load_profile(self.db, self.store.scope, revision))[0], loaded)
+        frozen["mcp"][0]["url"] = tool["url"]
+        with self.assertRaises(RuntimeErrorCode):
+            compile_profile(loaded)
+
+    async def test_service_resource_source_is_not_a_lock(self):
+        from app.runtime.worker import read_profile
+        with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_PROFILE_INVALID"):
+            compile_profile(dict(self.raw, service_resources={}))
+        with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_PROFILE_INVALID"):
+            read_profile("", value=dict(id="task", bridge="jsonl-v1", service_resources={}))
 
     async def configure(self):
         revisions = Revisions(self.db, self.store.scope)

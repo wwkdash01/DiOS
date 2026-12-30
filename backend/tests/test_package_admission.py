@@ -74,6 +74,32 @@ class AdmissionTests(unittest.IsolatedAsyncioTestCase):
             **kwargs,
         )
 
+    async def test_selected_skill_is_bound_to_the_admitted_dependency_tree(self):
+        from app.runtime.package_admission import service_skills
+        from package_admission_fixtures import admit_fixture
+
+        dep = manifest(declared(package("helper")))
+        guide = manifest(declared(dict(package("guide", dependencies=[requirement("helper")]), kind="skill")))
+        lock = resolve([guide, dep], [requirement("guide")])
+        ref = dict(name="guide", version="1.0", digest="sha256:" + digest(guide), requires=["fixture.read"])
+        await admit_fixture(self.db, self.scope, self.root, guide)
+        async with self.db.read(self.scope) as c:
+            with self.assertRaisesRegex(RuntimeErrorCode, "PACKAGE_NOT_ADMITTED"):
+                await require_lock(c, self.scope, lock)
+        await admit_fixture(self.db, self.scope, self.root, dep)
+        async with self.db.read(self.scope) as c:
+            await require_lock(c, self.scope, lock)
+        self.assertEqual(service_skills([ref], lock), [ref])
+        undeclared = dict(package("legacy"), kind="skill")
+        legacy = resolve([undeclared], [requirement("legacy")])
+        with self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_SKILL"):
+            service_skills([dict(ref, name="legacy", digest=legacy["packages"][0]["digest"])], legacy)
+        for invalid in ([ref, ref], [dict(ref, version="2.0")], [dict(ref, requires=["write"])],
+                        [dict(ref, digest="sha256:" + "a" * 64)], [dict(ref, name="absent")],
+                        [dict(ref, name="helper", digest="sha256:" + digest(dep))]):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(RuntimeErrorCode, "SERVICE_SKILL"):
+                service_skills(invalid, lock)
+
     async def test_pending_admitted_rejected_and_version_change_require_review(self):
         await self.setup_package()
         async with self.db.read(self.scope) as c:

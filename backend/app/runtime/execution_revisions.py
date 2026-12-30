@@ -79,6 +79,17 @@ def compile_profile(raw):
                     "visibility": "pinned",
                 }
             )
+    if "service_resource_lock" in raw:
+        from .tool_catalog import service_mcp
+        from .package_admission import service_skills
+
+        selected = raw["service_resource_lock"]
+        service_skills(selected.get("skills", []), package_lock)
+        for tool in service_mcp(selected.get("mcp", []), publishing=False):
+            dependencies["tool"].append(dict(
+                name="mcp-" + tool["id"], reference="urn:dios:mcp:" + tool["id"],
+                version=tool["version"], digest=tool["digest"], visibility="pinned",
+            ))
     dependencies["adapter"] = [adapter_descriptor(raw)]
     if raw["bridge"] in {"jsonl-v1", "service-http-v1"}:
         inputs = raw.get("input_mount_targets", [])
@@ -270,6 +281,17 @@ async def publish_profile(db, scope, path, key, actor):
     read_profile(path, value=raw, allow_unfrozen_packages=True)
     security_profile(path, raw=raw)
     freeze_console(raw)
+    selected = raw.pop("service_resources", {})
+    if any(selected.values()):
+        from .tool_catalog import service_mcp
+
+        raw["service_resource_lock"] = {
+            "mcp": await asyncio.to_thread(service_mcp, selected.get("mcp", []), publishing=True),
+            "skills": selected.get("skills", []),
+        }
+    if selected.get("skills"):
+        from .package_admission import admit_service_skills
+        approved = await admit_service_skills(db, scope, path, raw["package_source"], selected["skills"])
     if raw.get("bridge") in ("jsonl-v1", "service-http-v1"):
         import docker
         from docker.errors import ImageNotFound
@@ -278,6 +300,8 @@ async def publish_profile(db, scope, path, key, actor):
             from .package_payloads import prepare
 
             with prepare(raw, path):
+                if selected.get("skills") and raw["package_lock"]["digest"] != approved:
+                    raise RuntimeErrorCode("SERVICE_SKILL_MISMATCH")
                 client = docker.from_env(timeout=5)
                 try:
                     raw["launch"]["image"] = client.images.get(
@@ -294,7 +318,13 @@ async def publish_profile(db, scope, path, key, actor):
                     client.close()
 
         await asyncio.to_thread(resolve)
-    return await Revisions(db, scope).create(key, compile_profile(raw), actor=actor)
+    profile = compile_profile(raw)
+    if selected.get("skills"):
+        from .package_admission import require_lock
+
+        async with db.read(scope) as c:
+            await require_lock(c, scope, raw["package_lock"])
+    return await Revisions(db, scope).create(key, profile, actor=actor)
 
 
 def freeze_console(raw):

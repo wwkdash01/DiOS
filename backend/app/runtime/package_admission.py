@@ -210,6 +210,42 @@ async def require_lock(c, scope, lock):
     return result
 
 
+def service_skills(items, lock):
+    """Bind only explicitly selected skills in an already verified dependency tree."""
+    packages = {row["manifest"]["name"]: row for row in lock["packages"]}
+    selected = {}
+    for item in items:
+        if (not isinstance(item, dict) or set(item) != {"name", "version", "digest", "requires"}
+                or not isinstance(item["name"], str) or item["name"] in selected
+                or not isinstance(item["requires"], list)
+                or not all(isinstance(x, str) for x in item["requires"])
+                or len(set(item["requires"])) != len(item["requires"])):
+            fail("SERVICE_SKILL_INVALID")
+        package = packages.get(item["name"])
+        if not package or package["digest"] != item["digest"]:
+            fail("SERVICE_SKILL_MISMATCH")
+        value = package["manifest"]
+        if (value["kind"] != "skill" or value["version"] != item["version"] or "declaration" not in value
+                or not set(item["requires"]) <= set(value["declaration"]["capabilities"])):
+            fail("SERVICE_SKILL_MISMATCH")
+        selected[item["name"]] = item
+    return list(selected.values())
+
+
+async def admit_service_skills(db, scope, path, source, skills):
+    from pathlib import Path
+    from asyncio import to_thread
+    from .package_lock import read_json
+
+    if not isinstance(source, dict) or not isinstance(source.get("lock"), str):
+        fail("PACKAGE_SOURCE_INVALID")
+    lock = await to_thread(read_json, Path(path).resolve().parent / source["lock"])
+    async with db.read(scope) as c:
+        await require_lock(c, scope, lock)
+    service_skills(skills, lock)
+    return lock["digest"]
+
+
 async def check_work(c, run):
     captured = run["input"].get("package_admissions")
     if captured is None:

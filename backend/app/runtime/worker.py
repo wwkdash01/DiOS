@@ -27,6 +27,12 @@ from .schema import runs
 def _service_profile(raw, publishing):
     package = "package_source" if publishing else "package_lock"
     fields = {package} if publishing else {package, "packaged_mounts"}
+    resource_key = "service_resources" if publishing else "service_resource_lock"
+    fields.add(resource_key)
+    resources = raw.get(resource_key, {})
+    if (not isinstance(resources, dict) or set(resources) - {"mcp", "skills"}
+            or any(not isinstance(v, list) or len(v) > 128 for v in resources.values())):
+        raise RuntimeErrorCode("SERVICE_PROFILE_INVALID")
     launch = raw.get("launch", {})
     command = launch.get("command") if isinstance(launch, dict) else None
     if (not isinstance(launch, dict) or not isinstance(launch.get("image"), str)
@@ -65,6 +71,8 @@ def read_profile(path, *, value=None, allow_unfrozen_packages=False, package_rev
     identifier(value['id'])
     if value.get('bridge') == 'service-http-v1' and (package_revision or allow_unfrozen_packages):
         return _service_profile(value, allow_unfrozen_packages)
+    if "service_resources" in value or "service_resource_lock" in value:
+        raise RuntimeErrorCode("SERVICE_PROFILE_INVALID")
     if value.get('bridge') == 'a2a-0.3-jsonrpc':
         if value.get('isolation') is not None:raise RuntimeErrorCode('EXECUTION_ISOLATION_UNSUPPORTED')
         from .a2a_profile import read

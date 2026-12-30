@@ -22,7 +22,11 @@ class FileToolCatalog:
     def __init__(self,path):self.path=Path(path)
 
     def registration(self,tool_id):
-        config=document(self.path);rows=config.get('tools',{})
+        return self._registration(document(self.path), tool_id)
+
+    @staticmethod
+    def _registration(config, tool_id):
+        rows=config.get('tools',{})
         if not isinstance(rows,dict):raise RuntimeErrorCode('TOOL_CONFIGURATION_INVALID')
         row=rows.get(tool_id)
         if not isinstance(row,dict) or row.get('enabled') is not True:raise RuntimeErrorCode('TOOL_NOT_AVAILABLE')
@@ -60,6 +64,39 @@ class FileToolCatalog:
         implementation={k:v for k,v in row.items() if k not in {'permission','enabled'}}
         if row['permission'].get('resource_version')!=digest(implementation):raise RuntimeErrorCode('TOOL_VERSION_NOT_PINNED')
         return {**row,'id':tool_id,'digest':digest(row)}
+
+
+def service_mcp(items, *, publishing):
+    """Resolve one catalog snapshot on publish. Frozen reads never call the provider."""
+    from .revisions import ID, DIGEST
+
+    config = None
+    if publishing and items:
+        from app.config import settings
+        try:
+            config = document(settings.runtime_tools_file)
+        except (OSError, ValueError, RecursionError):
+            raise RuntimeErrorCode("TOOL_CONFIGURATION_INVALID") from None
+    fields = {"id", "version"} if publishing else {"id", "version", "digest"}
+    selected = {}
+    versions = set()
+    for item in items:
+        if (not isinstance(item, dict) or set(item) != fields
+                or not all(isinstance(v, str) for v in item.values())
+                or not ID.fullmatch(item["id"]) or item["id"] in selected
+                or item["version"] in versions or not re.fullmatch("[0-9a-f]{64}", item["version"])):
+            raise RuntimeErrorCode("SERVICE_TOOL_INVALID")
+        if publishing:
+            row = FileToolCatalog._registration(config, item["id"])
+            if (row["transport"] != "mcp-http" or row["permission"].get("resource_kind") != "mcp_tool"
+                    or row["permission"]["resource_version"] != item["version"]):
+                raise RuntimeErrorCode("SERVICE_TOOL_MISMATCH")
+            item = dict(item, digest="sha256:" + row["digest"])
+        elif not DIGEST.fullmatch(item["digest"]):
+            raise RuntimeErrorCode("SERVICE_TOOL_INVALID")
+        versions.add(item["version"])
+        selected[item["id"]] = item
+    return list(selected.values())
 
 
 class FileApprovers:
