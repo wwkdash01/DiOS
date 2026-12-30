@@ -42,6 +42,7 @@ class ApplicationChange(BaseModel):
     key: str
     revision: int = Field(ge=1)
     context: str | None = None
+    operation: str | None = None
 
 
 def register(router,service):
@@ -58,7 +59,10 @@ def register(router,service):
         with locked_catalog(provider.path):
             control = Control(s, provider, id, value)
             allow(step in {"revoke", "issue", "receive", "activate", "status"})
-            await control.load(request.headers.get("x-dios-person"), "revoke" if step == "revoke" else "issue")
+            allow(value.operation in (None, "replace", "regrant"))
+            allow(step != "revoke" or value.operation is None)
+            action = "revoke" if step == "revoke" else value.operation or "issue"
+            await control.load(request.headers.get("x-dios-person"), action)
             yield control
 
     @router.post("/applications/{id}/{step}")
@@ -75,6 +79,7 @@ def register(router,service):
                 try:
                     await management(request)
                     await control.ready()
+                    control.check_original()
                 except (RuntimeErrorCode, OSError, ValueError):
                     refusal = JSONResponse({"detail": "AUTH_ACTION_DENIED"}, 403, headers={"Cache-Control": "no-store"})
                     return await refusal(scope, receive, send)
